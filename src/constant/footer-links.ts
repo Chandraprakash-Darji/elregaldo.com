@@ -1,6 +1,4 @@
 export const links = [
-  { name: 'contact', href: '/contact' },
-  { name: 'privacy', href: '/privacy' },
   {
     name: 'uses',
     href: '/uses',

@@ -45,7 +45,6 @@ function datePages(root: string, dates: Map<string, string>): void {
     ['src/pages/index.astro', '/'],
     ['src/pages/about.astro', '/about'],
     ['src/pages/contact.astro', '/contact'],
-    ['src/pages/privacy.astro', '/privacy'],
     ['src/pages/frames.astro', '/frames'],
     ['src/pages/projects/index.astro', '/projects'],
     ['src/pages/writing/index.astro', '/writing'],
