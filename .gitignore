@@ -46,3 +46,6 @@ dist
 .astro
 manifest.json
 .env*
+
+# local code review tool
+.openqodex/
