@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="100%" role="img" aria-labelledby="t" style="background:#0d1117">
+  <title id="t">The loop: brick logs the error, the bot reads it over read-only MCP, files a GitHub issue and posts to Slack, a T3 Code thread reproduces and fixes it with Opus, Fable reviews the PR, and CI must be green before the deploy</title>
+  <style>text{font-family:system-ui,-apple-system,sans-serif}.h{fill:#e6edf3;font-size:15px;font-weight:600}.s{fill:#9198a1;font-size:12px}.k{fill:#9198a1;font-size:13px}</style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#888780"/></marker></defs>
+  <text x="40" y="34" class="k">every few minutes</text>
+  <g>
+    <rect x="40" y="52" width="200" height="72" rx="6" fill="none" stroke="#888780"/><text x="56" y="82" class="h">production error</text><text x="56" y="104" class="s">brick logs it, redacted</text>
+    <rect x="290" y="52" width="200" height="72" rx="6" fill="none" stroke="#1D9E75"/><text x="306" y="82" class="h">pixelwand bot</text><text x="306" y="104" class="s">reads it over read-only mcp</text>
+    <rect x="540" y="52" width="200" height="72" rx="6" fill="none" stroke="#1D9E75"/><text x="556" y="82" class="h">github issue</text><text x="556" y="104" class="s">plus a post in dev slack</text>
+    <rect x="790" y="52" width="170" height="72" rx="6" fill="none" stroke="#7F77DD"/><text x="806" y="82" class="h">t3 code thread</text><text x="806" y="104" class="s">reproduce first</text>
+    <path d="M240 88H284" stroke="#888780" stroke-width="1.5" marker-end="url(#a)"/><path d="M490 88H534" stroke="#888780" stroke-width="1.5" marker-end="url(#a)"/><path d="M740 88H784" stroke="#888780" stroke-width="1.5" marker-end="url(#a)"/>
+  </g>
+  <path d="M875 124V170H155V208" fill="none" stroke="#888780" stroke-width="1.5" marker-end="url(#a)"/>
+  <g>
+    <rect x="40" y="212" width="230" height="72" rx="6" fill="none" stroke="#7F77DD"/><text x="56" y="242" class="h">fix and pr</text><text x="56" y="264" class="s">opus, most of the time</text>
+    <rect x="320" y="212" width="200" height="72" rx="6" fill="none" stroke="#7F77DD"/><text x="336" y="242" class="h">review</text><text x="336" y="264" class="s">fable</text>
+    <rect x="570" y="212" width="170" height="72" rx="6" fill="none" stroke="#E24B4A"/><text x="586" y="242" class="h">ci gate</text><text x="586" y="264" class="s">red ci, no deploy</text>
+    <rect x="790" y="212" width="170" height="72" rx="6" fill="none" stroke="#1D9E75"/><text x="806" y="242" class="h">deploy</text><text x="806" y="264" class="s">about 10 minutes</text>
+    <path d="M270 248H314" stroke="#888780" stroke-width="1.5" marker-end="url(#a)"/><path d="M520 248H564" stroke="#888780" stroke-width="1.5" marker-end="url(#a)"/><path d="M740 248H784" stroke="#888780" stroke-width="1.5" marker-end="url(#a)"/>
+  </g>
+</svg>

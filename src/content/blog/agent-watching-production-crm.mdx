@@ -1,0 +1,91 @@
+---
+title: 'our production crm files its own bugs now'
+description: 'a bot reads our production errors every few minutes, files the issue, and an agent ships the fix. how we let agents near prod without wrecking it.'
+publishedAt: '2026-12-06'
+updatedAt: '2026-12-06'
+type: 'BLOG'
+published: true
+categories:
+  - name: 'Engineering'
+    slug: 'engineering'
+---
+
+december 3, 19:03 utc. our crm starts throwing `Every campaign sender is at its daily cap`. 20 server errors in 15 minutes.
+
+nobody on the team noticed. 8 minutes later there was a github issue with the error, the count, the window and two full request traces down to the sql. a bot wrote it.
+
+before this we had no error tracking at all. we found out about errors when a customer told us.
+
+now a bot watches production, files the bug, and an agent fixes it. which raises the obvious question: how do you let agents near a production server without them wrecking it?
+
+## the agent's eyes are read-only
+
+our backend runs on [brick](https://github.com/get-brickkit/brick), our own framework. brick has a dashboard: every request, every error, every trace, every background job run. on 2026-11-19 we gave it an mcp server, so a coding agent can read the same dashboard a human opens in the browser.
+
+an agent can ask for a summary of the last hour (failures, median, p95, the slowest endpoints). it can list errors and requests, open one request as a full trace with the sql and every outbound call to a provider, search logs, and read the history of background jobs.
+
+and every one of those tools is read-only. the app's write tools are hidden unless the caller is allowed to change things, and only platform admins get in at all.
+
+it also never sees customer data. errors are redacted before they reach it. no customer records, no api keys.
+
+## the loop
+
+![the loop: production error, pixelwand bot, github issue and slack, t3 code thread, fix and pr with opus, fable review, ci gate, deploy](/writing/agent-watching-production-crm/loop.svg)
+
+the bot is called pixelwand. nothing special. every few minutes it checks production over that mcp server.
+
+when it finds something, it files a github issue titled `[prod] ...` and posts it in our dev slack channel. so the team always knows, even if nothing else in the loop works.
+
+if my macbook is on, it starts a t3 code thread on the issue. the first job of that thread is not to fix anything. its to reproduce the error. no reproduction, no fix.
+
+if it reproduces, the agent fixes it, mostly with opus, and opens a pr against `main`. fable reviews it. it merges, the bot starts the deploy, and `beta` gets rebased on top.
+
+a small fix takes about 10 minutes from error to production. ci alone is 3 to 4 of that.
+
+## why it doesnt wreck production
+
+the agent can read prod. it cant touch it.
+
+the only way anything reaches production is a merge to `main` and a deploy run. and the deploy workflow has one job before everything else: "CI is green for this commit". the deploy waits on it. red ci, no deploy.
+
+ci is not decoration either. database tests, the full frontend, backend and database test suites, and security checks for critical dependency vulnerabilities.
+
+i tested that gate myself, by accident. more on that below.
+
+## the real catch
+
+back to december 3.
+
+the bot's issue fired two rules: an error spike (5 or more server errors in 15 minutes) and a repeated error (the same one 3 or more times). 10,644 requests in that window, 0.19% of them failed on the server.
+
+the traces told the story. `BEGIN`, row locks, an advisory lock that waited 78 ms, the daily-cap count query, `ROLLBACK`.
+
+it wasnt an outage. it was an expected outcome reported as an error. the sender capacity check reads a per-tick cache. with several workers sending for the same sender at once, the cache goes stale, the fresh count inside the transaction finds the sender full, and the step fails inside its transaction. the engine already reschedules it a minute later, so no email was lost. but every one showed up as a server error.
+
+the fix defers a capped send without failing its transaction.
+
+but this one took an hour, not 10 minutes. my macbook was offline, so the bot couldnt start a thread. the issue sat in slack until i picked it up and fixed it by hand in 15 to 20 minutes.
+
+and i was in a hurry. the first pr i merged before its checks finished. i assumed they'd pass. that commit came back off `main` and a second pr replaced it 9 minutes later. even if i had left it, it couldnt have deployed. the gate doesnt care that i was in a hurry.
+
+## the false alarm
+
+an hour later the bot filed another one. 18 http 500s across the app in one burst, all `All fibers interrupted without error`. no restart.
+
+this time the agent read the traces and said no. all 18 requests started within 6 ms of each other, ended 24 to 27 ms later, and never reached a single query. together they were the load of one screen. the same browser reloaded and every retry came back 200.
+
+the user had refreshed the page. the browser cancelled the old requests, and brick logged them as 500s.
+
+the agent closed its own issue as "not planned" 5 minutes after filing it, with that analysis in a comment. no pr, no wasted fix.
+
+the bug was in brick, so we fixed brick. [brick #176](https://github.com/get-brickkit/brick/pull/176) answers an interrupted request as 499 instead of logging a 500. merged an hour after the alarm. that alarm cant fire again.
+
+## what it changed
+
+two incidents so far. one real, one false alarm, and both made the system better.
+
+it also changed how we write errors. failed-query errors used to show the sql but not why it failed. now they lead with the postgres reason, the sqlstate and the detail, because thats what an agent needs to read a trace.
+
+the weak spot is obvious: the full loop needs my macbook on. when its off, the bot still files the issue and posts in slack, and a human picks it up. slower, but nothing gets missed.
+
+read-only eyes, a reproduce-first rule, a review, and a ci gate the agent cant skip. thats how an agent works on production without wrecking it.

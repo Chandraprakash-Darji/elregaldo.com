@@ -1,0 +1,113 @@
+---
+title: 'our crm runs on one $50 server. managed would cost up to 4x'
+description: 'production runs on one t3.medium at 0.3 vCPU on average. i priced the managed version against real usage: $125 to $220 a month.'
+publishedAt: '2026-12-01'
+updatedAt: '2026-12-01'
+type: 'BLOG'
+published: true
+categories:
+  - name: 'Infrastructure'
+    slug: 'infrastructure'
+---
+
+our whole production crm runs on one `t3.medium`. 2 vCPU, 4 GB of ram.
+
+on that one box: the api, every background job, the ai assistant, the marketing site, two postgres and two redis. in november it cost $48.
+
+and its mostly idle. over the last two weeks the daily average cpu was 12% to 19%. thats about 0.3 vCPU for everything.
+
+so i asked the obvious question. what would the same thing cost on managed services, the way everyone tells you to run it? i priced it against our real usage. the answer is further down, and its not close.
+
+## what runs where
+
+three servers on aws ec2, about $185 a month together:
+
+1. production in us east. the `t3.medium` above.
+2. beta, a `t2.large` (2 vCPU, 8 GB). it also runs our internal apps.
+3. an india node in mumbai, a `t2.medium`. more on that one later.
+
+there were four until last week. while pulling the numbers for this post i found a `t3.small` nobody on the team remembered. $16 a month for nothing. i deleted it.
+
+every server runs [dokploy](https://dokploy.com). each environment is one docker compose stack. routing and certificates are dokploy's built-in traefik. no container publishes a port. config lives in dokploy's environment tab, never in the repo.
+
+deploys are one github actions workflow. it builds three images, pushes them to the github container registry, uploads the compose file to dokploy through its api, waits for the deploy and runs the migrations. beta deploys on every push. production is a manual "run workflow" on `main`, and only the services that changed restart.
+
+rollback is pinning three env vars to an older commit sha and deploying again. schema changes dont roll back, so every migration has to work with the previous release too.
+
+## why the landing page left vercel
+
+the only thing we ever had on vercel was the marketing site. landing pages, nothing else.
+
+it cost $80 a month. four seats at $20. for a landing page.
+
+now the site is one more service in the same compose as the api. same repo, same deploy. i change the code, merge, and the page follows. no second dashboard to open, no second place to read logs. one host, `www.pixelwand.io`, serves the site on `/` and the app on `/crm/`, split by path.
+
+## why dokploy and not coolify
+
+when we started there were two real options: coolify and dokploy. i tried coolify first. it was hard to use, for me at least.
+
+dokploy has fewer features. thats the point. small is better. it gets the job done.
+
+but the real reason i keep it is how it works with agents. an agent writes code. the pr merges. github actions ships whatever changed in the compose file to the servers. thats the whole loop.
+
+i dont want an agent clicking around five vendor dashboards or calling neon's api, then upstash's, then aws's. i want it to write code and let the merge deploy it. need a new server? spin it up, connect it to the main dokploy, done.
+
+## the india node
+
+the api and the database were both in the us. our indian users waited on every click. api latency for them was 800 to 1,800 ms. one to two seconds, every time you changed a tab.
+
+so on 2026-12-01 we added a node in mumbai: a postgres streaming replica, about 3 seconds behind, and a read-only api in front of it.
+
+a cloudflare worker decides per request. a visitor in india, a GET, a path on the allow-list: mumbai. everything else goes to the us. writes, sign-in, sockets, webhooks and every background job stay in the us.
+
+after an indian user writes something, their reads go to the us for 15 seconds, so they always see their own write. files come from an s3 replica bucket in mumbai. if anything goes wrong, removing the worker routes sends everyone back to the us.
+
+now its 200 to 300 ms. i didnt run a benchmark, you feel it. changing tabs is a flash.
+
+it sits on top of six months of smaller fixes. the biggest was [moving the backend off python](/writing/76-prs-37-days-no-python-left) to typescript. the other was the frontend. it was vue, and nobody on the team really knew vue, so we couldnt tell where it was slow. in react we can read the code, see the problem and fix it.
+
+## what managed would actually cost
+
+![monthly cost: all servers today about $185, the production server alone about $50, the same production setup on managed services $125 to $220](/writing/dokploy-cloudflare-vs-paas/cost.svg)
+
+if we went managed, the obvious split is postgres on neon, redis on upstash, and the api and jobs on ecs fargate. i sized each piece from what production actually uses, not from a guess.
+
+| production only | low | high |
+| :-- | --: | --: |
+| fargate (site, assistant, api, jobs) | $41 | $72 |
+| load balancer | $20 | $20 |
+| neon, running 24/7 | $46 | $90 |
+| upstash, two redis | $20 | $40 |
+| **total** | **$125** | **$220** |
+
+fargate is $0.04048 per vCPU-hour and $0.004445 per GB-hour. the api and jobs at 0.5 to 1 vCPU with 2 GB, the assistant and the site at 0.25 to 0.5 vCPU each.
+
+neon is $0.106 per compute-unit hour on the launch plan. and our postgres never sleeps. background jobs run all day, every day, so scale-to-zero is useless for us. half a compute unit around the clock is about $39, a full one about $77.
+
+upstash is $10 a month for 250 MB or $20 for 1 GB, no per-command charge. we need two.
+
+the load balancer is about $20. i didnt check that one against a price page.
+
+so production alone goes from about $50 to somewhere between $125 and $220. 2.5 to 4 times more. and beta and india come on top.
+
+the gap isnt that managed services are expensive. its that today everything shares one small box that sits mostly idle, and a managed stack bills every piece separately, around the clock.
+
+one honest caveat. our aws bill has come out of aws startup credits so far. fargate would too. neon and upstash would be cash.
+
+## what it costs me in time
+
+almost nothing. i set it up once.
+
+we have never had an incident from running our own servers. the one maintenance job: the beta disk filled up with docker images, so i grew it from 32 GB to 100 GB. we restored a backup once, during the move off python. five minutes.
+
+backups are a `pg_dump` every 6 hours, encrypted, into a separate s3 bucket. 30 daily and 12 monthly copies.
+
+its not perfect and i'd rather say it. traffic between containers is plain, and redis has no password. it never leaves the box, so i live with it. and a new container serves requests before its migration has run.
+
+## would i move
+
+not to a managed platform. dokploy serves us very well.
+
+the one thing i'm looking at is cloudflare workers for the internal apps. they sit idle most of the day, so paying per request should be cheaper. small win, not a migration.
+
+the main app stays on one box. its idle most of the time, and that box is the cheapest part of the whole business.

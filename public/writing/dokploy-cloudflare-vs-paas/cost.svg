@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="100%" role="img" aria-labelledby="t" style="background:#0d1117">
+  <title id="t">Monthly cost: all servers today about $185, the production server alone about $50, the same production setup on managed services $125 to $220</title>
+  <style>text{font-family:system-ui,-apple-system,sans-serif}.r{fill:#e6edf3;font-size:15px;font-weight:600}.s{fill:#9198a1;font-size:12px}.v{fill:#e6edf3;font-size:14px;font-weight:600}.k{fill:#9198a1;font-size:13px}</style>
+  <rect x="40" y="22" width="14" height="14" rx="2" fill="#1D9E75"/><text x="62" y="34" class="k">today, dokploy on ec2</text>
+  <rect x="240" y="22" width="14" height="14" rx="2" fill="#7F77DD"/><text x="262" y="34" class="k">managed estimate, low to high</text>
+  <text x="960" y="34" class="k" text-anchor="end">usd per month</text>
+  <text x="40" y="88" class="r">all servers</text><text x="40" y="106" class="s">prod, beta, india</text>
+  <rect x="250" y="76" width="518" height="22" rx="3" fill="#1D9E75"/><text x="778" y="92" class="v">~$185</text>
+  <text x="40" y="148" class="r">production only</text><text x="40" y="166" class="s">one t3.medium</text>
+  <rect x="250" y="136" width="140" height="22" rx="3" fill="#1D9E75"/><text x="400" y="152" class="v">~$50</text>
+  <text x="40" y="208" class="r">production, managed</text><text x="40" y="226" class="s">fargate, neon, upstash</text>
+  <rect x="250" y="196" width="350" height="22" rx="3" fill="#7F77DD" opacity="0.55"/>
+  <rect x="600" y="196" width="266" height="22" rx="3" fill="#7F77DD"/>
+  <text x="590" y="212" class="v" text-anchor="end">$125</text><text x="876" y="212" class="v">$220</text>
+</svg>
