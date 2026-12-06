@@ -19,9 +19,11 @@ const snippets = (await getCollection('snippets')).filter((p) => p.data.publishe
 // Every section renders the same row: title on the left, date or year on the right.
 const sections = [
   {
-    label: 'learn',
-    all: { href: '/learn/javascript', text: 'open the guide →', event: 'learn javascript' },
-    rows: [{ href: '/learn/javascript', title: 'JS Recap · an interactive JavaScript guide', meta: '28 chapters', track: "window.umami?.track('learn-javascript')" }],
+    label: 'resources',
+    rows: [
+      { href: '/agents', title: 'Agent setup kit', meta: '4 files', track: "window.umami?.track('agent-kit')" },
+      { href: '/learn/javascript', title: 'JS Recap · an interactive JavaScript guide', meta: '28 chapters', track: "window.umami?.track('learn-javascript')" },
+    ],
   },
   {
     label: 'work',
@@ -89,7 +91,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
       <section>
         <h2 class="mb-4 flex items-baseline justify-between text-sm text-muted-foreground">
           <span>{s.label}</span>
-          <a href={s.all.href} class="hover:text-foreground" data-umami-event="nav-click" data-umami-event-link={s.all.event}>{s.all.text}</a>
+          {s.all && <a href={s.all.href} class="hover:text-foreground" data-umami-event="nav-click" data-umami-event-link={s.all.event}>{s.all.text}</a>}
         </h2>
         <ul class="space-y-3">
           {s.rows.map((r) => (

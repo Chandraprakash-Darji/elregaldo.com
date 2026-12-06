@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TuiPageHeader from '../components/TuiPageHeader.astro';
+import ConfigFiles, { type ConfigFile } from '../components/ConfigFiles.astro';
+
+const configs: ConfigFile[] = [
+  {
+    file: 'AGENTS.md',
+    lang: 'md',
+    dest: 'AGENTS.md',
+    title: 'the rules file',
+    text: 'the template behind the 204-line AGENTS.md in our crm. five rules that override convenience, the traps an agent already fell into, the files too big to extend, and a checklist for full-stack work. fill in the <...> parts and delete what does not apply.',
+  },
+  {
+    file: 'CLAUDE.md',
+    lang: 'md',
+    dest: 'CLAUDE.md',
+    title: 'one file for every agent',
+    text: 'codex and cursor read AGENTS.md. claude code reads CLAUDE.md. this one line imports the first into the second, so you keep a single rules file.',
+  },
+  {
+    file: 'finish-pass.md',
+    lang: 'md',
+    dest: '.agents/finish-pass.md',
+    title: 'the finish pass',
+    text: 'agents skip parts of big tasks. most of mine took two to four passes. paste this after the agent says it is done: it lists every requirement, finishes the ones it skipped, and says what it did not check.',
+  },
+  {
+    file: 'pre-push',
+    lang: 'bash',
+    dest: '.git/hooks/pre-push',
+    title: 'the gate',
+    text: 'nothing leaves your machine until format, lint, typecheck and tests pass. edit the four commands to match your package.json.',
+    after: 'chmod +x .git/hooks/pre-push',
+  },
+];
+---
+
+<BaseLayout
+  title="Agent setup kit: AGENTS.md template and review gate | Chandraprakash Darji"
+  description="a free AGENTS.md template, a finish-pass prompt and a pre-push gate. the setup behind 1,006 commits in 100 days, about 90% written by agents."
+  ogImage="agents"
+>
+  <div class="layout tui-home space-y-12 py-16">
+    <TuiPageHeader
+      title="Agent setup kit"
+      description="the files behind 1,006 commits in 100 days, about 90% written by agents. free, copy-ready, one curl line each. run them from your repo root."
+    />
+
+    <section class="space-y-3 text-sm text-muted-foreground">
+      <p>
+        the loop is simple: rules the agent reads every time, a pass that makes it finish what it skipped, and a gate
+        nothing gets past. then a human reads the diff.
+      </p>
+      <p>
+        the story and the numbers are in
+        <a class="underline" href="/writing/1006-commits-in-100-days-90-percent-agents">1,006 commits in 100 days</a>.
+      </p>
+    </section>
+
+    <ConfigFiles dir="agents" configs={configs} />
+
+    <p class="border-t border-border pt-8 font-mono text-xs text-muted-foreground">
+      read a file before you run it. the pre-push hook replaces any hook you already have at that path.
+    </p>
+  </div>
+</BaseLayout>

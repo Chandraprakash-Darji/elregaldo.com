@@ -36,6 +36,10 @@ const pages: Record<string, { title: string; description?: string }> = {
     title: 'Uses',
     description: 'the terminal, tmux and prompt configs i work in. copy-ready.',
   },
+  agents: {
+    title: 'Agent setup kit',
+    description: 'AGENTS.md template, finish-pass prompt and pre-push gate. free.',
+  },
   frames: {
     title: 'Frames',
     description: 'photos i capture. full quality, no recompression.',

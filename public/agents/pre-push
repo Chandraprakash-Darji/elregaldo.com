@@ -1,0 +1,15 @@
+#!/bin/sh
+# git pre-push hook: nothing leaves this machine until the gates pass.
+# Edit the commands to match your package.json. Skip once with: git push --no-verify
+
+run() {
+  echo "pre-push: $*"
+  "$@" || { echo "pre-push: '$*' failed, push stopped"; exit 1; }
+}
+
+run bun run format:check
+run bun run lint
+run bun run typecheck
+run bun test
+
+echo "pre-push: all gates passed"

@@ -1,13 +1,9 @@
 ---
-import { readFileSync } from 'node:fs';
-import { Code } from 'astro:components';
-import type { BundledLanguage } from 'shiki';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TuiPageHeader from '../components/TuiPageHeader.astro';
+import ConfigFiles, { type ConfigFile } from '../components/ConfigFiles.astro';
 
-const base = 'https://www.elregaldo.com/uses';
-
-const configs = [
+const configs: ConfigFile[] = [
   {
     file: 'tmux-sessionizer',
     lang: 'bash',
@@ -44,12 +40,7 @@ const configs = [
     title: 'starship prompt',
     text: 'username, full directory, a green $. no git branch, no second line.',
   },
-].map((c) => ({
-  ...c,
-  lang: c.lang as BundledLanguage,
-  code: readFileSync(`public/uses/${c.file}`, 'utf8').trimEnd(),
-  curl: `curl -fsSL ${base}/${c.file} --create-dirs -o ${c.dest}${c.after ? ` && ${c.after}` : ''}`,
-}));
+];
 
 const stack = [
   ['ai agent', 'claude'],
@@ -107,27 +98,7 @@ const gear = [
       </p>
     </section>
 
-    {configs.map((c) => (
-      <section class="space-y-3" id={c.file}>
-        <h2 class="text-lg font-medium tracking-tight">{c.title}</h2>
-        <p class="text-sm text-muted-foreground">{c.text}</p>
-        <div class="flex items-center gap-2 border border-border bg-muted/30 px-3 py-2 font-mono text-xs">
-          <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{c.curl}</code>
-          <button type="button" data-copy={c.curl} class="shrink-0 text-muted-foreground transition-colors hover:text-foreground">copy</button>
-        </div>
-        <details class="group">
-          <summary class="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground">
-            {c.file} <span class="group-open:hidden">(show)</span><span class="hidden group-open:inline">(hide)</span>
-          </summary>
-          <div class="relative mt-2">
-            <button type="button" data-copy={c.code} class="absolute right-2 top-2 z-10 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">copy</button>
-            <div class="max-h-[32rem] overflow-auto text-xs">
-              <Code code={c.code} lang={c.lang} theme="poimandres" />
-            </div>
-          </div>
-        </details>
-      </section>
-    ))}
+    <ConfigFiles dir="uses" configs={configs} />
 
     <p class="border-t border-border pt-8 font-mono text-xs text-muted-foreground">
       these are copied from my machine. read a file before you run it. back up your own config first.
@@ -135,16 +106,3 @@ const gear = [
   </div>
 </BaseLayout>
 
-<script>
-  document.addEventListener('click', async (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
-    if (!btn) return;
-    try {
-      await navigator.clipboard.writeText(btn.dataset.copy ?? '');
-      btn.textContent = 'copied';
-    } catch {
-      btn.textContent = 'failed';
-    }
-    setTimeout(() => (btn.textContent = 'copy'), 1500);
-  });
-</script>
