@@ -33,6 +33,12 @@ export default defineConfig({
       name: 'Geist Mono',
       cssVariable: '--font-geist-mono',
     },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'DM Sans',
+      cssVariable: '--font-dm-sans',
+      weights: ['100 1000'],
+    },
   ],
 
   integrations: [

@@ -44,6 +44,10 @@ const pages: Record<string, { title: string; description?: string }> = {
     title: 'Frames',
     description: 'photos i capture. full quality, no recompression.',
   },
+  'wrap-2026': {
+    title: '2026 x wrap',
+    description: 'my year on x, in ten cards.',
+  },
 };
 
 for (const post of blogPosts) {
