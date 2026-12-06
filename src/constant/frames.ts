@@ -138,12 +138,12 @@ export const frames: FrameEntry[] = [
     thumbUrl: '/frames/thumb/glossy-red-lips-biting-down.jpg',
     gridUrl: '/frames/grid/glossy-red-lips-biting-down.jpg',
     gridWidth: 660,
-    gridHeight: 660,
+    gridHeight: 371,
     width: 5840,
-    height: 5840,
+    height: 3285,
     alt: 'glossy red lips biting down',
     blurDataUrl:
-      'data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAKAAoDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAABgAE/8QAIBAAAgEDBAMAAAAAAAAAAAAAAQIDAAQRBQYSYSExcf/EABUBAQEAAAAAAAAAAAAAAAAAAAME/8QAGxEAAgEFAAAAAAAAAAAAAAAAAQIAAwQRE1L/2gAMAwEAAhEDEQA/AEkW79aBkW4dIlI5Qym3LI47I9Hqt8O6NQkgjdshmUEgIPBx8plVih1t1K2uKbAYQCf/2Q==',
+      'data:image/jpeg;base64,/9j/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCAAGAAoDASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAMF/8QAHRAAAgMBAAMBAAAAAAAAAAAAAQIDBBEABRIhMf/EABQBAQAAAAAAAAAAAAAAAAAAAAX/xAAYEQADAQEAAAAAAAAAAAAAAAAAAgMhQf/aAAwDAQACEQMRAD8AstySnXNh3klrTqWRVkKPEQPwZ8ztKv5NxXiDks3oNJUHTnOcdwers1Y//9k=',
   },
   {
     pathname: 'glowing-blue-blocky-figure-in-the-dark.png',
