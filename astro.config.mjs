@@ -9,11 +9,15 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 
+import { buildCommit } from './src/components/fun/git';
+import { lastShipped } from './src/components/fun/github';
 import { canonicalRedirectsIntegration } from './src/lib/canonical-redirects';
 import { applyLastmod, contentLastmod } from './src/lib/sitemap-lastmod';
 import { siteConfig } from './src/site.config';
 
 const lastmodByPath = contentLastmod();
+// Footer proof lines are baked in here so on-demand pages (the homepage) show the build, not the request.
+const build = { commit: buildCommit(), shipped: await lastShipped() };
 
 export default defineConfig({
   site: siteConfig.url,
@@ -71,4 +75,5 @@ export default defineConfig({
     canonicalRedirectsIntegration(),
   ],
   adapter: vercel(),
+  vite: { define: { __BUILD__: JSON.stringify(build) } },
 });

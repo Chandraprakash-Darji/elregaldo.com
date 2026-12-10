@@ -1,0 +1,10 @@
+---
+const shipped = __BUILD__.shipped;
+---
+
+{shipped && (
+  <p class="w-full font-mono text-[11px] text-muted-foreground/70">
+    last shipped <time data-built-at={shipped.at}>{shipped.at.slice(0, 10)}</time> to {shipped.repo}:
+    <a href={shipped.url} class="underline underline-offset-2 hover:text-foreground">{shipped.message}</a>
+  </p>
+)}

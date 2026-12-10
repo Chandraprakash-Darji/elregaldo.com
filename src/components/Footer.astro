@@ -2,6 +2,8 @@
 import { social } from '../constant/social';
 import { links } from '../constant/footer-links';
 import UnstyledLink from '../components/links/UnstyledLink';
+import BuildStamp from './fun/BuildStamp.astro';
+import LastShipped from './fun/LastShipped.astro';
 
 interface Props { wide?: boolean }
 const { wide = false } = Astro.props;
@@ -51,6 +53,10 @@ const icons: Record<string, string> = {
     >
       rss
     </UnstyledLink>
+  </div>
+  <div class="w-full space-y-1">
+    <LastShipped />
+    <BuildStamp />
   </div>
 </footer>
 

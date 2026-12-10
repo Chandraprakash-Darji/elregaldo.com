@@ -1,0 +1,33 @@
+---
+const c = __BUILD__.commit;
+---
+
+{c && (
+  <p class="w-full font-mono text-[11px] text-muted-foreground/70">
+    built from
+    <a href={`https://github.com/Chandraprakash-Darji/portfolio/commit/${c.sha}`} class="underline underline-offset-2 hover:text-foreground">{c.short}</a>
+    · <time data-built-at={c.builtAt}>{c.builtAt.slice(0, 10)}</time>
+    <span data-page-weight hidden> · this page is <span></span></span>
+  </p>
+)}
+
+<script>
+  const rel = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  document.addEventListener('astro:page-load', () =>
+    document.querySelectorAll<HTMLTimeElement>('[data-built-at]').forEach((t) => {
+      const mins = Math.round((Date.parse(t.dataset.builtAt!) - Date.now()) / 60000);
+      const [n, unit] = Math.abs(mins) < 60 ? [mins, 'minute'] : Math.abs(mins) < 1440 ? [Math.round(mins / 60), 'hour'] : [Math.round(mins / 1440), 'day'];
+      t.textContent = rel.format(n, unit as Intl.RelativeTimeFormatUnit);
+    }),
+  );
+  // Only the first, full page load: after a client-side swap the resource list no longer matches one page.
+  addEventListener('load', () => {
+    // Bytes over the wire for this page and everything it loaded (0 when served from cache).
+    const entries = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')] as PerformanceResourceTiming[];
+    const bytes = entries.reduce((sum, e) => sum + (e.transferSize || 0), 0);
+    const el = document.querySelector<HTMLElement>('[data-page-weight]');
+    if (!el || bytes === 0) return;
+    el.querySelector('span')!.textContent = `${Math.round(bytes / 1024)} kb`;
+    el.hidden = false;
+  });
+</script>
