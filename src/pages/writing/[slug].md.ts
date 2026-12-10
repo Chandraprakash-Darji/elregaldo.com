@@ -21,6 +21,7 @@ export async function GET({ params }: { params: { slug: string } }) {
   return new Response(body, {
     headers: {
       'Content-Type': 'text/markdown; charset=utf-8',
+      'X-Robots-Tag': 'noindex',
       Link: `<${siteConfig.url}/writing/${params.slug}>; rel="canonical"`,
     },
   });
