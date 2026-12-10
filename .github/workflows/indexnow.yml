@@ -1,4 +1,3 @@
-# Pings IndexNow after each successful Vercel production deploy.
 name: IndexNow
 
 on: deployment_status

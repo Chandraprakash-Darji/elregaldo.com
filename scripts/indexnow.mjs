@@ -1,9 +1,7 @@
-// Sends every sitemap URL to IndexNow, which shares them with Bing, Yandex, Seznam and Naver.
 // shortcut: submits every URL on each deploy; send only changed URLs if the list grows past ~10k.
 const site = 'https://www.elregaldo.com';
-const key = '58a8798a8b60b3e3fbb6fab3a3b71af2'; // gitleaks:allow, public by design: served at /<key>.txt
+const key = '58a8798a8b60b3e3fbb6fab3a3b71af2'; // gitleaks:allow
 
-// Follows a sitemap index one level down to the page sitemaps.
 const locs = async (url) =>
   [...(await (await fetch(url)).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
     (m) => m[1],
