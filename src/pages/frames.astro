@@ -15,9 +15,19 @@ const images = await getBlobImages();
   <div class="layout py-20">
     <div class="mb-4 flex items-center justify-between">
       <span class="font-mono text-xs uppercase tracking-widest text-muted-foreground">Frames</span>
-      <span class="font-mono text-xs text-muted-foreground"
-        >{images.length} frame{images.length !== 1 ? 's' : ''}</span
-      >
+      <span class="flex items-center gap-4 font-mono text-xs text-muted-foreground">
+        {images.length > 1 && (
+          <button
+            type="button"
+            id="frames-shuffle"
+            class="transition-colors hover:text-foreground"
+            data-umami-event="frame-shuffle"
+          >
+            shuffle
+          </button>
+        )}
+        <span>{images.length} frame{images.length !== 1 ? 's' : ''}</span>
+      </span>
     </div>
 
     {images.length === 0 ? (
@@ -25,12 +35,13 @@ const images = await getBlobImages();
         no frames yet.
       </p>
     ) : (
-      <div class="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>button]:mb-4 [&>button]:block">
+      <div data-frames-grid class="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>button]:mb-4 [&>button]:block">
         {images.map((img, i) => (
           <button
             class="break-inside-avoid border border-border w-full text-left transition-colors hover:border-foreground/30 bg-no-repeat bg-cover bg-center"
             style={`background-image: url(${img.blurDataUrl})`}
             onclick={`window.__openFramesLightbox?.(${i})`}
+            data-i={i}
             data-umami-event="frame-open"
             data-umami-event-frame={img.pathname}
           >
@@ -65,4 +76,36 @@ const images = await getBlobImages();
       }
     }, 50);
   }
+
+  // Shuffle the grid in place, then FLIP each frame from its old spot to its new one.
+  document.addEventListener('astro:page-load', () => {
+    document.getElementById('frames-shuffle')?.addEventListener('click', () => {
+      const grid = document.querySelector<HTMLElement>('[data-frames-grid]');
+      if (!grid) return;
+      const items = [...grid.children] as HTMLElement[];
+      // Measure where each frame is on screen right now, mid-animation included, then drop the old
+      // animations so a second click starts from what the eye sees instead of jumping.
+      const before = new Map(items.map((el) => [el, el.getBoundingClientRect()]));
+      items.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      grid.append(...items);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      items.forEach((el, i) => {
+        const a = before.get(el)!;
+        const b = el.getBoundingClientRect();
+        const dx = a.left - b.left;
+        const dy = a.top - b.top;
+        if (!dx && !dy) return;
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
+          duration: 550,
+          delay: i * 20,
+          easing: 'cubic-bezier(0.2, 0, 0, 1)',
+          fill: 'backwards',
+        });
+      });
+    });
+  });
 </script>

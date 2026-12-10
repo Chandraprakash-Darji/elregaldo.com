@@ -15,14 +15,25 @@ export default function FramesLightbox({ images }: Props) {
   }, []);
 
   const close = useCallback(() => setOpen(false), []);
-  const prev = useCallback(
-    () => setIndex((i) => (i > 0 ? i - 1 : images.length - 1)),
-    [images.length],
+  // Walk frames in the grid's on-screen order, which the shuffle button changes.
+  const order = useCallback(() => {
+    const o = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-frames-grid] > [data-i]',
+      ),
+    ].map((el) => Number(el.dataset.i));
+    return o.length === images.length ? o : images.map((_, i) => i);
+  }, [images]);
+  const step = useCallback(
+    (d: number) =>
+      setIndex((i) => {
+        const o = order();
+        return o[(o.indexOf(i) + d + o.length) % o.length];
+      }),
+    [order],
   );
-  const next = useCallback(
-    () => setIndex((i) => (i + 1 < images.length ? i + 1 : 0)),
-    [images.length],
-  );
+  const prev = useCallback(() => step(-1), [step]);
+  const next = useCallback(() => step(1), [step]);
 
   const download = useCallback(async () => {
     const img = images[index];
@@ -166,7 +177,7 @@ export default function FramesLightbox({ images }: Props) {
       {/* Counter + subtitle */}
       <div className="absolute bottom-4 left-4 z-10 font-mono text-xs text-muted-foreground">
         <span>
-          {index + 1} / {images.length}
+          {order().indexOf(index) + 1} / {images.length}
         </span>
         {current.alt && (
           <span className="ml-3 italic text-muted-foreground/70">
