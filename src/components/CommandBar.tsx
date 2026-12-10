@@ -20,13 +20,33 @@ const GROUPS: Record<string, string> = {
 
 const GROUP_KEYS = Object.keys(GROUPS);
 
+// Easter eggs: typed in full, they answer instead of searching.
+const EGGS: { cmd: string; reply: string; href?: string }[] = [
+  {
+    cmd: 'sudo hire me',
+    reply: 'permission granted. opening contact…',
+    href: '/contact',
+  },
+  {
+    cmd: 'rm -rf /',
+    reply: 'nice try. this site is static, there is nothing to delete.',
+  },
+  { cmd: 'coffee', reply: "418: i'm a teapot." },
+  { cmd: 'whoami', reply: 'a visitor. hi.' },
+  { cmd: 'ls', reply: 'writing  projects  frames  uses  agents' },
+  { cmd: 'exit', reply: 'you can close this with esc.' },
+];
+
 export default function CommandBar() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<SearchItem[]>([]);
   const [filter, setFilter] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [reply, setReply] = useState<string | null>(null);
   const fetchedRef = useRef(false);
   const filterRef = useRef<string | null>(null);
+  const eggTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(eggTimer.current), []);
 
   // Keep ref in sync so event handlers always read the latest filter
   useEffect(() => {
@@ -56,6 +76,7 @@ export default function CommandBar() {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         if (!open) fetchItems();
+        else clearTimeout(eggTimer.current);
         setOpen((prev) => !prev);
         return;
       }
@@ -99,8 +120,10 @@ export default function CommandBar() {
       return; // keep dialog open
     }
     if (!o) {
+      clearTimeout(eggTimer.current);
       setSearch('');
       setFilter(null);
+      setReply(null);
     }
     setOpen(o);
   }, []);
@@ -112,6 +135,15 @@ export default function CommandBar() {
     (window as any).umami?.track('search-select', { href });
     window.location.assign(href);
   }, []);
+
+  const egg = EGGS.find((e) => e.cmd === search.trim().toLowerCase());
+  const runEgg = (e: (typeof EGGS)[number]) => {
+    setReply(e.reply);
+    (window as any).umami?.track('command-egg', { cmd: e.cmd });
+    clearTimeout(eggTimer.current);
+    if (e.href)
+      eggTimer.current = setTimeout(() => window.location.assign(e.href!), 700);
+  };
 
   const filteredItems = filter
     ? items.filter((item) => item.type === filter)
@@ -218,8 +250,18 @@ export default function CommandBar() {
               : 'search...'
           }
           value={search}
-          onValueChange={setSearch}
+          onValueChange={(v) => {
+            setSearch(v);
+            setReply(null);
+            clearTimeout(eggTimer.current);
+          }}
         />
+        {reply && (
+          <div className="border-b border-border px-4 py-2 font-mono text-xs text-foreground">
+            <span className="text-green-600 dark:text-green-400">→ </span>
+            {reply}
+          </div>
+        )}
         {filter && (
           <div className="flex items-center gap-2 border-b border-border px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
             <span>filtered: {GROUPS[filter] ?? filter}</span>
@@ -233,7 +275,18 @@ export default function CommandBar() {
           </div>
         )}
         <Command.List>
-          <Command.Empty>no results.</Command.Empty>
+          {egg && (
+            <Command.Group heading="Command" forceMount>
+              <Command.Item
+                value={`egg ${egg.cmd}`}
+                onSelect={() => runEgg(egg)}
+                forceMount
+              >
+                <span>run `{egg.cmd}`</span>
+              </Command.Item>
+            </Command.Group>
+          )}
+          {!egg && <Command.Empty>no results.</Command.Empty>}
           {groupKeys.map((type) => {
             const groupItems = filteredItems.filter(
               (item) => item.type === type,
