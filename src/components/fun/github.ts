@@ -42,3 +42,33 @@ async function load(): Promise<Shipped | null> {
 }
 
 export const lastShipped = load;
+
+type Repo = { stars: number };
+const stars = new Map<string, Promise<Repo | null>>();
+export function repoStars(url?: string): Promise<Repo | null> {
+  const name = url?.match(/github\.com\/([^/]+\/[^/#?]+)/)?.[1];
+  if (!name) return Promise.resolve(null);
+  if (!stars.has(name)) stars.set(name, loadStars(name));
+  return stars.get(name)!;
+}
+
+async function loadStars(name: string): Promise<Repo | null> {
+  try {
+    const res = await gh(`/repos/${name}`);
+    return res.ok ? { stars: (await res.json()).stargazers_count } : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function npmDownloads(pkg?: string): Promise<number | null> {
+  if (!pkg) return null;
+  try {
+    const res = await fetch(
+      `https://api.npmjs.org/downloads/point/last-month/${pkg}`,
+    );
+    return res.ok ? (await res.json()).downloads : null;
+  } catch {
+    return null;
+  }
+}

@@ -54,6 +54,8 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     repo: z.string().url().optional(),
     live: z.string().url().optional(),
+    // npm package to show monthly downloads for, e.g. '@brickkit/core'.
+    npm: z.string().optional(),
     featured: z.boolean().default(false),
     published: z.boolean().default(true),
     seoTitle: z.string().optional(),

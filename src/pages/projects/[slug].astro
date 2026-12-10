@@ -3,11 +3,13 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CustomLink from '../../components/links/CustomLink';
 import { Pre } from '../../components/content/Pre';
+import { npmDownloads, repoStars } from '../../components/fun/github';
+import DuotoneIcon from '../../components/fun/DuotoneIcon.astro';
 
 export async function getStaticPaths() {
   const projectPosts = await getCollection('projects');
   return projectPosts
-    .filter((p) => p.data.published !== false)
+    .filter((p) => import.meta.env.DEV || p.data.published !== false) // drafts preview in dev only
     .map((entry) => ({
       params: { slug: entry.id.replace(/\.mdx$/, '') },
     }));
@@ -25,7 +27,8 @@ if (!entry) {
 
 const { Content } = await render(entry);
 
-const { title, description, year, status, stack = [], repo, live, seoTitle, postSlugs } = entry.data;
+const { title, description, year, stack = [], repo, live, npm, seoTitle, postSlugs } = entry.data;
+const [stars, downloads] = await Promise.all([repoStars(repo), npmDownloads(npm)]);
 const blogPosts = await getCollection('blog');
 const posts = postSlugs.flatMap((s) => blogPosts.filter((p) => p.id === s && p.data.published !== false));
 const ogRoute = `projects/${slug}`;
@@ -51,8 +54,6 @@ const ogRoute = `projects/${slug}`;
       <h1 class="text-2xl font-medium leading-snug tracking-tight">{title}</h1>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-muted-foreground">
         <span>{year}</span>
-        <span aria-hidden="true">·</span>
-        <span class="rounded border border-border px-1.5 py-0.5">{status}</span>
         {stack.length > 0 && (
           <>
             <span aria-hidden="true">·</span>
@@ -61,6 +62,18 @@ const ogRoute = `projects/${slug}`;
                 <span class="rounded border border-border px-1.5 py-0.5">{tech}</span>
               ))}
             </div>
+          </>
+        )}
+        {stars && (
+          <>
+            <span aria-hidden="true">·</span>
+            <a href={repo} class="flex items-center gap-1 hover:text-foreground" aria-label={`${stars.stars} GitHub stars`}><DuotoneIcon name="star" />{stars.stars.toLocaleString('en-US')}</a>
+          </>
+        )}
+        {downloads != null && (
+          <>
+            <span aria-hidden="true">·</span>
+            <a href={`https://www.npmjs.com/package/${npm}`} class="flex items-center gap-1 hover:text-foreground"><DuotoneIcon name="download" />{downloads.toLocaleString('en-US')} / month</a>
           </>
         )}
       </div>
