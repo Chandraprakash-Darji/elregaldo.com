@@ -6,6 +6,10 @@ import TableOfContents from '../../components/TableOfContents';
 import ReadingProgress from '../../components/ReadingProgress';
 import CustomLink from '../../components/links/CustomLink';
 import { PostHeader } from '../../components/content/PostHeader';
+import HandwrittenCard from '../../components/content/HandwrittenCard.astro';
+import Note from '../../components/fun/Note.astro';
+import Circle from '../../components/fun/Circle.astro';
+import EndStamp from '../../components/fun/EndStamp.astro';
 import { Pre } from '../../components/content/Pre';
 import { postTransitionName } from '../../lib/transition';
 import { formatPostDate } from '../../lib/utils';
@@ -35,9 +39,10 @@ if (!entry) {
 
 const { Content, headings:pageHeadings } = await render(entry);
 
-const { title, description, image, publishedAt, updatedAt, categories = [] } = entry.data;
+const { title, description, image, publishedAt, updatedAt, handwritten, categories = [] } = entry.data;
 const date = formatPostDate(updatedAt ?? publishedAt);
-const readingTime = Math.max(1, Math.round((entry.body?.split(/\s+/).length ?? 0) / 200));
+const wordCount = entry.body?.split(/\s+/).filter(Boolean).length ?? 0;
+const readingTime = Math.max(1, Math.round(wordCount / 200));
 const isSnippet = entry.collection === 'snippets';
 const backHref = isSnippet ? '/snippet' : '/writing';
 const backLabel = isSnippet ? 'snippets' : 'writing';
@@ -123,6 +128,17 @@ const schema = {
           </svg>
           {readingTime} min
         </span>
+        {handwritten && (
+          <>
+            <span aria-hidden="true">·</span>
+            <a href="#by-hand" class="flex items-center gap-1 transition-colors hover:text-foreground">
+              <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 20h9" /><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              by hand
+            </a>
+          </>
+        )}
         {categories.length > 0 && (
           <>
             <span aria-hidden="true">·</span>
@@ -154,12 +170,18 @@ const schema = {
     <TableOfContents headings={pageHeadings} client:load />
 
     <article class="lg:prose-md prose dark:prose-invert relative w-full max-w-none py-4 prose-a:no-underline">
-      <Content components={{ pre: Pre, a: CustomLink }} />
+      <Content components={{ pre: Pre, a: CustomLink, Note, Circle }} />
     </article>
 
-    <footer class="mt-10 pt-6 text-right font-mono text-sm text-muted-foreground">
-      — {siteConfig.author.name}
-    </footer>
+    <EndStamp />
+
+    {handwritten ? (
+      <HandwrittenCard date={handwritten} publishedAt={publishedAt} words={wordCount} filePath={entry.filePath} />
+    ) : (
+      <footer class="mt-10 pt-6 text-right font-mono text-sm text-muted-foreground">
+        — {siteConfig.author.name}
+      </footer>
+    )}
 
     <hr class="mt-10 border-border" />
 

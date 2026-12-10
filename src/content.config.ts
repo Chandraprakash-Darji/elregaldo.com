@@ -11,6 +11,8 @@ const blog = defineCollection({
     imageBlurhash: z.string().optional(),
     publishedAt: z.string().optional(),
     updatedAt: z.string().optional(),
+    // YYYY-MM-DD the prose was written by hand, no AI. Shows the proof card.
+    handwritten: z.string().optional(),
     published: z.boolean().default(true),
     categories: z
       .array(
@@ -32,6 +34,8 @@ const snippets = defineCollection({
     imageBlurhash: z.string().optional(),
     publishedAt: z.string().optional(),
     updatedAt: z.string().optional(),
+    // YYYY-MM-DD the prose was written by hand, no AI. Shows the proof card.
+    handwritten: z.string().optional(),
     published: z.boolean().default(true),
     categories: z
       .array(

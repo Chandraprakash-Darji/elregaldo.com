@@ -1,0 +1,11 @@
+---
+// Handwritten margin note for MDX: <Note>this took me 3 tries</Note>
+// Floats into the right margin on wide screens, sits inline on phones.
+---
+
+<aside class="not-prose relative my-4 -rotate-2 font-['Caveat',cursive] text-xl leading-snug text-foreground/75 lg:float-right lg:clear-right lg:-mr-60 lg:my-0 lg:w-48">
+  <svg class="absolute -left-9 top-1 hidden h-6 w-8 text-foreground/50 lg:block" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+    <path d="M30 4C20 2 10 6 4 16" /><path d="M2 10l2 7 7-2" />
+  </svg>
+  <slot />
+</aside>

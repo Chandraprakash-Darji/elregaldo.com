@@ -1,0 +1,23 @@
+---
+// Hand-drawn circle around a word or number, sketched in when it scrolls into view: <Circle>3 ms</Circle>
+---
+
+<span class="scribble relative inline-block whitespace-nowrap">
+  <slot />
+  <svg class="pointer-events-none absolute -inset-x-2.5 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+1.25rem)] overflow-visible text-red-500/80" viewBox="0 0 100 40" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <path pathLength="1" d="M6 22C3 10 30 3 55 4c25 1 42 6 40 17-2 12-30 16-52 15C20 35 2 30 5 18 7 10 20 6 35 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+  </svg>
+</span>
+
+<style>
+  .scribble path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.15s; }
+  .scribble.drawn path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) { .scribble path { transition: none; stroke-dashoffset: 0; } }
+</style>
+
+<script>
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('drawn'); io.unobserve(e.target); }
+  }, { threshold: 1 });
+  document.addEventListener('astro:page-load', () => document.querySelectorAll('.scribble').forEach((el) => io.observe(el)));
+</script>
