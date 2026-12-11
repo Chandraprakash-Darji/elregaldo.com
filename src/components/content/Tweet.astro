@@ -1,0 +1,87 @@
+---
+// Static tweet card for MDX: <Tweet id="1652031836741320704" />
+// Fetched once at build from X's public embed endpoint, so no X script or tracking ships to readers.
+interface Props {
+  id: string;
+}
+const { id } = Astro.props;
+const url = `https://x.com/i/status/${id}`;
+
+type Entity = { url: string; display_url: string; expanded_url: string };
+type Tweet = {
+  text: string;
+  created_at: string;
+  favorite_count?: number;
+  display_text_range?: [number, number];
+  entities?: { urls?: Entity[]; media?: Entity[] };
+  user: { name: string; screen_name: string; profile_image_url_https: string };
+  mediaDetails?: { media_url_https: string; ext_alt_text?: string }[];
+  quoted_tweet?: Tweet;
+};
+
+// Token scheme the official embed uses; see react-tweet.
+const token = ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, '');
+let tweet: Tweet | null = null;
+try {
+  const res = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token}`, {
+    signal: AbortSignal.timeout(10_000),
+  });
+  const data = res.ok ? await res.json() : null;
+  // Deleted or protected tweets come back as a tombstone with no user; treat them as missing.
+  if (data?.user && typeof data.text === 'string') tweet = data as Tweet;
+} catch {
+  // Offline or rate limited: fall back to a plain link below.
+}
+
+const escape = (s: string) =>
+  s.replace(/&(?!amp;|lt;|gt;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function body(t: Tweet) {
+  const [start, end] = t.display_text_range ?? [0, Infinity];
+  let html = escape(Array.from(t.text).slice(start, end).join(''));
+  for (const u of t.entities?.urls ?? []) {
+    // Only http(s) links, escaped, since this string goes into set:html.
+    if (!/^https?:\/\//.test(u.expanded_url)) continue;
+    html = html.replace(u.url, `<a href="${escape(u.expanded_url)}" rel="noopener" target="_blank">${escape(u.display_url)}</a>`);
+  }
+  for (const m of t.entities?.media ?? []) html = html.replace(m.url, '');
+  return html.trim().replace(/\n/g, '<br />');
+}
+
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' });
+const photo = tweet?.mediaDetails?.[0];
+---
+
+{
+  tweet ? (
+    <figure class="not-prose my-6 rounded-xl border border-border bg-card p-4 text-[15px] leading-relaxed">
+      <a href={url} target="_blank" rel="noopener" class="flex items-center gap-3 no-underline">
+        <img src={tweet.user.profile_image_url_https} alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-full" />
+        <span class="flex flex-col leading-tight">
+          <span class="font-semibold text-foreground">{tweet.user.name}</span>
+          <span class="text-sm text-muted-foreground">@{tweet.user.screen_name}</span>
+        </span>
+      </a>
+      <p class="mt-3 whitespace-normal text-foreground [&_a]:text-primary [&_a]:underline" set:html={body(tweet)} />
+      {photo && (
+        <img src={photo.media_url_https} alt={photo.ext_alt_text ?? ''} loading="lazy" class="mt-3 max-h-[420px] w-full rounded-lg border border-border object-cover" />
+      )}
+      {tweet.quoted_tweet && (
+        <div class="mt-3 rounded-lg border border-border p-3 text-sm">
+          <span class="font-semibold">{tweet.quoted_tweet.user.name}</span>
+          <span class="text-muted-foreground"> @{tweet.quoted_tweet.user.screen_name}</span>
+          <p class="mt-1 text-foreground" set:html={body(tweet.quoted_tweet)} />
+        </div>
+      )}
+      <a href={url} target="_blank" rel="noopener" class="mt-3 block text-sm text-muted-foreground no-underline hover:underline">
+        {date(tweet.created_at)}
+        {tweet.favorite_count ? ` · ${tweet.favorite_count} likes` : ''} · view on x
+      </a>
+    </figure>
+  ) : (
+    <p class="not-prose my-6">
+      <a href={url} target="_blank" rel="noopener" class="underline">view the post on x</a>
+    </p>
+  )
+}

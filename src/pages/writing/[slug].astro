@@ -9,6 +9,7 @@ import { PostHeader } from '../../components/content/PostHeader';
 import HandwrittenCard from '../../components/content/HandwrittenCard.astro';
 import Note from '../../components/fun/Note.astro';
 import Circle from '../../components/fun/Circle.astro';
+import Tweet from '../../components/content/Tweet.astro';
 import EndStamp from '../../components/fun/EndStamp.astro';
 import { Pre } from '../../components/content/Pre';
 import { postTransitionName } from '../../lib/transition';
@@ -20,7 +21,7 @@ export async function getStaticPaths() {
   const snippetPosts = await getCollection('snippets');
   const all = [...blogPosts, ...snippetPosts];
   return all
-    .filter((p) => p.data.published !== false)
+    .filter((p) => import.meta.env.DEV || p.data.published !== false) // drafts preview in dev only
     .map((entry) => ({
       params: { slug: entry.id.replace(/\.mdx$/, '') },
     }));
@@ -66,7 +67,7 @@ const currentIndex = sameCollectionPosts.findIndex((p) => p.id === entry.id);
 const previous = currentIndex > 0
   ? { slug: sameCollectionPosts[currentIndex - 1].id.replace(/\.mdx$/, ''), title: sameCollectionPosts[currentIndex - 1].data.title }
   : null;
-const next = currentIndex < sameCollectionPosts.length - 1
+const next = currentIndex >= 0 && currentIndex < sameCollectionPosts.length - 1
   ? { slug: sameCollectionPosts[currentIndex + 1].id.replace(/\.mdx$/, ''), title: sameCollectionPosts[currentIndex + 1].data.title }
   : null;
 
@@ -170,7 +171,7 @@ const schema = {
     <TableOfContents headings={pageHeadings} client:load />
 
     <article class="lg:prose-md prose dark:prose-invert relative w-full max-w-none py-4 prose-a:no-underline">
-      <Content components={{ pre: Pre, a: CustomLink, Note, Circle }} />
+      <Content components={{ pre: Pre, a: CustomLink, Note, Circle, Tweet }} />
     </article>
 
     <EndStamp />

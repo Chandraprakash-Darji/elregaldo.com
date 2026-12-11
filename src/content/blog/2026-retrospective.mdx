@@ -1,0 +1,146 @@
+---
+title: '2026: the crm, a framework, and a first real customer'
+description: 'python to typescript with agents, four rewrites of brickkit, two races, a move to bangalore, and the first customer who paid. part six of a five-year retrospective, and a look back at all of it.'
+publishedAt: '2026-12-11'
+updatedAt: '2026-12-11'
+type: 'BLOG'
+published: true
+categories:
+  - name: 'Personal'
+    slug: 'personal'
+---
+
+in 2021 i made 3 commits. in 2026 i made about 5,260. that's more than the four years before it combined.
+
+this is the big one. it's also the last part of the series, so at the end i'll look back at all five years.
+
+## the crm
+
+pixelwand crm started at the end of 2025, on a big python framework. it gave us a lot for free in the beginning. by the autumn it was the slowest part of the product. a yes or no question like "is sms enabled for this team" took a second to answer.
+
+i always wanted to move it to typescript. but it was 167,894 lines of python across 1,075 files. doing that by hand was impossible. honestly, optimising the old code would have been faster than migrating it by hand.
+
+so i tried doing it with ai. i tried a few models. none of them were good enough. then opus was. it was the first one that was up to my standard.
+
+the work looked like this. write the requirement down. let the agent question me until it's clear. turn it into a prd, then into issues. one conversation per issue, one pr per conversation. agents wrote the code. i reviewed it.
+
+[1,006 commits in 100 days](/writing/1006-commits-in-100-days-90-percent-agents), about 90% of them written by agents. my job changed from writing code to reviewing it.
+
+on november 14 the last python request left the crm. 76 prs, 37 days, no big-bang rewrite. python to typescript, vue to react.
+
+the frontend went from vue to react in the same push. in november i [posted](https://x.com/chandra_7852/status/2116972282207965617) that we'd migrated vue to react in three days.
+
+then we made it fast. median api time went from 347 ms to 3.4 ms in production. p95 from 1,134 ms to 69 ms. [five things we changed](/writing/347-ms-to-3-ms).
+
+and in december, [the crm started filing its own bugs](/writing/agent-watching-production-crm). a bot reads production errors, opens an issue, and an agent ships the fix. before that we found out about errors when a customer told us.
+
+right now i'm working on an agent inside pixelwand that replaces dashboards. you don't click through charts. you just ask.
+
+## two companies: pixelwand and timebase
+
+pixelwand started as a service company. we built things for clients, and in between we tried to build our own products. by 2026 the crm was real, and doing both under one name stopped making sense.
+
+so in april we split it. pixelwand became the product company, with one team working only on the crm. and we registered timebase private limited for the service side, with its own team for client projects.
+
+client work didn't stop while the crm happened. [stockspeak](https://stockspeak.com), which came from the valuemetrix sale, kept going all year, and it's still the client i enjoy working with most. greekonnect and coastal elements kept us busy into the year too.
+
+client work is what paid for the time to build our own product.
+
+## the first real customer
+
+on november 19, our first real customer paid $460.50. then they subscribed.
+
+it's one customer. i know. but for five years i'd built things people used for free, things for clients, things that sold for $5k. this was the first time a customer paid for a product i built, and then chose to keep paying.
+
+![pixelwand bottle, mug and notebook next to a sticker-covered macbook](/writing/five-years-from-minecraft-to-a-paying-customer/pixelwand-desk.jpg)
+
+## brickkit
+
+on the side, i built a backend framework nobody asked for.
+
+the crm needed something to run on, and i wanted something composable. so i [wrote it in go, then rewrote it in typescript](/writing/i-wrote-my-framework-in-go-then-rewrote-it-in-typescript). then i [moved it onto effect, and took it back out](/writing/i-rewrote-brick-on-effect-then-took-it-back-out). four rewrites in total.
+
+it now runs the crm in production. it's open source, at [brickkit.dev](https://www.brickkit.dev/).
+
+i'm still not happy with it. it's usable, but it isn't v1 yet. it does about 1,900 downloads a month and nearly all of them are me. so instead of a launch post, i wrote [everything that's wrong with it](/writing/i-built-a-backend-framework-nobody-asked-for).
+
+## the infra i'd been avoiding
+
+remember the 2024 calendar? gym, go, kubernetes, docker, every day, none of it done.
+
+in 2026 i actually learned it. [kubernetes finally clicked](/writing/kubernetes-finally-clicked-for-me). i [learned terraform by destroying everything](/writing/learning-terraform), five times, for about two dollars. i wrote go for real, for brick.
+
+none of it came from a schedule. it came from work that needed it.
+
+## writing in public
+
+this year i also started writing properly. 18 posts on this blog in 2026, most of them about the crm, brick and infra. in november alone i posted about 55 times on x.
+
+it's the same thing i did in 2022 with frontend mentor, just with bigger problems. build something, then show it.
+
+## the name
+
+in june i bought elregaldo.com. the name of the minecraft channel i shut down in 2021. i wrote about [why](/writing/story-behind-elregaldo-and-rega-run).
+
+later in the year i put my old javascript notes from 2022 on it, at [/learn/javascript](/learn/javascript).
+
+## running
+
+i started running to improve my focus.
+
+two races. a 10k, and a 21k: the pnb soldierathon half marathon in delhi.
+
+![me holding the soldierathon 2026 half marathon medal, bib 23034](/writing/five-years-from-minecraft-to-a-paying-customer/run-medal.jpg)
+
+i wanted to do the tcs mumbai full marathon next. 42k. but i didn't have a good place to train, and then i got injured in the 21k. three months of therapy. i haven't gone back yet.
+
+## bangalore
+
+on november 1 we moved to bangalore. the product is ready. now it needs investment.
+
+<Tweet id="2118811720676163687" />
+
+## pixelwand studio private limited
+
+and the product side got official too. pixelwand studio is now a private limited company. money landing in personal accounts didn't make sense anymore.
+
+## five years, looking back
+
+i started this series because i couldn't remember most of it. here's what the data says.
+
+| year | commits | what it was |
+| ---- | ------- | ----------- |
+| 2021 | 3 | css, courses, a new pc |
+| 2022 | 910 | learning in public, open source, an agency |
+| 2023 | 741 | first money, first flight, first exit from something |
+| 2024 | ~970 | the year i don't remember |
+| 2025 | ~640 | clients, finally |
+| 2026 | ~5,260 | the crm, brickkit, ai |
+
+in october i [posted](https://x.com/chandra_7852/status/2107505380058354096) my tracked coding time for the last four years. 4,777 hours. about 199 full days.
+
+what the table doesn't show:
+
+- i went from hating programming to building a framework.
+- i went from pirating courses to paying for my own flight, my own rent, and my own life. i haven't asked my parents for money since 2023.
+- i built two products that made almost nothing, and one of them still brought us two clients.
+- for two years we had one client. now we have a product a customer pays for.
+- i made one promise in public i didn't keep, and it still bothers me.
+
+i didn't start with a plan. i didn't even like it at first. but i showed up every year, and i shipped every year.
+
+## thank you
+
+to mkubdev, for open source done right. to kunal and wemakedevs, for the keyboard and the push. to the counsellor at itm who answered a question i didn't ask. to tirth and parvez, for ax studios. to every client who paid, and especially the ones who came back.
+
+## 2027
+
+get pixelwand funded, and see the frames again.
+
+and maybe start rega labs: small experiments, not for money, just for fun. the way el regaldo was.
+
+---
+
+five years ago i chose code because it was the safe bet. it was never safe. but i can build almost anything now, and i'm not done.
+
+start again from [2021](/writing/2021-retrospective).

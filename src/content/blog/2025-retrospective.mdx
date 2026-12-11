@@ -1,0 +1,119 @@
+---
+title: '2025: clients, finally'
+description: 'college ends, an office in noida, four clients in eight months, a $5k exit, and the start of a crm. part five of a five-year retrospective.'
+publishedAt: '2025-12-31'
+updatedAt: '2025-12-31'
+type: 'BLOG'
+published: true
+categories:
+  - name: 'Personal'
+    slug: 'personal'
+---
+
+2024 ended with one client. 2025 ended with four new ones, an office, an exit, and the first commit of the product i'd spend all of 2026 on.
+
+it doesn't have one big moment i'd point at. it was work, week after week. but when i lay it out, it's the year pixelwand turned from a team building its own products into a studio people paid.
+
+## college ends
+
+this was my last year of college. no more 15-day trips back to vadodara for every exam, no more all-nighters before a paper. i finished, and i moved to delhi for good.
+
+on march 28 i also got the freecodecamp front end development libraries certification, three years after the javascript one.
+
+## early 2025: valuemetrix grows up
+
+valuemetrix, the investment research platform i'd built alone in 2024, kept getting better. in march we shipped voyager: ask a question in plain english, get the key ratios and price charts for a stock.
+
+<Tweet id="1900293257076355190" />
+
+in february i was posting about building an mvp in seven days with cursor and v0.
+
+<Tweet id="1887106332446130502" />
+
+and one morning in june, this showed up in our slack: a yearly subscription for valuemetrix.
+
+<Tweet id="1939555490318410061" />
+
+"fresh start a day." valuemetrix only ever had two paying subscribers, so a morning like that counted.
+
+## april: tezwealth
+
+in april we got our second client ever. tezwealth.
+
+it was a money manager that connected all your bank accounts through plaid and showed them in one place, with a mobile app. it came to us through a connection. i honestly don't remember how.
+
+it was a good project. we met every sunday from june to september. then it ended, not because of the product, but because of the founder's visa situation. the founder couldn't get clearance to run a startup.
+
+## june: noida, and an office
+
+around june we moved from delhi to noida and leased our first office.
+
+in december i took this photo of it, empty, in the evening light.
+
+![the empty noida office in evening light, a whiteboard full of plans](/writing/five-years-from-minecraft-to-a-paying-customer/noida-office.jpg)
+
+it was the first time pixelwand had a place of its own.
+
+## july: greekonnect
+
+greekonnect came to us through valuemetrix's co-founder. the first real commit, "init", went in on june 30. by the middle of august we had 67 commits in it.
+
+in september it became a recurring client: stripe issues, bugs, weekly updates. that kind of client is the backbone of a small studio. not exciting. steady.
+
+## august: coastal elements
+
+then coastal elements. three projects for realtors:
+
+- **the main product:** a campaign and outreach tool for realtors
+- **atlas:** a tool for realtors to find leads
+- **the microservices:** a set of services someone else had built on kafka. we [moved them from kafka to bullmq](/writing/stop-reaching-for-kafka) to cut costs
+
+the last one was a good lesson. a few thousand messages a day were going through aws msk at about $1,000 a month. after the move to bullmq the bill was $180, and nothing broke.
+
+## october: we sold valuemetrix
+
+in october we sold valuemetrix for $5k.
+
+200 users. 2 paying subscribers. a lot of work, by hand, by me. and it sold for $5k.
+
+it was kind of a relief.
+
+i know how that number looks next to the effort. but here's the part i didn't see coming.
+
+## november: stockspeak
+
+the buyer of valuemetrix read the code. she liked it. and she came back to build something new with us: [stockspeak](https://stockspeak.com).
+
+so valuemetrix paid us back twice. once in the clients it brought (greekonnect came through its co-founder), and once in the buyer who became a client because of the code.
+
+she's the best client we have. she's chill, and i love working with her.
+
+this is the thing i'd tell anyone who builds something that doesn't take off: the code is still a portfolio. someone might read it. in my case, the person who read it most closely was the one who bought it.
+
+## november: the crm
+
+the plan for pixelwand was always bigger than client work. we wanted a suite of connected products, something like zoho. one company, many tools that talk to each other.
+
+we decided to start with a crm. the first repo went up on november 26. the one we still use was created on december 8, with its first commit on december 22. by then we were running daily scrums on it.
+
+it started in python. i didn't know yet that this one repo would take over my whole next year, or that a big part of it would be getting the crm out of python.
+
+## the number that almost fooled me
+
+my own github account says 121 commits for 2025. i nearly wrote this post calling 2025 a quiet year.
+
+then i remembered i was committing from the pixelwand email.
+
+the real number is 640.
+
+## the numbers
+
+- **github:** about 640 commits (121 on my personal email)
+- **new clients:** tezwealth, greekonnect, coastal elements, stockspeak
+- **valuemetrix:** 200 users, 2 paying subscribers, sold for $5k
+- **offices:** 1, in noida
+- **degrees:** 1, finally
+
+for two years i'd kept building with almost no one paying for it. 2025 was when that changed. not with one big win, but with four clients, one after another, and a lot of normal weeks.
+
+next: [2026, the crm, brickkit, and a first real customer](/writing/2026-retrospective).

@@ -14,7 +14,7 @@ const { collection, limit } = Astro.props;
 const hrefBase = collection === 'projects' ? '/projects' : '/writing';
 
 let posts = (await getCollection(collection))
-  .filter((p) => p.data.published !== false)
+  .filter((p) => import.meta.env.DEV || p.data.published !== false) // drafts listed in dev only
   .map((p) => ({
     slug: p.id.replace(/\.mdx$/, ''),
     title: p.data.title,
