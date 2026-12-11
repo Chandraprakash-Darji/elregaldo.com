@@ -22,15 +22,15 @@ Astro 6 SSG site deployed on Vercel. React components are used only as interacti
 
 ### Content layer (Astro 6)
 
-Content collections are defined in `src/content.config.ts` using the content layer API — two `glob` loaders for `blog` and `snippets`, both with identical Zod schemas (title, description, publishedAt, categories). Content lives in `src/content/blog/*.mdx` and `src/content/snippets/*.mdx`.
+Content collections are defined in `src/content.config.ts` using the content layer API — `glob` loaders for `blog`, `snippets`, `projects` and `javascript`. Posts live in `src/content/blog/*.mdx`. The `snippets` collection is empty for now (kept for a future skills section); it has no listing page or nav link.
 
 The `writing/[slug].astro` page handles **both** collections — it searches blog then snippets to find the matching entry. The `isSnippet` boolean controls back links, URL paths, and OG image routes.
 
 ### Routing
 
-- `/writing` — blog listing; `/writing/:slug` — individual post (handles both blog + snippets)
-- `/snippet` — snippet listing
-- `writing/[slug].md.ts` and `snippet/[slug].md.ts` — serve raw `.md` content via `Content-Type: text/markdown` (used by the PostHeader "Copy Page" button)
+- `/writing` — writings listing (nav label "writings"); `/writing/:slug` — individual post (handles both blog + snippets)
+- `/snippet` and `/snippet/:slug` — permanent redirects (301/308) to `/writing` and `/writing/:slug`, set in `astro.config.mjs` and `src/lib/canonical-redirects.ts`
+- `writing/[slug].md.ts` — serves raw `.md` content via `Content-Type: text/markdown` (used by the PostHeader "Copy Page" button)
 - `og/[...route].ts` — dynamic OG image generation via `astro-og-canvas`
 
 ### Component architecture
@@ -68,7 +68,7 @@ Blog post assets follow the pattern `/public/writing/{slug}/...`. Each post's SV
 - **Umami analytics**: Custom tracking via `window.umami.track()` in `src/lib/analytics.ts`. `UnstyledLink` accepts a `trackEventTag` prop that fires on click.
 - **Giscus comments**: Loaded dynamically in `writing/[slug].astro` with theme that follows light/dark mode.
 - **RSS**: Blog posts only, sorted by `publishedAt` desc. Linked in `<head>` and footer.
-- **Sitemap**: Custom pages include `.md` endpoint URLs for all blog/snippet posts for SEO.
+- **Sitemap**: Custom pages include `.md` endpoint URLs for all blog posts for SEO.
 - **OG images**: Generated at build time for every page and post via `astro-og-canvas`.
 
 ### Site config
