@@ -5,7 +5,7 @@ const c = __BUILD__.commit;
 {c && (
   <p class="w-full font-mono text-[11px] text-muted-foreground/70">
     built from
-    <a href={`https://github.com/Chandraprakash-Darji/portfolio/commit/${c.sha}`} class="underline underline-offset-2 hover:text-foreground">{c.short}</a>
+    <span>{c.short}</span>
     · <time data-built-at={c.builtAt}>{c.builtAt.slice(0, 10)}</time>
     <span data-page-weight hidden> · this page is <span></span></span>
   </p>

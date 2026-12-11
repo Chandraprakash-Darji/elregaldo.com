@@ -43,7 +43,6 @@ interface Neighbor {
 
 interface Props {
   markdownUrl: string;
-  githubUrl: string;
   postUrl: string;
   postTitle: string;
   backHref: string;
@@ -96,13 +95,7 @@ function LLMCopyButton({ markdownUrl }: { markdownUrl: string }) {
   );
 }
 
-function ViewOptions({
-  markdownUrl,
-  githubUrl,
-}: {
-  markdownUrl: string;
-  githubUrl: string;
-}) {
+function ViewOptions({ markdownUrl }: { markdownUrl: string }) {
   const [open, setOpen] = useState(false);
 
   const items = useMemo(() => {
@@ -115,7 +108,6 @@ function ViewOptions({
 
     return [
       { title: 'View as Markdown', href: fullUrl, icon: Icons.markdown },
-      { title: 'Open in GitHub', href: githubUrl, icon: Icons.github },
       {
         title: 'Open in ChatGPT',
         href: `https://chatgpt.com/?${new URLSearchParams({
@@ -147,7 +139,7 @@ function ViewOptions({
         icon: Icons.scira,
       },
     ];
-  }, [markdownUrl, githubUrl]);
+  }, [markdownUrl]);
 
   return (
     <div className="relative">
@@ -187,17 +179,11 @@ function ViewOptions({
   );
 }
 
-function LLMCopyButtonWithViewOptions({
-  markdownUrl,
-  githubUrl,
-}: {
-  markdownUrl: string;
-  githubUrl: string;
-}) {
+function LLMCopyButtonWithViewOptions({ markdownUrl }: { markdownUrl: string }) {
   return (
     <ButtonGroup className="[&>*+*]:-ml-px">
       <LLMCopyButton markdownUrl={markdownUrl} />
-      <ViewOptions markdownUrl={markdownUrl} githubUrl={githubUrl} />
+      <ViewOptions markdownUrl={markdownUrl} />
     </ButtonGroup>
   );
 }
@@ -293,7 +279,6 @@ function DocShareMenu({ title, url }: { title: string; url: string }) {
 
 export function PostHeader({
   markdownUrl,
-  githubUrl,
   postUrl,
   postTitle,
   backHref,
@@ -320,10 +305,7 @@ export function PostHeader({
       </Button>
 
       <div className="flex items-center gap-2">
-        <LLMCopyButtonWithViewOptions
-          markdownUrl={markdownUrl}
-          githubUrl={githubUrl}
-        />
+        <LLMCopyButtonWithViewOptions markdownUrl={markdownUrl} />
 
         <DocShareMenu title={postTitle} url={postUrl} />
 

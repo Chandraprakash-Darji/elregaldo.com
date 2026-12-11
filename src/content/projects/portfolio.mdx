@@ -4,7 +4,6 @@ description: 'astro 6 portfolio with react islands, build-time OG images, and ra
 year: '2026'
 status: 'active'
 stack: ['Astro 6', 'React', 'Tailwind', 'MDX', 'Vercel']
-repo: 'https://github.com/Chandraprakash-Darji/portfolio'
 live: 'https://www.elregaldo.com'
 featured: true
 seoTitle: 'elregaldo.com, an Astro portfolio with React islands'
@@ -19,7 +18,7 @@ an astro 6 SSG site deployed on vercel. react components are only interactive is
 
 every post is also available as raw markdown via `writing/[slug].md.ts` which returns `Content-Type: text/markdown` — both LLM-readable and copyable without rendering the page. OG images are generated at build with `astro-og-canvas`: dark gradient background, rose border, DM Sans titles, all WEBP.
 
-dark mode is the default. an inline script in `BaseLayout.astro` reads `localStorage.theme` before paint. the theme toggle in the navbar flips the `dark` class and persists. giscus comments use a MutationObserver to stay in sync.
+dark mode is the default. an inline script in `BaseLayout.astro` reads `localStorage.theme` before paint. the theme toggle in the navbar flips the `dark` class and persists.
 
 content lives in `src/content/` organised by collection. mdx processing uses `remark-gfm`, `rehype-slug`, `rehype-autolink-headings`, and shiki with `poimandres` for syntax highlighting.
 

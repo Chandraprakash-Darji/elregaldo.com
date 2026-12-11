@@ -47,7 +47,7 @@ The `PostHeader` toolbar (copy, view-options dropdown, share dropdown, prev/next
 
 ### Dark/light mode
 
-CSS custom properties in `globals.css` — `:root` holds light values, `.dark` holds dark values. Tailwind uses `darkMode: 'class'`. The `<html>` element starts with `class="dark"` (dark by default). An inline script in `BaseLayout.astro` reads `localStorage.theme` before paint to prevent flash. The toggle is a minimal button in `Navbar.astro` that flips the `dark` class and persists to localStorage. Giscus comments are loaded dynamically and listen for theme changes via MutationObserver.
+CSS custom properties in `globals.css` — `:root` holds light values, `.dark` holds dark values. Tailwind uses `darkMode: 'class'`. The `<html>` element starts with `class="dark"` (dark by default). An inline script in `BaseLayout.astro` reads `localStorage.theme` before paint to prevent flash. The toggle is a minimal button in `Navbar.astro` that flips the `dark` class and persists to localStorage.
 
 `prose-invert` is toggled via Tailwind's `dark:prose-invert` rather than hardcoded.
 
@@ -66,7 +66,6 @@ Blog post assets follow the pattern `/public/writing/{slug}/...`. Each post's SV
 ### Integrations
 
 - **Umami analytics**: Custom tracking via `window.umami.track()` in `src/lib/analytics.ts`. `UnstyledLink` accepts a `trackEventTag` prop that fires on click.
-- **Giscus comments**: Loaded dynamically in `writing/[slug].astro` with theme that follows light/dark mode.
 - **RSS**: Blog posts only, sorted by `publishedAt` desc. Linked in `<head>` and footer.
 - **Sitemap**: Custom pages include `.md` endpoint URLs for all blog posts for SEO.
 - **OG images**: Generated at build time for every page and post via `astro-og-canvas`.

@@ -24,7 +24,6 @@ A JavaScript guide built from my [js-recap](https://github.com/Chandraprakash-Da
 - **Runnable examples.** At build time each code block is run in an isolated sandbox. Blocks that print without errors get Run and Reset buttons, and visitors can edit them and see the console output in the browser.
 - **Interactive demos** for the event loop, closures, references, events and prototypes (`src/components/learn/Playground.tsx`).
 - **Glossary.** Terms get popover definitions in the text and a searchable list on the guide page.
-- **Discussion.** Each section has its own comment thread through GitHub Discussions (giscus).
 
 The notes live in this repo now; edit them in `src/content/javascript/` and the chapter list in `src/data/javascript-lessons.ts`.
 
@@ -33,7 +32,7 @@ The notes live in this repo now; edit them in `src/content/javascript/` and the 
 - [Astro 6](https://astro.build), statically generated and deployed on Vercel
 - React for interactive islands, Tailwind for styling
 - MDX with Shiki, `remark-gfm` and heading anchors
-- giscus comments, Umami analytics, RSS, sitemap and generated OG images
+- Umami analytics, RSS, sitemap and generated OG images
 
 ## Development
 

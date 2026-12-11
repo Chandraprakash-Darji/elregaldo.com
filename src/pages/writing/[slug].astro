@@ -1,5 +1,4 @@
 ---
-import Comments from '../../components/Comments.astro';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TableOfContents from '../../components/TableOfContents';
@@ -71,8 +70,6 @@ const next = currentIndex >= 0 && currentIndex < sameCollectionPosts.length - 1
   ? { slug: sameCollectionPosts[currentIndex + 1].id.replace(/\.mdx$/, ''), title: sameCollectionPosts[currentIndex + 1].data.title }
   : null;
 
-const collectionPath = isSnippet ? 'snippets' : 'blog';
-const gitHubEditUrl = `https://github.com/Chandraprakash-Darji/portfolio/blob/main/src/content/${collectionPath}/${entry.id}.mdx`;
 const markdownUrl = `${siteConfig.url}/writing/${slug}.md`;
 const postUrl = `${siteConfig.url}/writing/${slug}`;
 const project = (await getCollection('projects')).find((p) => p.data.published !== false && p.data.postSlugs.includes(slug));
@@ -104,7 +101,6 @@ const schema = {
     <PostHeader
       client:load
       markdownUrl={markdownUrl}
-      githubUrl={gitHubEditUrl}
       postUrl={postUrl}
       postTitle={title}
       backHref={backHref}
@@ -177,7 +173,7 @@ const schema = {
     <EndStamp />
 
     {handwritten ? (
-      <HandwrittenCard date={handwritten} publishedAt={publishedAt} words={wordCount} filePath={entry.filePath} />
+      <HandwrittenCard date={handwritten} publishedAt={publishedAt} words={wordCount} />
     ) : (
       <footer class="mt-10 pt-6 text-right font-mono text-sm text-muted-foreground">
         — {siteConfig.author.name}
@@ -187,17 +183,6 @@ const schema = {
     <hr class="mt-10 border-border" />
 
     <div class="mt-6 flex flex-col gap-6">
-      <a
-        href={gitHubEditUrl}
-        class="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors w-fit"
-      >
-        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-        </svg>
-        edit on github
-      </a>
-
       {project && (
         <a href={`/projects/${project.id}`} class="mt-6 block font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">
           project: {project.data.title} →
@@ -229,7 +214,6 @@ const schema = {
         </div>
       )}
 
-      <Comments class="mt-8" />
     </div>
   </div>
 </BaseLayout>
