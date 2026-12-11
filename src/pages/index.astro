@@ -14,7 +14,6 @@ const projects = (await getCollection('projects'))
   .toSorted((a, b) => Number(!!b.data.featured) - Number(!!a.data.featured) || b.data.year.localeCompare(a.data.year));
 
 const posts = (await getCollection('blog')).filter((p) => p.data.published !== false).toSorted(byDateDesc).slice(0, 5);
-const snippets = (await getCollection('snippets')).filter((p) => p.data.published !== false).toSorted(byDateDesc).slice(0, 3);
 
 // Every section renders the same row: title on the left, date or year on the right.
 const sections = [
@@ -43,16 +42,6 @@ const sections = [
       title: p.data.title,
       meta: formatPostDate(p.data.publishedAt),
       track: `window.umami?.track('card-click',{collection:'blog',slug:'${slug(p.id)}'})`,
-    })),
-  },
-  {
-    label: 'snippets',
-    all: { href: '/snippet', text: 'all snippets →', event: 'all snippets' },
-    rows: snippets.map((p) => ({
-      href: `/writing/${slug(p.id)}`,
-      title: p.data.title,
-      meta: formatPostDate(p.data.publishedAt),
-      track: `window.umami?.track('card-click',{collection:'snippets',slug:'${slug(p.id)}'})`,
     })),
   },
 ];

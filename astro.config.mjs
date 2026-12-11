@@ -23,6 +23,7 @@ export default defineConfig({
   site: siteConfig.url,
   trailingSlash: 'never',
   redirects: {
+    '/snippet': '/writing',
     '/snippet/[slug]': '/writing/[slug]',
   },
 

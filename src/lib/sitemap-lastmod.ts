@@ -48,7 +48,6 @@ function datePages(root: string, dates: Map<string, string>): void {
     ['src/pages/frames.astro', '/frames'],
     ['src/pages/projects/index.astro', '/projects'],
     ['src/pages/writing/index.astro', '/writing'],
-    ['src/pages/snippet/index.astro', '/snippet'],
     ['src/pages/learn/javascript/index.astro', '/learn/javascript'],
   ];
   for (const [file, key] of pages) remember(dates, key, gitDate(root, file));

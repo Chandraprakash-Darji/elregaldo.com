@@ -10,7 +10,6 @@ export async function GET() {
     { type: 'page', title: 'home', href: '/' },
     { type: 'page', title: 'projects', href: '/projects' },
     { type: 'page', title: 'writings', href: '/writing' },
-    { type: 'page', title: 'snippets', href: '/snippet' },
     { type: 'page', title: 'frames', href: '/frames' },
     { type: 'page', title: 'about', href: '/about' },
     { type: 'page', title: 'contact', href: '/contact' },
