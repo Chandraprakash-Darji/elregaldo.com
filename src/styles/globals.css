@@ -339,11 +339,12 @@ html.is-navigating::before {
 }
 
 /* Brand logos too light to read on the light theme. */
-html:not(.dark) .logo-bright {
+html:not(.dark):not(.pixel) .logo-bright {
   filter: brightness(0.72) saturate(1.4);
 }
 /* Brand logos too dark to read on the dark theme. */
-.dark .logo-dark {
+.dark .logo-dark,
+.pixel .logo-dark {
   filter: brightness(2.6) saturate(1.2);
 }
 

@@ -47,7 +47,7 @@ const aliases: Record<string, LogoName> = { mcp: 'modelcontextprotocol', postgre
 /** Logo for a free-form stack label such as 'Astro 6' or 'Postgres', or undefined when there is none. */
 export function logoFor(label: string): LogoName | undefined {
   const key = label.toLowerCase().replace(/\s+\d+$/, '').trim();
-  if (key in logos) return key as LogoName;
-  if (key in aliases) return aliases[key];
+  if (Object.hasOwn(logos, key)) return key as LogoName;
+  if (Object.hasOwn(aliases, key)) return aliases[key];
   return (Object.keys(logos) as LogoName[]).find((n) => logos[n].title.toLowerCase() === key);
 }

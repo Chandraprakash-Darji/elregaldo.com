@@ -270,7 +270,7 @@ div[data-youtube-video] > iframe {
 }
 /* #endregion  /**======== Hash Anchor =========== */
 
-/* Code frame from Pre.tsx: a title bar with the language, then the code. */
+/* Code frame from Pre.astro: a title bar with the language, then the code. */
 /* Container in container: the outer frame is the title-bar color with 1.5px padding,
    the code sits in its own rounded inner panel (outer radius minus padding and border). */
 .code-frame {

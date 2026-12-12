@@ -5,7 +5,7 @@ import LogoChip from '../components/LogoChip.astro';
 import { social } from '../constant/social';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
-const links = social.map((s) => ({ href: s.url, label: s.label.toLowerCase(), path: s.path, event: s.name }));
+const links = social.map((s) => ({ href: s.url, label: s.label.toLowerCase(), path: s.path, event: s.name.toLowerCase() }));
 ---
 
 <BaseLayout

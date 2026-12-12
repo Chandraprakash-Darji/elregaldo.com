@@ -17,7 +17,7 @@ const explore = [
   { name: 'js recap', href: '/learn/javascript' },
 ];
 const elsewhere = [
-  ...social.map((s) => ({ name: s.label.toLowerCase(), href: s.url, event: 'social-click' })),
+  { name: 'source', href: 'https://github.com/Chandraprakash-Darji/portfolio', event: 'footer-link' },
   ...links.map((l) => ({ name: l.name, href: l.href, event: 'footer-link' })),
   { name: 'rss', href: '/rss.xml', event: 'footer-link' },
 ];
@@ -41,7 +41,7 @@ const isExternal = (href: string) => href.startsWith('http');
             aria-label={s.label}
             class="grid h-8 w-8 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             data-umami-event="social-click"
-            data-umami-event-name={s.name}
+            data-umami-event-name={s.name.toLowerCase()}
           >
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
           </a>

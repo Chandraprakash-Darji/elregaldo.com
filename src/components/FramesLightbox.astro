@@ -106,6 +106,7 @@ const button =
   (window as Window & { __openFramesLightbox?: (i: number) => void }).__openFramesLightbox = (i: number) => {
     index = i;
     open = true;
+    box()?.getAnimations().forEach((a) => a.cancel());
     render();
   };
 
