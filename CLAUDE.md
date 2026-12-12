@@ -68,7 +68,7 @@ Blog post assets follow the pattern `/public/writing/{slug}/...`. Each post's SV
 
 ### Integrations
 
-- **Umami analytics**: Custom tracking via `window.umami.track()` in `src/lib/analytics.ts`. Links track through `data-umami-event` attributes.
+- **Umami analytics**: Custom tracking via inline `window.umami?.track()` calls in component scripts (e.g. `Navbar.astro`). Links track through `data-umami-event` attributes.
 - **RSS**: Blog posts only, sorted by `publishedAt` desc. Linked in `<head>` and footer.
 - **Sitemap**: Custom pages include `.md` endpoint URLs for all blog posts for SEO.
 - **OG images**: Generated at build time for every page and post via `astro-og-canvas`.

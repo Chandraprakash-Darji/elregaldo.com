@@ -90,7 +90,7 @@ const tooltip =
       <div data-menu-panel hidden class={menuPanel}>
         <button class={`w-full ${itemClass}`} data-copy-link={postUrl}>
           <Icon name="link" class="size-3.5" />
-          Copy link
+          <span data-copy-label>Copy link</span>
         </button>
         <a
           href={`https://x.com/intent/tweet?url=${urlEncoded}`}
@@ -191,7 +191,7 @@ const tooltip =
       trigger.addEventListener('click', () => setOpen(panel.hasAttribute('hidden')));
       backdrop.addEventListener('click', () => setOpen(false));
       panel.addEventListener('click', (e) => {
-        if ((e.target as Element).closest('a, [data-copy-link]')) setOpen(false);
+        if ((e.target as Element).closest('a')) setOpen(false);
       });
       menu.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !panel.hidden) {
@@ -201,9 +201,21 @@ const tooltip =
       });
     }
 
-    header.querySelector<HTMLElement>('[data-copy-link]')?.addEventListener('click', (e) => {
-      navigator.clipboard.writeText((e.currentTarget as HTMLElement).dataset.copyLink!);
-      track('post-share', { method: 'copy-link' });
+    // Copy link: say "Copied" (or "Copy failed") in the item for a moment, then close the menu via its backdrop.
+    const copyLink = header.querySelector<HTMLElement>('[data-copy-link]');
+    copyLink?.addEventListener('click', async () => {
+      const label = copyLink.querySelector<HTMLElement>('[data-copy-label]')!;
+      try {
+        await navigator.clipboard.writeText(copyLink.dataset.copyLink!);
+        label.textContent = 'Copied';
+        track('post-share', { method: 'copy-link' });
+      } catch {
+        label.textContent = 'Copy failed';
+      }
+      setTimeout(() => {
+        label.textContent = 'Copy link';
+        copyLink.closest('[data-menu]')?.querySelector<HTMLElement>('[data-menu-backdrop]')?.click();
+      }, 1200);
     });
 
     const native = header.querySelector<HTMLButtonElement>('[data-native-share]')!;

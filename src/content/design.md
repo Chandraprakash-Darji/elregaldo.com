@@ -155,5 +155,5 @@ classes are present.
 | Fonts, keyframes, animations, dark `class` mode | `tailwind.config.ts` |
 | Dark default, pre-paint theme script, font links | `src/layouts/BaseLayout.astro` |
 | Corner-bracket card frame | `src/components/TuiCard.astro` |
-| MDX overrides (`pre`, links) | React islands + `Pre` / `CustomLink` |
+| MDX overrides (`pre`, links) | `Pre.astro` / `CustomLink.astro` |
 | Code highlighting theme | Shiki `github-light` / `github-dark` in `astro.config.mjs` |

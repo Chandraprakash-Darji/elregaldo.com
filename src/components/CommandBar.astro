@@ -196,7 +196,7 @@
       items = await (await fetch('/search.json')).json();
       render();
     } catch {
-      // silently ignore fetch errors
+      fetched = false; // let the next open() retry
     }
   }
 

@@ -204,7 +204,7 @@ function patchChildren(a: Element, b: Element) {
 
 export function mountPlayground(root: HTMLElement) {
   if (root.dataset.mounted) return;
-  root.dataset.mounted = '';
+  root.dataset.mounted = '1';
   const kind = root.dataset.playground ?? 'async';
   let state = initialState;
   const update = (target: EventTarget | null, type: string) => {
