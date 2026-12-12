@@ -5,10 +5,7 @@ import { siteConfig } from '../../site.config';
 export const prerender = false;
 
 export async function GET({ params }: { params: { slug: string } }) {
-  const posts = [
-    ...(await getCollection('blog')),
-    ...(await getCollection('snippets')),
-  ];
+  const posts = await getCollection('blog');
   const entry = posts.find((p) => p.id.replace(/\.mdx$/, '') === params.slug);
 
   if (!entry || entry.data.published === false || entry.body == null) {

@@ -203,8 +203,15 @@ const tooltip =
 
     // Copy link: say "Copied" (or "Copy failed") in the item for a moment, then close the menu via its backdrop.
     const copyLink = header.querySelector<HTMLElement>('[data-copy-link]');
+    let copyTimer: ReturnType<typeof setTimeout> | undefined;
+    // Reopening the menu cancels the pending auto-close so it cannot shut the new session.
+    if (copyLink) copyLink.closest('[data-menu]')?.querySelector(':scope > button')?.addEventListener('click', () => {
+      clearTimeout(copyTimer);
+      copyLink.querySelector('[data-copy-label]')!.textContent = 'Copy link';
+    });
     copyLink?.addEventListener('click', async () => {
       const label = copyLink.querySelector<HTMLElement>('[data-copy-label]')!;
+      clearTimeout(copyTimer);
       try {
         await navigator.clipboard.writeText(copyLink.dataset.copyLink!);
         label.textContent = 'Copied';
@@ -212,7 +219,7 @@ const tooltip =
       } catch {
         label.textContent = 'Copy failed';
       }
-      setTimeout(() => {
+      copyTimer = setTimeout(() => {
         label.textContent = 'Copy link';
         copyLink.closest('[data-menu]')?.querySelector<HTMLElement>('[data-menu-backdrop]')?.click();
       }, 1200);

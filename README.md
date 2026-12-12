@@ -1,6 +1,6 @@
 # elregaldo.com
 
-The personal site of Chandraprakash Darji: writing, code snippets, projects, photo frames, and **JS Recap**, an interactive JavaScript guide.
+The personal site of Chandraprakash Darji: writing, projects, photo frames, and **JS Recap**, an interactive JavaScript guide.
 
 Live at [elregaldo.com](https://www.elregaldo.com).
 
@@ -9,12 +9,11 @@ Live at [elregaldo.com](https://www.elregaldo.com).
 | Section | Path | Source |
 | --- | --- | --- |
 | Blog | `/writing` | `src/content/blog/*.mdx` |
-| Snippets | `/snippet` | `src/content/snippets/*.mdx` |
 | Projects | `/projects` | `src/content/projects` |
 | Frames | `/frames` | `src/constant/frames` |
 | JS Recap | `/learn/javascript` | `src/content/javascript/*.md` |
 
-Every post and snippet is also served as plain Markdown (`/writing/<slug>.md`), and `/llms.txt` describes the site for AI agents.
+Every post is also served as plain Markdown (`/writing/<slug>.md`), and `/llms.txt` describes the site for AI agents.
 
 ## JS Recap
 

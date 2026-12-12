@@ -17,9 +17,7 @@ import { siteConfig } from '../../site.config';
 
 export async function getStaticPaths() {
   const blogPosts = await getCollection('blog');
-  const snippetPosts = await getCollection('snippets');
-  const all = [...blogPosts, ...snippetPosts];
-  return all
+  return blogPosts
     .filter((p) => import.meta.env.DEV || p.data.published !== false) // drafts preview in dev only
     .map((entry) => ({
       params: { slug: entry.id.replace(/\.mdx$/, '') },
@@ -28,8 +26,7 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const blogPosts = await getCollection('blog');
-const snippetPosts = await getCollection('snippets');
-const entry = [...blogPosts, ...snippetPosts].find(
+const entry = blogPosts.find(
   (p) => p.id.replace(/\.mdx$/, '') === slug
 );
 
@@ -43,11 +40,10 @@ const { title, description, image, publishedAt, updatedAt, handwritten, categori
 const date = formatPostDate(updatedAt ?? publishedAt);
 const wordCount = entry.body?.split(/\s+/).filter(Boolean).length ?? 0;
 const readingTime = Math.max(1, Math.round(wordCount / 200));
-const isSnippet = entry.collection === 'snippets';
-const backHref = isSnippet ? '/snippet' : '/writing';
-const backLabel = isSnippet ? 'snippets' : 'writing';
+const backHref = '/writing';
+const backLabel = 'writing';
 
-const allPosts = [...blogPosts, ...snippetPosts].filter((p) => p.data.published !== false);
+const allPosts = blogPosts.filter((p) => p.data.published !== false);
 const relatedPosts = allPosts
   .filter((p) => {
     if (p.id === entry.id) return false;
@@ -58,9 +54,9 @@ const relatedPosts = allPosts
   .toSorted((a, b) => (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''))
   .slice(0, 2);
 
-// prev/next: sorted same-collection posts by publishedAt desc
-const sameCollectionPosts = [...blogPosts, ...snippetPosts]
-  .filter((p) => p.collection === entry.collection && p.data.published !== false)
+// prev/next: sorted posts by publishedAt desc
+const sameCollectionPosts = blogPosts
+  .filter((p) => p.data.published !== false)
   .toSorted((a, b) => (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''));
 const currentIndex = sameCollectionPosts.findIndex((p) => p.id === entry.id);
 const previous = currentIndex > 0

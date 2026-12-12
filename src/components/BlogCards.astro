@@ -5,12 +5,11 @@ import { formatPostDate } from '../lib/utils';
 import TuiCard from './TuiCard.astro';
 
 interface Props {
-  collection: 'blog' | 'snippets' | 'projects';
+  collection: 'blog' | 'projects';
   limit?: number;
 }
 
 const { collection, limit } = Astro.props;
-// Snippets are rendered by the writing route too.
 const hrefBase = collection === 'projects' ? '/projects' : '/writing';
 
 let posts = (await getCollection(collection))

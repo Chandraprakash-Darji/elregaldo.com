@@ -25,29 +25,6 @@ const blog = defineCollection({
   }),
 });
 
-const snippets = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './src/content/snippets' }),
-  schema: z.object({
-    title: z.string(),
-    description: z.string().optional(),
-    image: z.string().optional(),
-    imageBlurhash: z.string().optional(),
-    publishedAt: z.string().optional(),
-    updatedAt: z.string().optional(),
-    // YYYY-MM-DD the prose was written by hand, no AI. Shows the proof card.
-    handwritten: z.string().optional(),
-    published: z.boolean().default(true),
-    categories: z
-      .array(
-        z.object({
-          name: z.string(),
-          slug: z.string().optional(),
-        }),
-      )
-      .optional(),
-  }),
-});
-
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/projects' }),
   schema: z.object({
@@ -73,4 +50,4 @@ const javascript = defineCollection({
   schema: z.object({}),
 });
 
-export const collections = { blog, snippets, projects, javascript };
+export const collections = { blog, projects, javascript };

@@ -22,13 +22,13 @@ Astro 6 SSG site deployed on Vercel. There is no UI framework: every component i
 
 ### Content layer (Astro 6)
 
-Content collections are defined in `src/content.config.ts` using the content layer API — `glob` loaders for `blog`, `snippets`, `projects` and `javascript`. Posts live in `src/content/blog/*.mdx`. The `snippets` collection is empty for now (kept for a future skills section); it has no listing page or nav link.
+Content collections are defined in `src/content.config.ts` using the content layer API — `glob` loaders for `blog`, `projects` and `javascript`. Posts live in `src/content/blog/*.mdx`.
 
-The `writing/[slug].astro` page handles **both** collections — it searches blog then snippets to find the matching entry. The `isSnippet` boolean controls back links, URL paths, and OG image routes.
+The `writing/[slug].astro` page renders blog posts; `/snippet` and `/snippet/:slug` only exist as redirects.
 
 ### Routing
 
-- `/writing` — writings listing (nav label "writings"); `/writing/:slug` — individual post (handles both blog + snippets)
+- `/writing` — writings listing (nav label "writings"); `/writing/:slug` — individual post
 - `/snippet` and `/snippet/:slug` — permanent redirects (301/308) to `/writing` and `/writing/:slug`, set in `astro.config.mjs` and `src/lib/canonical-redirects.ts`
 - `writing/[slug].md.ts` — serves raw `.md` content via `Content-Type: text/markdown` (used by the PostHeader "Copy Page" button)
 - `og/[...route].ts` — dynamic OG image generation via `astro-og-canvas`
