@@ -1,0 +1,15 @@
+---
+import { initialState, renderPlayground } from './playground';
+
+interface Props { kind?: string }
+const { kind = 'async' } = Astro.props;
+---
+
+<div class="js-demo" data-playground={kind} set:html={renderPlayground(kind, initialState)} />
+
+<script>
+  import { mountPlayground } from './playground';
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-playground]').forEach(mountPlayground);
+  });
+</script>
