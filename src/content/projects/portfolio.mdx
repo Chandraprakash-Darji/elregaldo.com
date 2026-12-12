@@ -14,7 +14,7 @@ published: true
 
 ## what it is
 
-an astro 6 SSG site deployed on vercel. no react, no framework: every component is plain `.astro`, and the interactive bits (search, post toolbar, table of contents, lightbox, the js playground) are small vanilla scripts next to their markup. a single `writing/[slug].astro` route serves both blog and snippets collections by searching blog first, then snippets, with an `isSnippet` boolean controlling back links and OG image paths.
+an astro 6 SSG site deployed on vercel. no react, no framework: every component is plain `.astro`, and the interactive bits (search, post toolbar, table of contents, lightbox, the js playground) are small vanilla scripts next to their markup. a single `writing/[slug].astro` route serves every blog post, and a `[slug].md.ts` endpoint serves the raw markdown copy.
 
 every post is also available as raw markdown via `writing/[slug].md.ts` which returns `Content-Type: text/markdown` — both LLM-readable and copyable without rendering the page. OG images are generated at build with `astro-og-canvas`: dark gradient background, rose border, DM Sans titles, all WEBP.
 
@@ -29,9 +29,3 @@ react started out confined to islands, which was the right early call until ever
 serving two collections from one route keeps routing simple but does a linear search across both arrays per request. fine for two small collections, would need a map at ten.
 
 raw markdown endpoints create a parallel URL tree — every `writing/:slug` page has a sibling `.md` endpoint. the sitemap had to include custom entries for all of them. high convenience for LLM consumption, doubled route surface.
-
-## what i'd do differently
-
-i'd generate the `.md` endpoints from a shared helper instead of duplicating the `getStaticPaths` filter in each file. `writing/[slug].md.ts` and `snippet/[slug].md.ts` have nearly identical blocks — a `createMarkdownEndpoint(name)` utility would eliminate repetition.
-
-i'd also consider splitting into `blog/[slug].astro` and `snippet/[slug].astro` to remove the collection lookup and make the URL hierarchy self-documenting. the content layer API keeps template duplication minimal.
