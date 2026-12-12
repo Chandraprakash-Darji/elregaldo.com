@@ -18,7 +18,7 @@ bun test             # vitest
 
 ## Architecture
 
-Astro 6 SSG site deployed on Vercel. React components are used only as interactive islands (`client:load`) or MDX component overrides. Layout-shell pieces (Navbar, Footer, WritingSection) are `.astro` files.
+Astro 6 SSG site deployed on Vercel. There is no UI framework: every component is an `.astro` file rendered at build time, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
 
 ### Content layer (Astro 6)
 
@@ -36,14 +36,17 @@ The `writing/[slug].astro` page handles **both** collections — it searches blo
 ### Component architecture
 
 ```
-Astro (.astro)     → layout shell, pages, nav/footer
-React (.tsx)       → interactive islands (client:load) + MDX overrides
-  client:load:       PostHeader, TableOfContents, ReadingProgress
-  MDX override:      Pre (code blocks), CustomLink (links)
-  UI primitives:     Button (CVA, 15 variants), ButtonGroup, icons
+Astro (.astro)       → layout shell, pages, nav/footer, everything else
+  interactive (.astro + <script>):
+                       CommandBar (⌘K search, every page), PostHeader, TableOfContents,
+                       ReadingProgress, FramesLightbox, learn/Playground
+  MDX override:        Pre (code blocks), CustomLink (links, via UnstyledLink)
+  Icons:               Icon.astro + icons.ts (SVG data for the lucide/tabler/brand icons in use)
 ```
 
-The `PostHeader` toolbar (copy, view-options dropdown, share dropdown, prev/next navigation) is a single React component adapted from fumadocs patterns. It references the raw `.md` endpoint for copying and uses `sonner` for toasts.
+The `PostHeader` toolbar (copy, view-options dropdown, share dropdown, prev/next navigation) is adapted from fumadocs patterns. It references the raw `.md` endpoint for copying; the copy button swaps its icon for a check or an x. Dropdowns are rendered hidden at build time and toggled by the script.
+
+`CommandBar` is a native `<dialog>` that fetches `/search.json` on first open and ranks with `src/lib/command-score.ts` (cmdk's fuzzy scorer, vendored). `learn/Playground` renders through one function (`learn/playground.ts`) used both at build time and in the browser; its tests are plain jsdom (`tests/javascript-playground.test.ts`).
 
 ### Dark/light mode
 
@@ -65,7 +68,7 @@ Blog post assets follow the pattern `/public/writing/{slug}/...`. Each post's SV
 
 ### Integrations
 
-- **Umami analytics**: Custom tracking via `window.umami.track()` in `src/lib/analytics.ts`. `UnstyledLink` accepts a `trackEventTag` prop that fires on click.
+- **Umami analytics**: Custom tracking via `window.umami.track()` in `src/lib/analytics.ts`. Links track through `data-umami-event` attributes.
 - **RSS**: Blog posts only, sorted by `publishedAt` desc. Linked in `<head>` and footer.
 - **Sitemap**: Custom pages include `.md` endpoint URLs for all blog posts for SEO.
 - **OG images**: Generated at build time for every page and post via `astro-og-canvas`.

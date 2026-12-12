@@ -14,7 +14,7 @@ published: true
 
 ## what it is
 
-an astro 6 SSG site deployed on vercel. react components are only interactive islands (`client:load`) or MDX overrides — layout-shell pieces like the navbar are plain `.astro`. a single `writing/[slug].astro` route serves both blog and snippets collections by searching blog first, then snippets, with an `isSnippet` boolean controlling back links and OG image paths.
+an astro 6 SSG site deployed on vercel. no react, no framework: every component is plain `.astro`, and the interactive bits (search, post toolbar, table of contents, lightbox, the js playground) are small vanilla scripts next to their markup. a single `writing/[slug].astro` route serves both blog and snippets collections by searching blog first, then snippets, with an `isSnippet` boolean controlling back links and OG image paths.
 
 every post is also available as raw markdown via `writing/[slug].md.ts` which returns `Content-Type: text/markdown` — both LLM-readable and copyable without rendering the page. OG images are generated at build with `astro-og-canvas`: dark gradient background, rose border, DM Sans titles, all WEBP.
 
@@ -24,7 +24,7 @@ content lives in `src/content/` organised by collection. mdx processing uses `re
 
 ## the hardest decisions
 
-keeping react confined to islands was the right early call but means every interactive piece must be a react component with `client:load`. the line is clean but absolute — no halfway, no web components.
+react started out confined to islands, which was the right early call until every page shipped the react runtime just for a search box. so it went: each island became an `.astro` component plus a vanilla script. more DOM code by hand, but no framework js on any page and a much smaller server bundle.
 
 serving two collections from one route keeps routing simple but does a linear search across both arrays per request. fine for two small collections, would need a map at ten.
 
