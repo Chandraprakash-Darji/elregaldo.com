@@ -1,0 +1,20 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { cn } from '@/lib/utils';
+import UnstyledLink from './UnstyledLink.astro';
+
+// MDX hands `a` overrides a className prop; Astro callers use class.
+type Props = HTMLAttributes<'a'> & { className?: string };
+const { className, class: cls, ...rest } = Astro.props;
+---
+
+<UnstyledLink
+  {...rest}
+  className={cn(
+    'animated-underline custom-link inline-flex items-center font-medium',
+    'focus:outline-none focus-visible:ring focus-visible:ring-primary/80',
+    'border-b border-dotted hover:border-black/0',
+    className,
+    cls,
+  )}
+><span class="bg-gradient-to-tr from-primary/60 to-primary bg-clip-text text-transparent"><slot /></span></UnstyledLink>

@@ -5,7 +5,6 @@ import { lessons } from '../../data/javascript-lessons';
 import { siteConfig } from '../../site.config';
 
 const blogPosts = await getCollection('blog');
-const snippetPosts = await getCollection('snippets');
 const projectPosts = await getCollection('projects');
 
 const signature = `— ${siteConfig.author.name}`;
@@ -19,10 +18,6 @@ const pages: Record<string, { title: string; description?: string }> = {
     title: 'Writing',
     description:
       'Notes on software, systems, and the craft of building things.',
-  },
-  snippet: {
-    title: 'Snippets',
-    description: 'Short code snippets I find useful.',
   },
   projects: {
     title: 'Projects',
@@ -51,14 +46,6 @@ const pages: Record<string, { title: string; description?: string }> = {
 };
 
 for (const post of blogPosts) {
-  const slug = ['writing', post.id.replace(/\.mdx$/, '')].join('/');
-  pages[slug] = {
-    title: post.data.title,
-    description: post.data.description || signature,
-  };
-}
-
-for (const post of snippetPosts) {
   const slug = ['writing', post.id.replace(/\.mdx$/, '')].join('/');
   pages[slug] = {
     title: post.data.title,

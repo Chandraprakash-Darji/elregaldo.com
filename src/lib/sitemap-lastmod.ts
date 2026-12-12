@@ -83,10 +83,6 @@ export function contentLastmod(root = process.cwd()): Map<string, string> {
   dateDirectory(root, dates, 'src/content/projects', '/projects');
   dateDirectory(root, dates, 'src/content/javascript', '/learn/javascript');
   dateDirectory(root, dates, 'src/content/blog', '/writing', { mdxOnly: true });
-  dateDirectory(root, dates, 'src/content/snippets', '/writing', {
-    mdxOnly: true,
-    skipExisting: true,
-  });
   return dates;
 }
 

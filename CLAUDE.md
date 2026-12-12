@@ -18,17 +18,17 @@ bun test             # vitest
 
 ## Architecture
 
-Astro 6 SSG site deployed on Vercel. React components are used only as interactive islands (`client:load`) or MDX component overrides. Layout-shell pieces (Navbar, Footer, WritingSection) are `.astro` files.
+Astro 6 SSG site deployed on Vercel. There is no UI framework: every component is an `.astro` file rendered at build time, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
 
 ### Content layer (Astro 6)
 
-Content collections are defined in `src/content.config.ts` using the content layer API — `glob` loaders for `blog`, `snippets`, `projects` and `javascript`. Posts live in `src/content/blog/*.mdx`. The `snippets` collection is empty for now (kept for a future skills section); it has no listing page or nav link.
+Content collections are defined in `src/content.config.ts` using the content layer API — `glob` loaders for `blog`, `projects` and `javascript`. Posts live in `src/content/blog/*.mdx`.
 
-The `writing/[slug].astro` page handles **both** collections — it searches blog then snippets to find the matching entry. The `isSnippet` boolean controls back links, URL paths, and OG image routes.
+The `writing/[slug].astro` page renders blog posts; `/snippet` and `/snippet/:slug` only exist as redirects.
 
 ### Routing
 
-- `/writing` — writings listing (nav label "writings"); `/writing/:slug` — individual post (handles both blog + snippets)
+- `/writing` — writings listing (nav label "writings"); `/writing/:slug` — individual post
 - `/snippet` and `/snippet/:slug` — permanent redirects (301/308) to `/writing` and `/writing/:slug`, set in `astro.config.mjs` and `src/lib/canonical-redirects.ts`
 - `writing/[slug].md.ts` — serves raw `.md` content via `Content-Type: text/markdown` (used by the PostHeader "Copy Page" button)
 - `og/[...route].ts` — dynamic OG image generation via `astro-og-canvas`
@@ -36,14 +36,17 @@ The `writing/[slug].astro` page handles **both** collections — it searches blo
 ### Component architecture
 
 ```
-Astro (.astro)     → layout shell, pages, nav/footer
-React (.tsx)       → interactive islands (client:load) + MDX overrides
-  client:load:       PostHeader, TableOfContents, ReadingProgress
-  MDX override:      Pre (code blocks), CustomLink (links)
-  UI primitives:     Button (CVA, 15 variants), ButtonGroup, icons
+Astro (.astro)       → layout shell, pages, nav/footer, everything else
+  interactive (.astro + <script>):
+                       CommandBar (⌘K search, every page), PostHeader, TableOfContents,
+                       ReadingProgress, FramesLightbox, learn/Playground
+  MDX override:        Pre (code blocks), CustomLink (links, via UnstyledLink)
+  Icons:               Icon.astro + icons.ts (SVG data for the lucide/tabler/brand icons in use)
 ```
 
-The `PostHeader` toolbar (copy, view-options dropdown, share dropdown, prev/next navigation) is a single React component adapted from fumadocs patterns. It references the raw `.md` endpoint for copying and uses `sonner` for toasts.
+The `PostHeader` toolbar (copy, view-options dropdown, share dropdown, prev/next navigation) is adapted from fumadocs patterns. It references the raw `.md` endpoint for copying; the copy button swaps its icon for a check or an x. Dropdowns are rendered hidden at build time and toggled by the script.
+
+`CommandBar` is a native `<dialog>` that fetches `/search.json` on first open and ranks with `src/lib/command-score.ts` (cmdk's fuzzy scorer, vendored). `learn/Playground` renders through one function (`learn/playground.ts`) used both at build time and in the browser; its tests are plain jsdom (`tests/javascript-playground.test.ts`).
 
 ### Dark/light mode
 
@@ -65,7 +68,7 @@ Blog post assets follow the pattern `/public/writing/{slug}/...`. Each post's SV
 
 ### Integrations
 
-- **Umami analytics**: Custom tracking via `window.umami.track()` in `src/lib/analytics.ts`. `UnstyledLink` accepts a `trackEventTag` prop that fires on click.
+- **Umami analytics**: Custom tracking via inline `window.umami?.track()` calls in component scripts (e.g. `Navbar.astro`). Links track through `data-umami-event` attributes.
 - **RSS**: Blog posts only, sorted by `publishedAt` desc. Linked in `<head>` and footer.
 - **Sitemap**: Custom pages include `.md` endpoint URLs for all blog posts for SEO.
 - **OG images**: Generated at build time for every page and post via `astro-og-canvas`.

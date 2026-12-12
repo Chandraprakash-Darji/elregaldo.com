@@ -3,7 +3,6 @@ import { frames as framesManifest } from '../constant/frames';
 
 export async function GET() {
   const blog = await getCollection('blog');
-  const snippets = await getCollection('snippets');
   const projects = await getCollection('projects');
 
   const items = [
@@ -19,15 +18,6 @@ export async function GET() {
       .filter((p) => p.data.published !== false)
       .map((p) => ({
         type: 'writings',
-        title: p.data.title,
-        description: p.data.description ?? '',
-        categories: (p.data.categories ?? []).map((c) => c.name),
-        href: `/writing/${p.id.replace(/\.mdx$/, '')}`,
-      })),
-    ...snippets
-      .filter((p) => p.data.published !== false)
-      .map((p) => ({
-        type: 'snippets',
         title: p.data.title,
         description: p.data.description ?? '',
         categories: (p.data.categories ?? []).map((c) => c.name),

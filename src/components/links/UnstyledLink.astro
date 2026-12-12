@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { cn } from '@/lib/utils';
+import Icon from '../Icon.astro';
+
+type Props = HTMLAttributes<'a'> & { openNewTab?: boolean; className?: string };
+const { href: rawHref, openNewTab, className, class: cls, ...rest } = Astro.props;
+const href = rawHref ? String(rawHref) : undefined;
+const isNewTab = openNewTab ?? (!!href && !href.startsWith('/') && !href.startsWith('#'));
+---
+
+{isNewTab ? (
+  <a target="_blank" rel="noopener noreferrer" href={href} {...rest} class={cn('cursor-newtab pr-2 relative', className, cls)}><slot />{' '}<Icon name="arrow-up-right" class="inline-block w-3 absolute top-0 translate-x-full h-3 right-2 text-primary" /></a>
+) : (
+  <a href={href} class={cn(className, cls)} {...rest}><slot /></a>
+)}

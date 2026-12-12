@@ -1,6 +1,6 @@
 # elregaldo.com
 
-The personal site of Chandraprakash Darji: writing, code snippets, projects, photo frames, and **JS Recap**, an interactive JavaScript guide.
+The personal site of Chandraprakash Darji: writing, projects, photo frames, and **JS Recap**, an interactive JavaScript guide.
 
 Live at [elregaldo.com](https://www.elregaldo.com).
 
@@ -9,12 +9,11 @@ Live at [elregaldo.com](https://www.elregaldo.com).
 | Section | Path | Source |
 | --- | --- | --- |
 | Blog | `/writing` | `src/content/blog/*.mdx` |
-| Snippets | `/snippet` | `src/content/snippets/*.mdx` |
 | Projects | `/projects` | `src/content/projects` |
 | Frames | `/frames` | `src/constant/frames` |
 | JS Recap | `/learn/javascript` | `src/content/javascript/*.md` |
 
-Every post and snippet is also served as plain Markdown (`/writing/<slug>.md`), and `/llms.txt` describes the site for AI agents.
+Every post is also served as plain Markdown (`/writing/<slug>.md`), and `/llms.txt` describes the site for AI agents.
 
 ## JS Recap
 
@@ -22,7 +21,7 @@ A JavaScript guide built from my [js-recap](https://github.com/Chandraprakash-Da
 
 - **Chapters and sections.** `src/data/javascript-lessons.ts` groups the notes into 7 chapters. Pages are numbered like `3.2 Arrays`.
 - **Runnable examples.** At build time each code block is run in an isolated sandbox. Blocks that print without errors get Run and Reset buttons, and visitors can edit them and see the console output in the browser.
-- **Interactive demos** for the event loop, closures, references, events and prototypes (`src/components/learn/Playground.tsx`).
+- **Interactive demos** for the event loop, closures, references, events and prototypes (`src/components/learn/Playground.astro`).
 - **Glossary.** Terms get popover definitions in the text and a searchable list on the guide page.
 
 The notes live in this repo now; edit them in `src/content/javascript/` and the chapter list in `src/data/javascript-lessons.ts`.
@@ -30,7 +29,7 @@ The notes live in this repo now; edit them in `src/content/javascript/` and the 
 ## Stack
 
 - [Astro 6](https://astro.build), statically generated and deployed on Vercel
-- React for interactive islands, Tailwind for styling
+- Astro components with small plain scripts for interactivity, Tailwind for styling
 - MDX with Shiki, `remark-gfm` and heading anchors
 - Umami analytics, RSS, sitemap and generated OG images
 
