@@ -1,16 +1,16 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import TableOfContents from '../../components/TableOfContents';
-import ReadingProgress from '../../components/ReadingProgress';
-import CustomLink from '../../components/links/CustomLink';
-import { PostHeader } from '../../components/content/PostHeader';
+import TableOfContents from '../../components/TableOfContents.astro';
+import ReadingProgress from '../../components/ReadingProgress.astro';
+import CustomLink from '../../components/links/CustomLink.astro';
+import PostHeader from '../../components/content/PostHeader.astro';
 import HandwrittenCard from '../../components/content/HandwrittenCard.astro';
 import Note from '../../components/fun/Note.astro';
 import Circle from '../../components/fun/Circle.astro';
 import Tweet from '../../components/content/Tweet.astro';
 import EndStamp from '../../components/fun/EndStamp.astro';
-import { Pre } from '../../components/content/Pre';
+import Pre from '../../components/content/Pre.astro';
 import { postTransitionName } from '../../lib/transition';
 import { formatPostDate } from '../../lib/utils';
 import { siteConfig } from '../../site.config';
@@ -96,10 +96,9 @@ const schema = {
   ogImage={`writing/${slug}`}
   schema={schema}
 >
-  <ReadingProgress client:load />
+  <ReadingProgress />
   <div class="mx-auto w-11/12 max-w-2xl py-10">
     <PostHeader
-      client:load
       markdownUrl={markdownUrl}
       postUrl={postUrl}
       postTitle={title}
@@ -164,7 +163,7 @@ const schema = {
       />
     )}
 
-    <TableOfContents headings={pageHeadings} client:load />
+    <TableOfContents headings={pageHeadings} />
 
     <article class="lg:prose-md prose dark:prose-invert relative w-full max-w-none py-4 prose-a:no-underline">
       <Content components={{ pre: Pre, a: CustomLink, Note, Circle, Tweet }} />

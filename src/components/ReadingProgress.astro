@@ -1,0 +1,12 @@
+<div id="reading-progress" style="transform:translateX(-100%)" class="sticky top-0 z-50 h-1 w-full bg-primary/80"></div>
+
+<script>
+  // One window listener for the whole session; it finds the bar on whichever page is showing.
+  window.addEventListener('scroll', () => {
+    const bar = document.getElementById('reading-progress');
+    const scrollHeight = document.body.scrollHeight - window.innerHeight;
+    if (!bar || !scrollHeight) return;
+    const completion = Number((window.scrollY / scrollHeight).toFixed(2)) * 100;
+    bar.style.transform = `translateX(${completion - 100}%)`;
+  });
+</script>

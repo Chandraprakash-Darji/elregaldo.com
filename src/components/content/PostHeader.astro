@@ -1,0 +1,218 @@
+---
+// Thanks @fumadocs — adapted from fumadocs doc-page-actions & doc-share-menu
+// https://github.com/ncdai/chanhdai.com
+import Icon from '../Icon.astro';
+
+interface Neighbor {
+  slug: string;
+  title: string;
+}
+
+interface Props {
+  markdownUrl: string;
+  postUrl: string;
+  postTitle: string;
+  backHref: string;
+  backLabel: string;
+  previous?: Neighbor | null;
+  next?: Neighbor | null;
+}
+
+const { markdownUrl, postUrl, postTitle, backHref, backLabel, previous, next } = Astro.props;
+
+const q = `Read ${markdownUrl}, I want to ask questions about it.`;
+const viewOptions = [
+  { title: 'View as Markdown', href: markdownUrl, icon: 'markdown' },
+  { title: 'Open in ChatGPT', href: `https://chatgpt.com/?${new URLSearchParams({ hints: 'search', q })}`, icon: 'openai' },
+  { title: 'Open in Claude', href: `https://claude.ai/new?${new URLSearchParams({ q })}`, icon: 'claude' },
+  { title: 'Open in Cursor', href: `https://cursor.com/link/prompt?${new URLSearchParams({ text: q })}`, icon: 'cursor' },
+  { title: 'Open in Grok', href: `https://grok.com/?${new URLSearchParams({ q })}`, icon: 'grok' },
+  { title: 'Open in Scira AI', href: `https://scira.ai/?${new URLSearchParams({ q })}`, icon: 'scira' },
+] as const;
+const urlEncoded = encodeURIComponent(postUrl);
+
+// Resolved classes of the old shadcn <Button> variants at each call site.
+const base =
+  'group disabled:cursor-disabled inline-flex items-center justify-center whitespace-nowrap font-normal ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50';
+const outline =
+  'border border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground';
+const copyClass = `${base} ${outline} h-7 gap-1.5 rounded-none px-2 text-[0.8125rem] active:scale-none`;
+const menuClass = `${base.replace('whitespace-nowrap', 'whitespace-nowrap text-sm')} ${outline} size-7 rounded-none active:scale-none`;
+const backClass = `${base} underline-offset-4 rounded-md h-7 gap-1.5 border-none px-0 text-xs text-muted-foreground hover:text-foreground hover:no-underline`;
+const navClass = `${base.replace('whitespace-nowrap', 'whitespace-nowrap text-sm')} bg-secondary text-secondary-foreground hover:bg-secondary/80 size-7 rounded-none border-none active:scale-none`;
+const itemClass =
+  'flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors whitespace-nowrap';
+const menuPanel = 'absolute right-0 z-50 mt-1 w-fit rounded-none border border-border bg-popover py-1 shadow-lg';
+const tooltip =
+  'pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center gap-1.5 whitespace-nowrap rounded-none border border-border bg-popover px-2 py-1 text-[10px] text-muted-foreground shadow-lg z-50';
+---
+
+<div data-post-header class="flex items-center justify-between border-b border-border py-2 pl-1">
+  <a href={backHref} data-umami-event="post-nav" data-umami-event-direction="back" class={backClass}>
+    <Icon name="arrow-left" class="size-3.5" />{backLabel}
+  </a>
+
+  <div class="flex items-center gap-2">
+    <div role="group" data-slot="button-group" class="flex w-fit items-stretch [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*+*]:-ml-px">
+      <button class={copyClass} data-copy-page={markdownUrl} data-state="idle">
+        <Icon name="copy" class="size-3.5" data-when="idle loading" />
+        <Icon name="check" class="size-3.5" data-when="done" hidden />
+        <Icon name="x" class="size-3.5" data-when="error" hidden />
+        <span class="max-[28rem]:hidden">Copy Page</span>
+      </button>
+      <div class="relative" data-menu>
+        <button class={menuClass} aria-label="View Options" aria-expanded="false">
+          <Icon name="chevron-down" class="mt-0.5 size-4" />
+        </button>
+        <div data-menu-backdrop hidden class="fixed inset-0 z-40"></div>
+        <div data-menu-panel hidden class={menuPanel}>
+          {viewOptions.map(({ title, href, icon }) => (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={itemClass}
+              data-umami-event="post-view-option"
+              data-umami-event-name={title.split(' ')[0]}
+            >
+              <Icon name={icon} class="size-3.5" />{title}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="relative" data-menu>
+      <button class={menuClass} aria-label="Share" aria-expanded="false">
+        <Icon name="share" class="size-3.5" />
+      </button>
+      <div data-menu-backdrop hidden class="fixed inset-0 z-40"></div>
+      <div data-menu-panel hidden class={menuPanel}>
+        <button class={`w-full ${itemClass}`} data-copy-link={postUrl}>
+          <Icon name="link" class="size-3.5" />
+          Copy link
+        </button>
+        <a
+          href={`https://x.com/intent/tweet?url=${urlEncoded}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={itemClass}
+          data-umami-event="post-share"
+          data-umami-event-method="x"
+        >
+          <Icon name="brand-x" class="size-3.5" />
+          Share on X
+        </a>
+        <a
+          href={`https://www.linkedin.com/sharing/share-offsite?url=${urlEncoded}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={itemClass}
+          data-umami-event="post-share"
+          data-umami-event-method="linkedin"
+        >
+          <Icon name="linkedin" class="size-3.5" />
+          Share on LinkedIn
+        </a>
+        <button style="display:none" class={`w-full ${itemClass}`} data-native-share={postTitle} data-url={postUrl}>
+          <Icon name="ellipsis" class="size-3.5" />
+          Other app
+        </button>
+      </div>
+    </div>
+
+    {previous && (
+      <div class="relative group">
+        <a href={`/writing/${previous.slug}`} aria-label="Previous Post" data-umami-event="post-nav" data-umami-event-direction="prev" class={navClass}>
+          <Icon name="arrow-left" class="size-3.5" />
+        </a>
+        <div class={tooltip}>Previous Post</div>
+      </div>
+    )}
+
+    {next && (
+      <div class="relative group">
+        <a href={`/writing/${next.slug}`} aria-label="Next Post" data-umami-event="post-nav" data-umami-event-direction="next" class={navClass}>
+          <Icon name="arrow-right" class="size-3.5" />
+        </a>
+        <div class={tooltip}>Next Post</div>
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  type Umami = { umami?: { track: (event: string, data?: Record<string, string>) => void } };
+  const track = (event: string, data?: Record<string, string>) => (window as Window & Umami).umami?.track(event, data);
+  const cache = new Map<string, string>();
+
+  document.addEventListener('astro:page-load', () => {
+    const header = document.querySelector<HTMLElement>('[data-post-header]');
+    if (!header) return;
+
+    // Copy Page: fetch the raw markdown once, then swap the icon for a check (or an x) for 1.5s.
+    const copy = header.querySelector<HTMLButtonElement>('[data-copy-page]')!;
+    const show = (state: string) => {
+      copy.dataset.state = state;
+      copy.disabled = state === 'loading';
+      copy.querySelectorAll<SVGElement>('[data-when]').forEach((icon) => {
+        icon.toggleAttribute('hidden', !icon.dataset.when!.split(' ').includes(state));
+      });
+    };
+    copy.addEventListener('click', async () => {
+      if (copy.dataset.state !== 'idle') return;
+      const url = copy.dataset.copyPage!;
+      show('loading');
+      try {
+        let content = cache.get(url);
+        if (!content) {
+          content = await (await fetch(url)).text();
+          cache.set(url, content);
+        }
+        await navigator.clipboard.writeText(content);
+        show('done');
+        track('post-copy', { title: url });
+      } catch {
+        show('error');
+      } finally {
+        setTimeout(() => show('idle'), 1500);
+      }
+    });
+
+    // Dropdowns: the trigger toggles, a full-screen backdrop or Escape closes, picking an item closes.
+    for (const menu of header.querySelectorAll<HTMLElement>('[data-menu]')) {
+      const trigger = menu.querySelector<HTMLButtonElement>(':scope > button')!;
+      const backdrop = menu.querySelector<HTMLElement>('[data-menu-backdrop]')!;
+      const panel = menu.querySelector<HTMLElement>('[data-menu-panel]')!;
+      const setOpen = (open: boolean) => {
+        backdrop.hidden = panel.hidden = !open;
+        trigger.setAttribute('aria-expanded', String(open));
+      };
+      trigger.addEventListener('click', () => setOpen(panel.hasAttribute('hidden')));
+      backdrop.addEventListener('click', () => setOpen(false));
+      panel.addEventListener('click', (e) => {
+        if ((e.target as Element).closest('a, [data-copy-link]')) setOpen(false);
+      });
+      menu.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+          trigger.focus();
+        }
+      });
+    }
+
+    header.querySelector<HTMLElement>('[data-copy-link]')?.addEventListener('click', (e) => {
+      navigator.clipboard.writeText((e.currentTarget as HTMLElement).dataset.copyLink!);
+      track('post-share', { method: 'copy-link' });
+    });
+
+    const native = header.querySelector<HTMLButtonElement>('[data-native-share]')!;
+    // style, not the hidden attribute: the flex utility would override [hidden].
+    if ('share' in navigator) native.style.display = '';
+    native.addEventListener('click', (e) => {
+      e.preventDefault();
+      track('post-share', { method: 'native' });
+      navigator.share({ title: native.dataset.nativeShare, url: native.dataset.url }).catch(() => {});
+    });
+  });
+</script>
