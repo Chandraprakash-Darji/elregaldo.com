@@ -11,6 +11,7 @@ import Circle from '../../components/fun/Circle.astro';
 import Tweet from '../../components/content/Tweet.astro';
 import EndStamp from '../../components/fun/EndStamp.astro';
 import Pre from '../../components/content/Pre.astro';
+import Comments from '../../components/Comments.astro';
 import { postTransitionName } from '../../lib/transition';
 import { formatPostDate } from '../../lib/utils';
 import { siteConfig } from '../../site.config';
@@ -218,6 +219,8 @@ const schema = {
           </ul>
         </section>
       )}
+
+      <Comments />
     </div>
   </div>
 </BaseLayout>

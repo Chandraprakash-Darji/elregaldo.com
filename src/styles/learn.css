@@ -1133,3 +1133,14 @@
   justify-content: center;
   gap: 6px;
 }
+
+.js-discussion {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid hsl(var(--border));
+}
+.js-discussion > p {
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
+  margin: 8px 0 20px;
+}

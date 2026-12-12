@@ -20,8 +20,6 @@ const build = { shipped: await lastShipped() };
 export default defineConfig({
   site: siteConfig.url,
   trailingSlash: 'never',
-  // Dev only: lets an ngrok tunnel reach `astro dev`.
-  server: { allowedHosts: ['.ngrok-free.app', '.ngrok.app'] },
   redirects: {
     '/snippet': '/writing',
     '/snippet/[slug]': '/writing/[slug]',
