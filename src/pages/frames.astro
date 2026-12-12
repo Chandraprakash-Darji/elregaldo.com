@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import FramesLightbox from '../components/FramesLightbox';
+import FramesLightbox from '../components/FramesLightbox.astro';
 import { siteConfig } from '../site.config';
 import { getBlobImages } from '../lib/blob-images';
 
@@ -62,7 +62,7 @@ const images = await getBlobImages();
     )}
   </div>
 
-  <FramesLightbox images={images} client:load />
+  <FramesLightbox images={images} />
 </BaseLayout>
 
 <script>
