@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Volume2 } from 'lucide-react';
+import { VolumeDuo } from '@/components/hugeicons';
 
 interface Props {
   /** Full name spoken by the fallback text-to-speech voice. */
@@ -51,8 +51,9 @@ export function NamePronunciation({ name, phonetic, audioSrc }: Props) {
       title={`Pronounced ${phonetic}`}
       className="group mt-1 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
     >
-      <Volume2
-        size={13}
+      <VolumeDuo
+        width={13}
+        height={13}
         className={`shrink-0 transition-transform group-hover:text-foreground ${playing ? 'animate-pulse text-primary' : ''}`}
       />
       <span>{phonetic}</span>
