@@ -1,0 +1,17 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { icons, type IconName } from './icons';
+
+type Props = HTMLAttributes<'svg'> & { name: IconName; size?: number; hidden?: boolean };
+const { name, size, class: className, ...rest } = Astro.props;
+const { attrs, body } = icons[name];
+// Merge into one object: Astro prints repeated spread keys twice, and the first copy wins in the browser.
+const merged: Record<string, unknown> = {
+  ...attrs,
+  ...(size ? { width: size, height: size } : {}),
+  class: `${'class' in attrs ? attrs.class : ''} ${className ?? ''}`.replace(/\s+/g, ' ').trim() || undefined,
+  ...rest,
+};
+---
+
+<svg {...merged} set:html={body} />
