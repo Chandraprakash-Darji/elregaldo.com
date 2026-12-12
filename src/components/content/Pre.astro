@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import { cn } from '@/lib/utils';
+
+type Props = HTMLAttributes<'pre'> & { className?: string };
+// Shiki's own class is dropped on purpose: the old React override did the same, and no CSS relies on it.
+const { className, class: _shikiClass, ...rest } = Astro.props;
+---
+
+<pre {...rest} class={cn(['group relative', className])}><slot /></pre>
