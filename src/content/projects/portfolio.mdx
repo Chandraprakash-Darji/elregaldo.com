@@ -26,6 +26,4 @@ content lives in `src/content/` organised by collection. mdx processing uses `re
 
 react started out confined to islands, which was the right early call until every page shipped the react runtime just for a search box. so it went: each island became an `.astro` component plus a vanilla script. more DOM code by hand, but no framework js on any page and a much smaller server bundle.
 
-serving two collections from one route keeps routing simple but does a linear search across both arrays per request. fine for two small collections, would need a map at ten.
-
 raw markdown endpoints create a parallel URL tree — every `writing/:slug` page has a sibling `.md` endpoint. the sitemap had to include custom entries for all of them. high convenience for LLM consumption, doubled route surface.
