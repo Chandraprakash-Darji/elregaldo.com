@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightDuo } from '@/components/hugeicons';
 import { useState } from 'react';
 
 export default function Playground({ kind = 'async' }: { kind?: string }) {
@@ -61,7 +61,7 @@ export default function Playground({ kind = 'async' }: { kind?: string }) {
             </ol>
           </div>
           <button disabled={step === steps.length - 1} onClick={() => setStep(step + 1)}>
-            Next step <ArrowRight size={14} aria-hidden="true" />
+            Next step <ArrowRightDuo width={14} height={14} aria-hidden="true" />
           </button>
           <button onClick={() => setStep(0)}>Reset</button>
         </>

@@ -1,27 +1,28 @@
 // Thanks @ncdai — copied icons from chanhdai.com
 // https://github.com/ncdai/chanhdai.com
-import { IconCircleSquare, IconGridDots } from '@tabler/icons-react';
 import {
-  BriefcaseBusinessIcon,
-  CopyIcon,
-  Droplet,
-  FileIcon,
-  GalleryHorizontalEndIcon,
-  LayoutDashboard,
-  LayoutGridIcon,
-  MoonStarIcon,
-  MouseIcon,
-  PaintbrushIcon,
-  QuoteIcon,
-  ScissorsIcon,
-  SeparatorHorizontalIcon,
-  Star,
-  SunDimIcon,
-  TerminalIcon,
-  TerminalSquareIcon,
-  VibrateIcon,
-  ZapIcon,
-} from 'lucide-react';
+  BriefcaseDuo,
+  CopyDuo,
+  DashboardDuo,
+  DropletDuo,
+  FileDuo,
+  GalleryDuo,
+  GridDuo,
+  LayoutGridDuo,
+  MoonStarDuo,
+  MouseDuo,
+  PaintbrushDuo,
+  QuoteDuo,
+  ScissorsDuo,
+  SeparatorDuo,
+  ShapesDuo,
+  StarDuo,
+  SunDimDuo,
+  TerminalDuo,
+  TerminalSquareDuo,
+  VibrateDuo,
+  ZapDuo,
+} from '@/components/hugeicons';
 
 type IconProps = React.HTMLAttributes<SVGElement>;
 
@@ -636,7 +637,7 @@ export function getIconForLanguageExtension(language: string) {
     case 'tsx':
       return <Icons.react />;
     default:
-      return <FileIcon />;
+      return <FileDuo />;
   }
 }
 
@@ -651,7 +652,7 @@ export function getIconForPackageManager(manager: string) {
     case 'bun':
       return <Icons.bun />;
     default:
-      return <TerminalSquareIcon />;
+      return <TerminalSquareDuo />;
   }
 }
 
@@ -668,7 +669,7 @@ type ComponentIconProps = React.ComponentProps<'svg'> & {
 export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
   switch (variant) {
     case 'work-experience-component': {
-      return <BriefcaseBusinessIcon {...props} />;
+      return <BriefcaseDuo {...props} />;
     }
 
     case 'react-wheel-picker': {
@@ -688,7 +689,7 @@ export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
     }
 
     case 'theme-switcher': {
-      return <MoonStarIcon {...props} />;
+      return <MoonStarDuo {...props} />;
     }
 
     case 'apple-hello-effect': {
@@ -696,7 +697,7 @@ export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
     }
 
     case 'shimmering-text': {
-      return <ZapIcon {...props} />;
+      return <ZapDuo {...props} />;
     }
 
     case 'slide-to-unlock': {
@@ -720,15 +721,15 @@ export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
     }
 
     case 'testimonial': {
-      return <QuoteIcon {...props} />;
+      return <QuoteDuo {...props} />;
     }
 
     case 'testimonials-marquee': {
-      return <GalleryHorizontalEndIcon {...props} />;
+      return <GalleryDuo {...props} />;
     }
 
     case 'github-stars': {
-      return <Star {...props} />;
+      return <StarDuo {...props} />;
     }
 
     case 'github-contributions': {
@@ -749,7 +750,7 @@ export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
     }
 
     case 'scroll-fade-effect': {
-      return <MouseIcon {...props} />;
+      return <MouseDuo {...props} />;
     }
 
     case 'consent-manager': {
@@ -771,31 +772,31 @@ export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
     }
 
     case 'copy-button': {
-      return <CopyIcon {...props} />;
+      return <CopyDuo {...props} />;
     }
 
     case 'code-block-command': {
-      return <TerminalIcon {...props} />;
+      return <TerminalDuo {...props} />;
     }
 
     case 'text-flip': {
-      return <SeparatorHorizontalIcon {...props} />;
+      return <SeparatorDuo {...props} />;
     }
 
     case 'haptic': {
-      return <VibrateIcon {...props} />;
+      return <VibrateDuo {...props} />;
     }
 
     case 'testimonial-spotlight': {
-      return <SunDimIcon {...props} />;
+      return <SunDimDuo {...props} />;
     }
 
     case 'glow-card-grid': {
-      return <LayoutGridIcon {...props} />;
+      return <LayoutGridDuo {...props} />;
     }
 
     case 'middle-truncation': {
-      return <ScissorsIcon {...props} />;
+      return <ScissorsDuo {...props} />;
     }
 
     case 'twemoji': {
@@ -803,7 +804,7 @@ export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
     }
 
     case 'theme-toggle-effect': {
-      return <PaintbrushIcon {...props} />;
+      return <PaintbrushDuo {...props} />;
     }
 
     case 'elastic-slider': {
@@ -855,19 +856,19 @@ export function ComponentIcon({ variant, ...props }: ComponentIconProps) {
     }
 
     case 'fluid-gradient-text': {
-      return <Droplet {...props} />;
+      return <DropletDuo {...props} />;
     }
 
     case 'brand-assets-menu': {
-      return <LayoutDashboard {...props} />;
+      return <DashboardDuo {...props} />;
     }
 
     case 'icon-swap': {
-      return <IconCircleSquare {...props} />;
+      return <ShapesDuo {...props} />;
     }
 
     case 'dot-grid-spotlight': {
-      return <IconGridDots {...props} />;
+      return <GridDuo {...props} />;
     }
 
     default: {

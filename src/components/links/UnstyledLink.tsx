@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
-import { ArrowUpRightIcon } from 'lucide-react';
+import { ArrowUpRightDuo } from '@/components/hugeicons';
 
 export type UnstyledLinkProps = {
   href: string;
@@ -55,7 +55,7 @@ const UnstyledLink = React.forwardRef<HTMLAnchorElement, UnstyledLinkProps>(
         }}
       >
         {children}{' '}
-        <ArrowUpRightIcon className="inline-block w-3 absolute top-0 translate-x-full h-3 right-2 text-primary" />
+        <ArrowUpRightDuo className="inline-block w-3 absolute top-0 translate-x-full h-3 right-2 text-primary" />
       </a>
     );
   },

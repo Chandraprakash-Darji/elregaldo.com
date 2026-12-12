@@ -7,15 +7,17 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Icons } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
-import { IconCheck, IconCopy, IconX } from '@tabler/icons-react';
 import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChevronDownIcon,
-  EllipsisIcon,
-  LinkIcon,
-  ShareIcon,
-} from 'lucide-react';
+  ArrowLeftDuo,
+  ArrowRightDuo,
+  CheckDuo,
+  ChevronDownDuo,
+  CloseDuo,
+  CopyDuo,
+  EllipsisDuo,
+  LinkDuo,
+  ShareDuo,
+} from '@/components/hugeicons';
 import { toast } from 'sonner';
 
 type CopyState = 'idle' | 'loading' | 'done' | 'error';
@@ -23,9 +25,9 @@ type CopyState = 'idle' | 'loading' | 'done' | 'error';
 const cache = new Map<string, string>();
 
 function CopyStateIcon({ state }: { state: CopyState }) {
-  if (state === 'done') return <IconCheck className="size-3.5" />;
-  if (state === 'error') return <IconX className="size-3.5" />;
-  return <IconCopy className="size-3.5" />;
+  if (state === 'done') return <CheckDuo className="size-3.5" />;
+  if (state === 'error') return <CloseDuo className="size-3.5" />;
+  return <CopyDuo className="size-3.5" />;
 }
 
 function getPrompt(url: string) {
@@ -150,7 +152,7 @@ function ViewOptions({ markdownUrl }: { markdownUrl: string }) {
         aria-label="View Options"
         onClick={() => setOpen(!open)}
       >
-        <ChevronDownIcon className="mt-0.5 size-4" />
+        <ChevronDownDuo className="mt-0.5 size-4" />
       </Button>
 
       {open && (
@@ -179,7 +181,11 @@ function ViewOptions({ markdownUrl }: { markdownUrl: string }) {
   );
 }
 
-function LLMCopyButtonWithViewOptions({ markdownUrl }: { markdownUrl: string }) {
+function LLMCopyButtonWithViewOptions({
+  markdownUrl,
+}: {
+  markdownUrl: string;
+}) {
   return (
     <ButtonGroup className="[&>*+*]:-ml-px">
       <LLMCopyButton markdownUrl={markdownUrl} />
@@ -207,7 +213,7 @@ function DocShareMenu({ title, url }: { title: string; url: string }) {
         aria-label="Share"
         onClick={() => setOpen(!open)}
       >
-        <ShareIcon className="size-3.5" />
+        <ShareDuo className="size-3.5" />
       </Button>
 
       {open && (
@@ -225,7 +231,7 @@ function DocShareMenu({ title, url }: { title: string; url: string }) {
                 setOpen(false);
               }}
             >
-              <LinkIcon className="size-3.5" />
+              <LinkDuo className="size-3.5" />
               Copy link
             </button>
 
@@ -266,7 +272,7 @@ function DocShareMenu({ title, url }: { title: string; url: string }) {
                   navigator.share({ title, url: absoluteUrl }).catch(() => {});
                 }}
               >
-                <EllipsisIcon className="size-3.5" />
+                <EllipsisDuo className="size-3.5" />
                 Other app
               </button>
             )}
@@ -299,7 +305,7 @@ export function PostHeader({
           data-umami-event="post-nav"
           data-umami-event-direction="back"
         >
-          <ArrowLeftIcon className="size-3.5" />
+          <ArrowLeftDuo className="size-3.5" />
           {backLabel}
         </a>
       </Button>
@@ -323,7 +329,7 @@ export function PostHeader({
                 data-umami-event="post-nav"
                 data-umami-event-direction="prev"
               >
-                <ArrowLeftIcon className="size-3.5" />
+                <ArrowLeftDuo className="size-3.5" />
               </a>
             </Button>
             <div className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center gap-1.5 whitespace-nowrap rounded-none border border-border bg-popover px-2 py-1 text-[10px] text-muted-foreground shadow-lg z-50">
@@ -346,7 +352,7 @@ export function PostHeader({
                 data-umami-event="post-nav"
                 data-umami-event-direction="next"
               >
-                <ArrowRightIcon className="size-3.5" />
+                <ArrowRightDuo className="size-3.5" />
               </a>
             </Button>
             <div className="pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center gap-1.5 whitespace-nowrap rounded-none border border-border bg-popover px-2 py-1 text-[10px] text-muted-foreground shadow-lg z-50">
