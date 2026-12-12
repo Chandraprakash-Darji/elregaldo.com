@@ -2,50 +2,33 @@
 export const prerender = false;
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSky from '../components/hero/HeroSky.astro';
+import ProjectRows from '../components/ProjectRows.astro';
+import Logo from '../components/Logo.astro';
+import LogoChip from '../components/LogoChip.astro';
+import type { LogoName } from '../constant/logos';
+import { social } from '../constant/social';
+import { experience, formatMonth, tenure } from '../constant/experience';
 import { siteConfig } from '../site.config';
 import { formatPostDate } from '../lib/utils';
 
 const slug = (id: string) => id.replace(/\.mdx$/, '');
-const byDateDesc = (a: { data: { publishedAt?: string } }, b: { data: { publishedAt?: string } }) =>
-  (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? '');
-
-const projects = (await getCollection('projects'))
+const posts = (await getCollection('blog'))
   .filter((p) => p.data.published !== false)
-  .toSorted((a, b) => Number(!!b.data.featured) - Number(!!a.data.featured) || b.data.year.localeCompare(a.data.year));
+  .toSorted((a, b) => (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''))
+  .slice(0, 5);
 
-const posts = (await getCollection('blog')).filter((p) => p.data.published !== false).toSorted(byDateDesc).slice(0, 5);
+const resources = [
+  { href: '/agents', title: 'Agent setup kit', meta: '4 files', event: 'agent-kit', logo: 'claude' },
+  { href: '/learn/javascript', title: 'JS Recap, an interactive JavaScript guide', meta: '28 chapters', event: 'learn-javascript', logo: 'javascript' },
+] satisfies { href: string; title: string; meta: string; event: string; logo: LogoName }[];
 
-// Every section renders the same row: title on the left, date or year on the right.
-const sections = [
-  {
-    label: 'resources',
-    rows: [
-      { href: '/agents', title: 'Agent setup kit', meta: '4 files', track: "window.umami?.track('agent-kit')" },
-      { href: '/learn/javascript', title: 'JS Recap · an interactive JavaScript guide', meta: '28 chapters', track: "window.umami?.track('learn-javascript')" },
-    ],
-  },
-  {
-    label: 'work',
-    all: { href: '/projects', text: 'all projects →', event: 'all projects' },
-    rows: projects.map((p) => ({
-      href: `/projects/${slug(p.id)}`,
-      title: p.data.title,
-      meta: p.data.year,
-      track: `window.umami?.track('project-open',{slug:'${slug(p.id)}'})`,
-    })),
-  },
-  {
-    label: 'writing',
-    all: { href: '/writing', text: 'all posts →', event: 'all posts' },
-    rows: posts.map((p) => ({
-      href: `/writing/${slug(p.id)}`,
-      title: p.data.title,
-      meta: formatPostDate(p.data.publishedAt),
-      track: `window.umami?.track('card-click',{collection:'blog',slug:'${slug(p.id)}'})`,
-    })),
-  },
+const stack: LogoName[] = [
+  'typescript', 'bun', 'go', 'effect', 'react', 'nodedotjs', 'postgresql', 'redis', 'drizzle', 'docker',
+  'kubernetes', 'terraform', 'cloudflare', 'vercel', 'opentelemetry', 'grafana', 'astro', 'tailwindcss', 'neovim', 'claude',
 ];
 
+const ist = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
@@ -54,45 +37,203 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   description="chandraprakash (chandra prakash) darji, software engineer in india. typescript, react and go, backends and devops. projects, writing, and js recap, a free javascript guide."
   ogImage="home"
 >
-  <div class="layout tui-home space-y-14 py-20">
-    <section class="space-y-4 leading-relaxed">
-      <h1 class="sr-only">Chandraprakash Darji, software engineer</h1>
-      <p>
-        i'm chandra, a software engineer in india. i build
-        <strong class="font-medium text-foreground">backends that hold under load</strong>
-        and pick the tool that fits the actual scale, not the one everyone's writing about.
-      </p>
-      <p class="text-muted-foreground">
-        i write about the decisions that don't make it into the readme: the architecture calls, the cost
-        mistakes, the things you only figure out by shipping.
-      </p>
-      <p class="text-muted-foreground">
-        dms are open on <a class="underline underline-offset-4 hover:text-foreground" href={siteConfig.author.twitterUrl} {...ext} data-umami-event="social-click" data-umami-event-name="twitter">x</a>,
-        code is on <a class="underline underline-offset-4 hover:text-foreground" href="https://github.com/Chandraprakash-Darji" {...ext} data-umami-event="social-click" data-umami-event-name="github">github</a>,
-        or <a class="underline underline-offset-4 hover:text-foreground" href="mailto:me@elregaldo.com" data-umami-event="hero-link" data-umami-event-name="email">email me</a>.
+  <div class="layout space-y-16 pb-8 pt-6">
+    <section>
+      <HeroSky />
+      <div class="flex items-end justify-between gap-4 px-1 sm:px-5">
+        <img
+          src="https://github.com/Chandraprakash-Darji.png?size=192"
+          alt="Chandraprakash Darji"
+          width="96"
+          height="96"
+          class="relative z-10 -mt-12 h-20 w-20 rounded-full border-4 border-background bg-muted sm:-mt-14 sm:h-24 sm:w-24"
+          transition:name="avatar"
+        />
+        <div class="flex gap-1.5 pt-3">
+          {social.map((s) => (
+            <a
+              href={s.url}
+              {...(s.url.startsWith('http') ? ext : {})}
+              aria-label={s.label}
+              class="grid h-8 w-8 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              data-umami-event="social-click"
+              data-umami-event-name={s.name}
+            >
+              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-1.5">
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Chandraprakash Darji</h1>
+        <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
+          <span>software engineer</span>
+          <span aria-hidden="true">·</span>
+          <span>india</span>
+          <span aria-hidden="true">·</span>
+          <span><time data-ist>{ist.format(new Date()).toLowerCase()}</time> ist</span>
+          {siteConfig.availableForWork && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span class="inline-flex items-center gap-1.5 text-[hsl(var(--success))]">
+                <span class="relative flex h-1.5 w-1.5">
+                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[hsl(var(--success))] opacity-60 motion-reduce:animate-none"></span>
+                  <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-[hsl(var(--success))]"></span>
+                </span>
+                open to work
+              </span>
+            </>
+          )}
+        </p>
+      </div>
+
+      <div class="mt-6 space-y-4 leading-relaxed text-muted-foreground">
+        <p class="text-foreground">
+          i'm chandra. i build backends that hold under load and pick the tool that fits the actual scale, not the one
+          everyone's writing about.
+        </p>
+        <p>
+          most days that's <LogoChip name="typescript" /> on <LogoChip name="bun" />, with <LogoChip name="postgresql" label="postgres" />
+          and <LogoChip name="redis" /> underneath, shipped in <LogoChip name="docker" /> and wired up with <LogoChip name="terraform" />.
+          lately a lot of <LogoChip name="effect" /> too.
+        </p>
+        <p>
+          i write about the decisions that don't make it into the readme: the architecture calls, the cost mistakes, the
+          things you only figure out by shipping.
+        </p>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center gap-2">
         {siteConfig.availableForWork && (
-          <>open to freelance work, <a class="underline underline-offset-4 hover:text-foreground" href={siteConfig.calLink} {...ext} data-umami-event="cta-click" data-umami-event-name="book-a-call">book a call</a>.</>
+          <a
+            href={siteConfig.calLink}
+            {...ext}
+            class="inline-flex h-9 items-center gap-2 rounded-lg bg-foreground px-3.5 text-sm font-medium text-background press hover:opacity-85"
+            data-umami-event="cta-click"
+            data-umami-event-name="book-a-call"
+          >
+            book a call
+          </a>
         )}
-      </p>
+        <a
+          href="mailto:me@elregaldo.com"
+          class="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3.5 text-sm press hover:bg-muted"
+          data-umami-event="hero-link"
+          data-umami-event-name="email"
+        >
+          me@elregaldo.com
+        </a>
+      </div>
     </section>
 
-    {sections.map((s) => (
-      <section>
-        <h2 class="mb-4 flex items-baseline justify-between text-sm text-muted-foreground">
-          <span>{s.label}</span>
-          {s.all && <a href={s.all.href} class="hover:text-foreground" data-umami-event="nav-click" data-umami-event-link={s.all.event}>{s.all.text}</a>}
-        </h2>
-        <ul class="space-y-3">
-          {s.rows.map((r) => (
-            <li>
-              <a href={r.href} class="flex items-baseline gap-3" onclick={r.track}>
-                <span class="min-w-0 truncate text-foreground">{r.title}</span>
-                <span class="ml-auto shrink-0 text-sm text-muted-foreground/60">{r.meta}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <section>
+      <header class="mb-3 flex items-end justify-between gap-4">
+        <div class="flex items-end gap-3">
+          <h2 class="text-base font-medium md:text-base">work</h2>
+          <span class="hand-note">things i actually shipped</span>
+        </div>
+        <a href="/projects" class="text-sm text-muted-foreground hover:text-foreground" data-umami-event="nav-click" data-umami-event-link="all projects">all projects →</a>
+      </header>
+      <ProjectRows />
+    </section>
+
+    <section>
+      <header class="mb-4 flex items-end gap-3">
+        <h2 class="text-base font-medium md:text-base">experience</h2>
+        <span class="hand-note">where the hours went</span>
+      </header>
+      <ol class="relative">
+        {experience.map((r, i) => (
+          <li class="relative flex gap-4 pb-6 last:pb-0">
+            {i < experience.length - 1 && (
+              <span class="absolute bottom-1 left-5 top-12 border-l-2 border-dotted border-border" aria-hidden="true" />
+            )}
+            <a href={r.href} {...ext} class="shrink-0" aria-label={r.company} data-umami-event="experience-click" data-umami-event-name={r.company}>
+              <img src={r.logo} alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-xl border border-border bg-white object-cover transition-transform hover:-rotate-6" />
+            </a>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-3">
+                <p class="font-medium">
+                  <a href={r.href} {...ext} class="hover:underline hover:underline-offset-4" data-umami-event="experience-click" data-umami-event-name={r.company}>{r.company}</a>
+                  {r.note && <span class="ml-2 rounded-full border border-border px-1.5 align-middle font-mono text-[10px] font-normal text-muted-foreground">{r.note}</span>}
+                </p>
+                <span class="font-mono text-xs text-muted-foreground/70">{tenure(r)}</span>
+              </div>
+              <p class="text-sm text-muted-foreground">{r.title} · {r.type}</p>
+              <p class="mt-0.5 font-mono text-xs text-muted-foreground/70">{formatMonth(r.start)} – {r.end ? formatMonth(r.end) : 'present'}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section>
+      <header class="mb-3 flex items-end justify-between gap-4">
+        <div class="flex items-end gap-3">
+          <h2 class="text-base font-medium md:text-base">writing</h2>
+          <span class="hand-note">what doesn't fit in a readme</span>
+        </div>
+        <a href="/writing" class="text-sm text-muted-foreground hover:text-foreground" data-umami-event="nav-click" data-umami-event-link="all posts">all posts →</a>
+      </header>
+      <ul class="-mx-3">
+        {posts.map((p) => (
+          <li>
+            <a
+              href={`/writing/${slug(p.id)}`}
+              class="group flex items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50"
+              onclick={`window.umami?.track('card-click',{collection:'blog',slug:'${slug(p.id)}'})`}
+            >
+              <span class="min-w-0 truncate text-foreground">{p.data.title}</span>
+              <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">{formatPostDate(p.data.publishedAt)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <header class="mb-3 flex items-end gap-3">
+        <h2 class="text-base font-medium md:text-base">free stuff</h2>
+        <span class="hand-note">no email wall</span>
+      </header>
+      <div class="grid gap-2 sm:grid-cols-2">
+        {resources.map((r) => (
+          <a
+            href={r.href}
+            class="group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-muted/50"
+            onclick={`window.umami?.track('${r.event}')`}
+          >
+            <span class="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-border bg-muted/40 text-foreground transition-transform group-hover:-rotate-6">
+              <Logo name={r.logo} class="h-5 w-5" />
+            </span>
+            <span class="min-w-0">
+              <span class="block truncate text-sm font-medium">{r.title}</span>
+              <span class="block font-mono text-xs text-muted-foreground">{r.meta}</span>
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section>
+      <header class="mb-4 flex items-end gap-3">
+        <h2 class="text-base font-medium md:text-base">stack</h2>
+        <span class="hand-note">what my days are made of</span>
+      </header>
+      <ul class="flex flex-wrap gap-2">
+        {stack.map((name) => (
+          <li><LogoChip name={name} class="px-2 py-0.5 text-[13px] transition-colors hover:bg-muted" /></li>
+        ))}
+      </ul>
+    </section>
   </div>
 </BaseLayout>
+
+
+<script>
+  const ist = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+  const tick = () => document.querySelectorAll('[data-ist]').forEach((t) => (t.textContent = ist.format(new Date()).toLowerCase()));
+  document.addEventListener('astro:page-load', tick);
+  setInterval(tick, 30_000);
+</script>

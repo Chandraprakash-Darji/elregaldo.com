@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TuiPageHeader from '../components/TuiPageHeader.astro';
+import PageHeader from '../components/PageHeader.astro';
 import ConfigFiles, { type ConfigFile } from '../components/ConfigFiles.astro';
 
 const configs: ConfigFile[] = [
@@ -41,9 +41,10 @@ const configs: ConfigFile[] = [
   description="a free AGENTS.md template, a finish-pass prompt and a pre-push gate. the setup behind 1,006 commits in 100 days, about 90% written by agents."
   ogImage="agents"
 >
-  <div class="layout tui-home space-y-12 py-16">
-    <TuiPageHeader
+  <div class="layout space-y-12 py-16">
+    <PageHeader
       title="Agent setup kit"
+      note="free, no email wall"
       description="the files behind 1,006 commits in 100 days, about 90% written by agents. free, copy-ready, one curl line each. run them from your repo root."
     />
 

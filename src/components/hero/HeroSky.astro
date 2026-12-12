@@ -1,0 +1,145 @@
+---
+// "chandra" means moon. A pixel sky: night with the moon in dark mode, morning with the sun in light mode.
+// Seeded, so every build draws the same sky.
+import { pixelArt } from '../../lib/pixel-art';
+
+const W = 200;
+const H = 56;
+const { rand, int, disc: pixelDisc, ridge: pixelRidge } = pixelArt(7852);
+
+const moon = { x: 158, y: 17, r: 9 };
+const disc = pixelDisc(moon.x, moon.y, moon.r);
+const craters = [
+  [-4, -3, 3, 2],
+  [2, -5, 2, 2],
+  [3, 1, 4, 3],
+  [-3, 4, 2, 2],
+  [-6, 0, 1, 1],
+].map(([dx, dy, w, h]) => ({ x: moon.x + dx, y: moon.y + dy, w, h }));
+
+const stars = Array.from({ length: 70 }, () => ({ x: int(0, W - 1), y: int(0, 36), twinkle: rand() < 0.18 })).filter(
+  (s) => Math.hypot(s.x - moon.x, s.y - moon.y) > moon.r + 4,
+);
+const sparkles = [
+  [22, 8],
+  [96, 5],
+  [124, 30],
+  [62, 22],
+];
+
+const back = pixelRidge(W, H, 4, 34, 27, 40);
+const front = pixelRidge(W, H, 3, 45, 40, 50);
+const trees = Array.from({ length: 9 }, () => {
+  const i = int(0, front.tops.length - 1);
+  return { x: i * 3 + 1, y: front.tops[i], h: int(4, 7) };
+});
+
+const clouds = [
+  [126, 21, 30, 1],
+  [138, 23, 22, 1],
+  [16, 13, 20, 1],
+  [24, 15, 11, 1],
+  [70, 9, 14, 1],
+];
+---
+
+<div class="sky relative overflow-hidden rounded-2xl border border-border" aria-hidden="true">
+  <svg class="block h-44 w-full sm:h-52" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMid slice" shape-rendering="crispEdges">
+    <defs>
+      <linearGradient id="sky-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--sky-a)" />
+        <stop offset="1" stop-color="var(--sky-b)" />
+      </linearGradient>
+    </defs>
+    <rect width={W} height={H} fill="url(#sky-fill)" />
+
+    <g class="stars" fill="var(--star)">
+      {stars.map((s) => <rect class:list={[s.twinkle && 'twinkle']} x={s.x} y={s.y} width="1" height="1" style={s.twinkle ? `animation-delay:-${(s.x % 7) * 0.6}s` : undefined} />)}
+      {sparkles.map(([x, y]) => (
+        <g class="twinkle" style={`animation-delay:-${x % 5}s`}>
+          <rect x={x - 1} y={y} width="3" height="1" />
+          <rect x={x} y={y - 1} width="1" height="3" />
+        </g>
+      ))}
+    </g>
+
+    <circle cx={moon.x} cy={moon.y} r={moon.r + 7} fill="var(--orb)" opacity="0.08" shape-rendering="auto" />
+    <circle cx={moon.x} cy={moon.y} r={moon.r + 3} fill="var(--orb)" opacity="0.12" shape-rendering="auto" />
+    <g fill="var(--orb)">{disc.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" />)}</g>
+    <g fill="var(--crater)">{craters.map((c) => <rect x={c.x} y={c.y} width={c.w} height={c.h} />)}</g>
+
+    <g fill="var(--cloud)">{clouds.map(([x, y, w, h]) => <rect class="drift" x={x} y={y} width={w} height={h} />)}</g>
+
+    <path d={back.d} fill="var(--mtn-back)" />
+    <path d={front.d} fill="var(--mtn-front)" />
+    <g fill="var(--tree)">
+      {trees.map((t) => (
+        <g>
+          <rect x={t.x + 1} y={t.y - t.h} width="1" height={t.h} />
+          <rect x={t.x} y={t.y - t.h + 2} width="3" height={t.h - 3} />
+          <rect x={t.x - 1} y={t.y - 2} width="5" height="1" />
+        </g>
+      ))}
+    </g>
+  </svg>
+  <p class="caption absolute bottom-2 right-4 font-hand text-lg leading-none">
+    <span class="night">chandra means moon. hi.</span>
+    <span class="day">chandra means moon. it's daytime though.</span>
+  </p>
+</div>
+
+<style>
+  .sky {
+    --sky-a: #9cc0ea;
+    --sky-b: #f8e5d0;
+    --star: transparent;
+    --orb: #f6b44a;
+    --crater: transparent;
+    --cloud: rgb(255 255 255 / 0.9);
+    --mtn-back: #93a9c6;
+    --mtn-front: #6f85a3;
+    --tree: #586c8c;
+    color: #1f2a44;
+  }
+  :global(.dark) .sky {
+    --sky-a: #060914;
+    --sky-b: #172140;
+    --star: #f4f6ff;
+    --orb: #eef0f8;
+    --crater: #c3c9de;
+    --cloud: rgb(130 150 200 / 0.35);
+    --mtn-back: #26355f;
+    --mtn-front: #131c3a;
+    --tree: #0c1329;
+    color: #e6e9f5;
+  }
+  .day {
+    display: inline;
+  }
+  .night,
+  :global(.dark) .day {
+    display: none;
+  }
+  :global(.dark) .night {
+    display: inline;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .twinkle {
+      animation: twinkle 3.2s steps(2, jump-none) infinite;
+    }
+    .drift {
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.15;
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: translateX(6px);
+    }
+  }
+</style>

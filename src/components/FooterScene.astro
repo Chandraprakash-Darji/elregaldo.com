@@ -1,0 +1,223 @@
+---
+// Where the hero sky ends up: the moon over a lake, someone on the pier with a laptop, a campfire on the shore.
+// Morning light in light mode.
+import { pixelArt } from '../lib/pixel-art';
+
+const W = 400;
+const H = 90;
+const LAKE = 66;
+const TOP = -34; // extra sky above the scene, so the artwork can be tall
+const { rand, int, disc, ridge } = pixelArt(1310);
+
+const moon = { x: 252, y: 18, r: 6 };
+const stars = Array.from({ length: 220 }, () => ({ x: int(0, W - 1), y: int(TOP, 50), twinkle: rand() < 0.15 })).filter(
+  (s) => Math.hypot(s.x - moon.x, s.y - moon.y) > moon.r + 4,
+);
+
+const back = ridge(W, LAKE, 5, 50, 42, 56);
+const front = ridge(W, LAKE, 3, 60, 56, 63);
+const frontTop = (x: number) => front.tops[Math.min(front.tops.length - 1, Math.floor(x / 3))];
+const trees = Array.from({ length: 22 }, () => int(0, W - 4))
+  .filter((x) => x < 124 || x > 196) // keep the fire and the pier clear
+  .map((x) => ({ x, y: frontTop(x), h: int(4, 8) }));
+
+// The moon's path on the water: dashes that narrow toward the shore.
+const glint = Array.from({ length: 10 }, (_, i) => {
+  const y = LAKE + 2 + i * 2;
+  const w = int(2, 4) + Math.round(i * 0.9);
+  return { x: moon.x - Math.floor(w / 2) + int(-1, 1), y, w };
+});
+const ripples = Array.from({ length: 26 }, () => ({ x: int(0, W - 6), y: int(LAKE + 2, H - 2), w: int(2, 6) }));
+
+const fire = { x: 136, y: frontTop(136) };
+const pier = { x0: 150, x1: 184, y: LAKE + 1 };
+const me = { x: 177, y: pier.y }; // seat on the pier's end, facing the moon
+---
+
+<div class="scene relative h-80 w-full overflow-hidden sm:h-[28rem] lg:h-[36rem]" aria-hidden="true">
+  <svg class="absolute inset-0 h-full w-full" viewBox={`0 ${TOP} ${W} ${H - TOP}`} preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges">
+    <defs>
+      <linearGradient id="footer-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--sky-a)" />
+        <stop offset="0.8" stop-color="var(--sky-b)" />
+      </linearGradient>
+    </defs>
+    <rect y={TOP} width={W} height={H - TOP} fill="url(#footer-sky)" />
+    <g fill="var(--star)">
+      {stars.map((s) => <rect class:list={[s.twinkle && 'twinkle']} x={s.x} y={s.y} width="1" height="1" style={s.twinkle ? `animation-delay:-${(s.x % 9) * 0.5}s` : undefined} />)}
+    </g>
+    <g class="meteor" fill="var(--star)">
+      <rect x="0" y="0" width="1" height="1" />
+      <rect x="-2" y="-1" width="2" height="1" opacity="0.7" />
+      <rect x="-5" y="-2" width="3" height="1" opacity="0.4" />
+      <rect x="-9" y="-3" width="4" height="1" opacity="0.15" />
+    </g>
+    <circle cx={moon.x} cy={moon.y} r={moon.r + 8} fill="var(--orb)" opacity="0.07" shape-rendering="auto" />
+    <circle cx={moon.x} cy={moon.y} r={moon.r + 3} fill="var(--orb)" opacity="0.12" shape-rendering="auto" />
+    <g fill="var(--orb)">{disc(moon.x, moon.y, moon.r).map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" />)}</g>
+    <g fill="var(--crater)">
+      <rect x={moon.x - 3} y={moon.y - 2} width="2" height="2" />
+      <rect x={moon.x + 2} y={moon.y + 1} width="2" height="2" />
+      <rect x={moon.x - 1} y={moon.y + 3} width="1" height="1" />
+    </g>
+
+    <path d={back.d} fill="var(--mtn-back)" />
+    <path d={front.d} fill="var(--mtn-front)" />
+    <g fill="var(--tree)">
+      {trees.map((t) => (
+        <g>
+          <rect x={t.x + 1} y={t.y - t.h} width="1" height={t.h} />
+          <rect x={t.x} y={t.y - t.h + 2} width="3" height={t.h - 3} />
+          <rect x={t.x - 1} y={t.y - 2} width="5" height="1" />
+        </g>
+      ))}
+    </g>
+
+    <rect y={LAKE} width={W} height={H - LAKE} fill="var(--water)" />
+    <rect y={LAKE} width={W} height="1" fill="var(--shore)" />
+    <g fill="var(--ripple)">{ripples.map((r) => <rect class="shimmer" x={r.x} y={r.y} width={r.w} height="1" style={`animation-delay:-${r.x % 5}s`} />)}</g>
+    <g fill="var(--glint)">{glint.map((g) => <rect class="shimmer" x={g.x} y={g.y} width={g.w} height="1" style={`animation-delay:-${g.y % 4}s`} />)}</g>
+
+    <!-- campfire -->
+    <circle class="flicker" cx={fire.x} cy={fire.y - 2} r="6" fill="#ff8a3d" opacity="0.14" shape-rendering="auto" />
+    <circle class="flicker" cx={fire.x} cy={fire.y - 2} r="3" fill="#ff8a3d" opacity="0.2" shape-rendering="auto" />
+    <rect class="flicker" x={fire.x - 1} y={LAKE + 3} width="3" height="1" fill="#ff8a3d" opacity="0.5" />
+    <rect class="flicker" x={fire.x} y={LAKE + 6} width="2" height="1" fill="#ff8a3d" opacity="0.3" />
+    <rect x={fire.x - 2} y={fire.y - 1} width="5" height="1" fill="#6b3b1f" />
+    <g class="flame-a">
+      <rect x={fire.x - 1} y={fire.y - 3} width="3" height="2" fill="#ff7a2f" />
+      <rect x={fire.x} y={fire.y - 5} width="1" height="2" fill="#ffd166" />
+    </g>
+    <g class="flame-b">
+      <rect x={fire.x - 1} y={fire.y - 2} width="3" height="1" fill="#ff7a2f" />
+      <rect x={fire.x} y={fire.y - 4} width="2" height="2" fill="#ffb347" />
+      <rect x={fire.x + 1} y={fire.y - 6} width="1" height="1" fill="#ffd166" />
+    </g>
+
+    <!-- pier -->
+    <g fill="var(--pier)">
+      <rect x={pier.x0} y={pier.y} width={pier.x1 - pier.x0} height="1" />
+      {[pier.x0 + 3, pier.x0 + 15, pier.x1 - 2].map((x) => <rect x={x} y={pier.y + 1} width="1" height="4" />)}
+    </g>
+
+    <!-- me, with a laptop -->
+    <circle cx={me.x + 5} cy={me.y - 4} r="3" fill="var(--screen)" opacity="0.14" shape-rendering="auto" />
+    <g fill="var(--figure)">
+      <rect x={me.x} y={me.y - 8} width="2" height="2" />
+      <rect x={me.x} y={me.y - 6} width="2" height="5" />
+      <rect x={me.x + 2} y={me.y - 2} width="4" height="1" />
+      <rect x={me.x + 6} y={me.y - 2} width="1" height="4" />
+      <rect x={me.x + 2} y={me.y - 3} width="3" height="1" />
+    </g>
+    <rect x={me.x + 5} y={me.y - 6} width="1" height="3" fill="var(--screen)" />
+  </svg>
+</div>
+
+<style>
+  .scene {
+    --sky-a: #c7dbf1;
+    --sky-b: #f7e2cb;
+    --star: transparent;
+    --orb: #f6b44a;
+    --crater: transparent;
+    --mtn-back: #9fb2cd;
+    --mtn-front: #7a8fac;
+    --tree: #61759a;
+    --water: #8eaed2;
+    --shore: #6d82a0;
+    --ripple: rgb(255 255 255 / 0.55);
+    --glint: #ffd38a;
+    --pier: #5b4a3d;
+    --figure: #34425e;
+    --screen: #eaf7ff;
+    /* Fade the sky into the page above. */
+    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  }
+  :global(.dark) .scene {
+    --sky-a: #060914;
+    --sky-b: #1b2648;
+    --star: #f4f6ff;
+    --orb: #eef0f8;
+    --crater: #c3c9de;
+    --mtn-back: #23325a;
+    --mtn-front: #121a37;
+    --tree: #0b1228;
+    --water: #0a1230;
+    --shore: #182452;
+    --ripple: rgb(120 140 200 / 0.35);
+    --glint: #e9edfb;
+    --pier: #241a14;
+    --figure: #04060d;
+    --screen: #8fd3ff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .twinkle {
+      animation: twinkle 3.4s steps(2, jump-none) infinite;
+    }
+    .shimmer {
+      animation: shimmer 2.6s steps(3, jump-none) infinite;
+    }
+    .flicker {
+      animation: flicker 0.9s steps(3, jump-none) infinite;
+    }
+    .flame-a,
+    .flame-b {
+      animation: flame 0.5s linear infinite;
+    }
+    .flame-b {
+      animation-delay: -0.25s;
+    }
+    :global(.dark) .meteor {
+      animation: meteor 11s linear infinite;
+    }
+  }
+  .flame-b,
+  .meteor {
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    50% {
+      opacity: 0.15;
+    }
+  }
+  @keyframes shimmer {
+    50% {
+      opacity: 0.25;
+      transform: translateX(1px);
+    }
+  }
+  @keyframes flicker {
+    50% {
+      opacity: 0.08;
+    }
+  }
+  /* Two flame shapes take turns. */
+  @keyframes flame {
+    0%,
+    49.9% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+  /* A shooting star crosses once every 11 seconds, at night only. */
+  @keyframes meteor {
+    0% {
+      opacity: 0;
+      transform: translate(60px, -14px);
+    }
+    2% {
+      opacity: 1;
+    }
+    9% {
+      opacity: 0;
+      transform: translate(150px, 36px);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(150px, 36px);
+    }
+  }
+</style>

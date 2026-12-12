@@ -30,7 +30,7 @@ const button =
     <span data-counter></span>
     <span data-alt class="ml-3 italic text-muted-foreground/70"></span>
   </div>
-  <img alt="" class="max-h-[90vh] max-w-[90vw] object-contain" />
+  <img alt="" data-photo class="max-h-[90vh] max-w-[90vw] object-contain" />
 </div>
 
 <script>
@@ -73,9 +73,14 @@ const button =
     render();
   }
 
+  // Fade out, then hide. The fade in comes from @starting-style below.
   function close() {
     open = false;
-    render();
+    const el = box();
+    if (!el || el.style.display === 'none') return render();
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out' }).finished.then(() => {
+      if (!open) render();
+    });
   }
 
   async function download() {
@@ -130,3 +135,29 @@ const button =
     });
   });
 </script>
+
+<style>
+  /* Opening: the backdrop fades in and the photo settles from 96%. Moving between photos stays instant. */
+  #frames-lightbox {
+    transition: opacity 200ms var(--ease-out);
+  }
+  [data-photo] {
+    transition: opacity 250ms var(--ease-out);
+  }
+  @starting-style {
+    #frames-lightbox,
+    [data-photo] {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-photo] {
+      transition: opacity 250ms var(--ease-out), scale 250ms var(--ease-out);
+    }
+    @starting-style {
+      [data-photo] {
+        scale: 0.96;
+      }
+    }
+  }
+</style>

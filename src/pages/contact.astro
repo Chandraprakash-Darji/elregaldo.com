@@ -1,12 +1,42 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { siteConfig } from '../site.config';
 ---
 <BaseLayout
   title="Contact Chandraprakash Darji, freelance TypeScript developer"
   description="email me@elregaldo.com or book a 15 minute call about freelance typescript and backend work, a project, or a post."
 >
-  <div class="layout space-y-6 py-20">
-    <h1 class="text-2xl font-medium tracking-tight">Contact</h1>
-    <div class="prose dark:prose-invert max-w-none text-muted-foreground"><p>For questions about a project, a technical article, or freelance software engineering work, email <a href="mailto:me@elregaldo.com">me@elregaldo.com</a>. Include the relevant page or repository, what you are trying to build, and any constraints on scope or timing. This helps me understand the request before discussing next steps.</p><p>You can also find my code on <a href="https://github.com/Chandraprakash-Darji">GitHub</a> or reach me on <a href="https://twitter.com/chandra_7852">X</a>. To discuss a potential engagement, <a href="https://cal.com/chandra-prakash/15min">book a call</a>. Availability and project terms are agreed directly; submitting a message or booking a call does not establish an engagement.</p></div>
+  <div class="layout space-y-8 py-16">
+    <PageHeader
+      title="Contact"
+      note="dms are open"
+      description="questions about a project, an article, or freelance software engineering work."
+    >
+      <div class="mt-6 flex flex-wrap gap-2">
+        <a
+          href={siteConfig.calLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex h-9 items-center gap-2 rounded-lg bg-foreground px-3.5 text-sm font-medium text-background press hover:opacity-85"
+          data-umami-event="cta-click"
+          data-umami-event-name="book-a-call"
+        >
+          book a 15 min call
+        </a>
+        <a
+          href="mailto:me@elregaldo.com"
+          class="inline-flex h-9 items-center gap-2 rounded-lg border border-border px-3.5 text-sm press hover:bg-muted"
+          data-umami-event="hero-link"
+          data-umami-event-name="email"
+        >
+          me@elregaldo.com
+        </a>
+      </div>
+    </PageHeader>
+    <div class="space-y-4 leading-relaxed text-muted-foreground">
+      <p>When you email, include the relevant page or repository, what you are trying to build, and any constraints on scope or timing. This helps me understand the request before discussing next steps.</p>
+      <p>You can also find my code on <a class="underline underline-offset-4 hover:text-foreground" href="https://github.com/Chandraprakash-Darji">GitHub</a> or reach me on <a class="underline underline-offset-4 hover:text-foreground" href="https://twitter.com/chandra_7852">X</a>. Availability and project terms are agreed directly; submitting a message or booking a call does not establish an engagement.</p>
+    </div>
   </div>
 </BaseLayout>

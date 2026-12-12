@@ -1,7 +1,19 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogCards from '../../components/BlogCards.astro';
-import TuiPageHeader from '../../components/TuiPageHeader.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { postTransitionName } from '../../lib/transition';
+import { formatPostDate } from '../../lib/utils';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => import.meta.env.DEV || p.data.published !== false) // drafts listed in dev only
+  .toSorted((a, b) => (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''));
+
+const years = new Map<string, typeof posts>();
+for (const p of posts) {
+  const year = p.data.publishedAt?.slice(0, 4) || 'undated';
+  years.set(year, [...(years.get(year) ?? []), p]);
+}
 ---
 
 <BaseLayout
@@ -9,11 +21,50 @@ import TuiPageHeader from '../../components/TuiPageHeader.astro';
   description="posts on typescript and go backends, kubernetes, terraform, queues and ci costs, from projects i shipped."
   ogImage="writing"
 >
-  <div class="layout tui-home space-y-10 py-16">
-    <TuiPageHeader
+  <div class="layout space-y-12 py-16">
+    <PageHeader
       title="Writing"
-      description="notes on software, systems, and the craft of building things"
+      note={`${posts.length} posts so far`}
+      description="notes on software, systems, and the craft of building things. mostly the decisions that don't make it into the readme."
     />
-    <BlogCards collection="blog" />
+
+    {[...years].map(([year, list]) => (
+      <section>
+        <h2 class="mb-2 flex items-baseline gap-3 font-mono text-xs text-muted-foreground">
+          <span class="text-sm font-medium text-foreground">{year}</span>
+          <span>{list.length} {list.length === 1 ? 'post' : 'posts'}</span>
+        </h2>
+        <ul class="-mx-3">
+          {list.map((p) => {
+            const slug = p.id.replace(/\.mdx$/, '');
+            const cats = p.data.categories ?? [];
+            return (
+              <li>
+                <a
+                  href={`/writing/${slug}`}
+                  class="group flex items-start gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-muted/50"
+                  onclick={`window.umami?.track('card-click',{collection:'blog',slug:'${slug}'})`}
+                >
+                  <div class="min-w-0 flex-1">
+                    <span style={`view-transition-name: ${postTransitionName(p.data.title)}`} class="block font-medium text-foreground">
+                      {p.data.title}
+                    </span>
+                    {p.data.description && <p class="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{p.data.description}</p>}
+                    {cats.length > 0 && (
+                      <div class="mt-2 flex flex-wrap gap-1.5">
+                        {cats.slice(0, 3).map((c) => (
+                          <span class="rounded-md border border-border bg-muted/40 px-1.5 font-mono text-[11px] leading-5 text-muted-foreground">{c.name.toLowerCase()}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <span class="shrink-0 pt-0.5 font-mono text-xs text-muted-foreground/60">{formatPostDate(p.data.publishedAt).replace(/, \d{4}$/, '')}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
   </div>
 </BaseLayout>

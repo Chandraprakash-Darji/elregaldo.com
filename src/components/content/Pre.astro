@@ -1,10 +1,37 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
 import { cn } from '@/lib/utils';
+import Logo from '../Logo.astro';
+import type { LogoName } from '../../constant/logos';
 
 type Props = HTMLAttributes<'pre'> & { className?: string };
 // Shiki's own class is dropped on purpose: the old React override did the same, and no CSS relies on it.
 const { className, class: _shikiClass, ...rest } = Astro.props;
+
+// Fence language -> label and logo for the code frame's title bar.
+const languages: Record<string, { label: string; logo?: LogoName }> = {
+  ts: { label: 'typescript', logo: 'typescript' },
+  tsx: { label: 'tsx', logo: 'react' },
+  typescript: { label: 'typescript', logo: 'typescript' },
+  js: { label: 'javascript', logo: 'javascript' },
+  javascript: { label: 'javascript', logo: 'javascript' },
+  go: { label: 'go', logo: 'go' },
+  rust: { label: 'rust', logo: 'rust' },
+  hcl: { label: 'terraform', logo: 'terraform' },
+  bash: { label: 'bash', logo: 'gnubash' },
+  sh: { label: 'shell', logo: 'gnubash' },
+  shell: { label: 'shell', logo: 'gnubash' },
+  dockerfile: { label: 'dockerfile', logo: 'docker' },
+};
+const lang = String((rest as Record<string, unknown>)['data-language'] ?? 'plaintext');
+const { label, logo } = languages[lang] ?? { label: lang === 'plaintext' ? 'text' : lang };
 ---
 
-<pre {...rest} class={cn(['group relative', className])}><slot /></pre>
+<figure class="code-frame" data-lang={lang}>
+  <figcaption class="code-frame-bar">
+    <span class="code-frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    {logo && <Logo name={logo} class="h-3 w-3" />}
+    <span>{label}</span>
+  </figcaption>
+  <pre {...rest} class={cn(['relative', className])}><slot /></pre>
+</figure>

@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import FramesLightbox from '../components/FramesLightbox.astro';
 import { siteConfig } from '../site.config';
 import { getBlobImages } from '../lib/blob-images';
+import PageHeader from '../components/PageHeader.astro';
 
 const images = await getBlobImages();
 ---
@@ -12,23 +13,21 @@ const images = await getBlobImages();
   description="photos i capture. full quality, no recompression."
   ogImage="frames"
 >
-  <div class="layout py-20">
-    <div class="mb-4 flex items-center justify-between">
-      <span class="font-mono text-xs uppercase tracking-widest text-muted-foreground">Frames</span>
-      <span class="flex items-center gap-4 font-mono text-xs text-muted-foreground">
+  <div class="layout space-y-8 py-16">
+    <PageHeader title="Frames" note={`no recompression, ${images.length} frame${images.length !== 1 ? 's' : ''}`} description="photos i capture, at full quality.">
+      <div class="mt-5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
         {images.length > 1 && (
           <button
             type="button"
             id="frames-shuffle"
-            class="transition-colors hover:text-foreground"
+            class="inline-flex h-7 items-center rounded-lg border border-border px-2.5 press hover:bg-muted hover:text-foreground"
             data-umami-event="frame-shuffle"
           >
             shuffle
           </button>
         )}
-        <span>{images.length} frame{images.length !== 1 ? 's' : ''}</span>
-      </span>
-    </div>
+      </div>
+    </PageHeader>
 
     {images.length === 0 ? (
       <p class="font-mono text-sm text-muted-foreground">
@@ -38,7 +37,7 @@ const images = await getBlobImages();
       <div data-frames-grid class="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>button]:mb-4 [&>button]:block">
         {images.map((img, i) => (
           <button
-            class="break-inside-avoid border border-border w-full text-left transition-colors hover:border-foreground/30 bg-no-repeat bg-cover bg-center"
+            class="break-inside-avoid w-full overflow-hidden rounded-xl border border-border text-left transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-foreground/30 bg-no-repeat bg-cover bg-center"
             style={`background-image: url(${img.blurDataUrl})`}
             onclick={`window.__openFramesLightbox?.(${i})`}
             data-i={i}

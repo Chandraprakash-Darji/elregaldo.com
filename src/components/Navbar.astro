@@ -10,6 +10,7 @@ const links = [
   { name: 'about', href: '/about' },
 ];
 ---
+<div class="nav-bar sticky top-0 z-40 bg-background/75 backdrop-blur-md">
 <nav class:list={["flex items-center gap-4 py-3 relative", wide ? "guide-navbar" : "layout"]} aria-label="Primary navigation">
   <!-- Desktop links -->
   <div class:list={["relative mx-auto w-full", !wide && "max-w-3xl"]}>
@@ -41,10 +42,10 @@ const links = [
   </div>
 
   <!-- Right side: search + dark mode -->
-  <div class="absolute top-4 right-0 z-10 flex items-center gap-2">
+  <div class="absolute top-1/2 right-0 z-10 flex -translate-y-1/2 items-center gap-2">
     <button
       id="command-bar-trigger"
-      class="flex items-center gap-2 border border-border px-2 py-1 font-mono text-xs leading-none text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+      class="flex h-7 items-center gap-2 rounded-lg border border-border px-2 font-mono text-xs leading-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       aria-label="Search"
     >
       search <kbd class="hidden sm:inline-flex ml-0 w-auto px-1 leading-none">⌘K</kbd>
@@ -53,14 +54,35 @@ const links = [
     <button
       id="theme-toggle"
       type="button"
-      class="h-4 w-4 shrink-0 rounded-full border-2 border-muted-foreground bg-foreground transition-transform hover:scale-110"
+      class="theme-toggle grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
       aria-label="Toggle dark mode"
       title="Toggle dark mode"
-    ></button>
+    >
+      <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+        <mask id="theme-moon-bite">
+          <rect width="24" height="24" fill="white" />
+          <circle class="bite" cx="17" cy="7" r="6" fill="black" />
+        </mask>
+        <circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-moon-bite)" />
+        <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </g>
+      </svg>
+    </button>
   </div>
 </nav>
+</div>
 
 <style>
+  .theme-toggle :is(.core, .bite, .rays) {
+    transition: r 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), cx 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), cy 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-origin: center;
+  }
+  /* Light: a sun with rays. Dark: a bigger disc with a bite taken out, the moon. */
+  .theme-toggle .bite { cx: 30px; cy: -6px; }
+  :global(.dark) .theme-toggle .core { r: 8px; }
+  :global(.dark) .theme-toggle .bite { cx: 17px; cy: 7px; }
+  :global(.dark) .theme-toggle .rays { opacity: 0; transform: scale(0.5) rotate(-45deg); }
   .guide-navbar { width:calc(100% - 40px); max-width:984px; margin-left:auto; margin-right:auto; }
   @media (max-width: 767px) {
     .menu {
@@ -157,24 +179,32 @@ const links = [
       return;
     }
     button.dataset.bound = 'true';
-    button.addEventListener('click', () => {
+    button.addEventListener('click', (e) => {
       const html = document.documentElement;
-      let theme: 'dark' | 'light';
-      if (html.classList.contains('dark')) {
-        html.classList.remove('dark');
+      const theme: 'dark' | 'light' = html.classList.contains('dark') ? 'light' : 'dark';
+      const apply = () => {
+        html.classList.toggle('dark', theme === 'dark');
         try {
-          localStorage.setItem('theme', 'light');
-        } catch (e) {}
-        theme = 'light';
-      } else {
-        html.classList.add('dark');
-        try {
-          localStorage.setItem('theme', 'dark');
-        } catch (e) {}
-        theme = 'dark';
-      }
-      syncDarkToggle();
+          localStorage.setItem('theme', theme);
+        } catch (err) {}
+        syncDarkToggle();
+      };
       trackEvent('theme-toggle', { theme });
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+      // A keyboard press has no pointer position: grow from the button's center instead.
+      const box = button.getBoundingClientRect();
+      const x = e.clientX || box.left + box.width / 2;
+      const y = e.clientY || box.top + box.height / 2;
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      html.classList.add('theme-vt');
+      const t = document.startViewTransition(apply);
+      t.ready.then(() =>
+        html.animate(
+          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+          { duration: 550, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+        ),
+      );
+      t.finished.finally(() => html.classList.remove('theme-vt'));
     });
     syncDarkToggle();
   }

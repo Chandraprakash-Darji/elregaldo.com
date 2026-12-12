@@ -17,7 +17,7 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
         />
       ))}
     </button>
-    <div hidden class="absolute right-full mr-3 top-1/2 -translate-y-1/2 min-w-48 max-w-64 rounded border border-border bg-background py-2 shadow-lg">
+    <div hidden data-toc-popover class="absolute right-full mr-3 top-1/2 -translate-y-1/2 min-w-48 max-w-64 rounded border border-border bg-background py-2 shadow-lg">
       <nav>
         <ul>
           {headings.map((h) => (
@@ -108,3 +108,24 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
     for (const a of links) a.addEventListener('click', () => setOpen(false));
   });
 </script>
+
+<style>
+  /* Slides in from the dashes it belongs to; closing is instant. `translate`/`scale` compose with the -50% y transform. */
+  [data-toc-popover] {
+    transform-origin: right center;
+    transition: opacity 150ms var(--ease-out), translate 150ms var(--ease-out), scale 150ms var(--ease-out);
+  }
+  @starting-style {
+    [data-toc-popover] {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      [data-toc-popover] {
+        translate: 4px 0;
+        scale: 0.97;
+      }
+    }
+  }
+</style>

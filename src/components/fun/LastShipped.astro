@@ -8,3 +8,15 @@ const shipped = __BUILD__.shipped;
     <a href={shipped.url} class="underline underline-offset-2 hover:text-foreground">{shipped.message}</a>
   </p>
 )}
+
+<script>
+  // Show the ship date as relative time ("5 days ago").
+  const rel = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+  document.addEventListener('astro:page-load', () =>
+    document.querySelectorAll<HTMLTimeElement>('[data-built-at]').forEach((t) => {
+      const mins = Math.round((Date.parse(t.dataset.builtAt!) - Date.now()) / 60000);
+      const [n, unit] = Math.abs(mins) < 60 ? [mins, 'minute'] : Math.abs(mins) < 1440 ? [Math.round(mins / 60), 'hour'] : [Math.round(mins / 1440), 'day'];
+      t.textContent = rel.format(n, unit as Intl.RelativeTimeFormatUnit);
+    }),
+  );
+</script>

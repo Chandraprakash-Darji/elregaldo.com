@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TuiPageHeader from '../components/TuiPageHeader.astro';
+import PageHeader from '../components/PageHeader.astro';
 import ConfigFiles, { type ConfigFile } from '../components/ConfigFiles.astro';
+import Logo from '../components/Logo.astro';
+import type { LogoName } from '../constant/logos';
 
 const configs: ConfigFile[] = [
   {
@@ -42,25 +44,25 @@ const configs: ConfigFile[] = [
   },
 ];
 
-const stack = [
-  ['ai agent', 'claude'],
+const stack: [string, string, LogoName?][] = [
+  ['ai agent', 'claude', 'claude'],
   ['orchestrator', 'grok bot'],
   ['ade', 't3 code'],
   ['browser', 'cra'],
-  ['terminal', 'kitty'],
-  ['shell', 'fish, starship, fzf, zoxide'],
-  ['multiplexer', 'tmux'],
-  ['editor', 'neovim (LazyVim)'],
-  ['git', 'lazygit'],
+  ['terminal', 'kitty', 'kitty'],
+  ['shell', 'fish, starship, fzf, zoxide', 'fishshell'],
+  ['multiplexer', 'tmux', 'tmux'],
+  ['editor', 'neovim (LazyVim)', 'neovim'],
+  ['git', 'lazygit', 'git'],
   ['windows', 'rectangle'],
   ['dotfiles', 'chezmoi'],
 ];
 
-const gear = [
-  ['computer', 'macbook pro, m1 pro, 32gb'],
-  ['phone', 'iphone 17'],
+const gear: [string, string, LogoName?][] = [
+  ['computer', 'macbook pro, m1 pro, 32gb', 'apple'],
+  ['phone', 'iphone 17', 'apple'],
   ['headphones', 'jbl 770nc'],
-  ['earbuds', 'airpods pro 2'],
+  ['earbuds', 'airpods pro 2', 'apple'],
 ];
 ---
 
@@ -69,34 +71,36 @@ const gear = [
   description="the tmux, kitty and starship configs and the tmux-sessionizer project switcher i use every day, each with a one-line curl install."
   ogImage="uses"
 >
-  <div class="layout tui-home space-y-12 py-16">
-    <TuiPageHeader
+  <div class="layout space-y-12 py-16">
+    <PageHeader
       title="Uses"
+      note="copy-ready"
       description="the configs i work in, copy-ready. each one has a curl line."
     />
 
-    <section class="space-y-3">
-      <ul class="space-y-1 font-mono text-sm">
-        {stack.map(([k, v]) => (
-          <li class="flex gap-4">
-            <span class="w-24 shrink-0 text-muted-foreground">{k}</span>
-            <span>{v}</span>
-          </li>
-        ))}
-      </ul>
-      <ul class="space-y-1 pt-4 font-mono text-sm">
-        {gear.map(([k, v]) => (
-          <li class="flex gap-4">
-            <span class="w-24 shrink-0 text-muted-foreground">{k}</span>
-            <span>{v}</span>
-          </li>
-        ))}
-      </ul>
-      <p class="pt-4 text-sm text-muted-foreground">
-        the rest, including nvim and fish, is in my <a class="underline" href="https://github.com/Chandraprakash-Darji/dotfiles">dotfiles</a>.
-        the thinking behind it is in <a class="underline" href="/writing/my-dev-setup-is-better-than-yours">my dev setup is better than yours</a>.
-      </p>
+    <section class="grid gap-6 sm:grid-cols-2">
+      {[['software', stack], ['gear', gear]].map(([label, rows]) => (
+        <div>
+          <h2 class="mb-2 text-sm font-medium">{label}</h2>
+          <ul class="divide-y divide-border overflow-hidden rounded-xl border border-border">
+            {(rows as typeof stack).map(([k, v, logo]) => (
+              <li class="flex items-center gap-3 px-3 py-2 text-sm transition-colors hover:bg-muted/40">
+                <span class="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-border bg-muted/40 text-foreground">
+                  {logo ? <Logo name={logo} class="h-3.5 w-3.5" /> : <span class="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />}
+                </span>
+                <span class="min-w-0 flex-1 truncate">{v}</span>
+                <span class="shrink-0 font-mono text-xs text-muted-foreground">{k}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </section>
+
+    <p class="text-sm text-muted-foreground">
+      the rest, including nvim and fish, is in my <a class="underline underline-offset-4 hover:text-foreground" href="https://github.com/Chandraprakash-Darji/dotfiles">dotfiles</a>.
+      the thinking behind it is in <a class="underline underline-offset-4 hover:text-foreground" href="/writing/my-dev-setup-is-better-than-yours">my dev setup is better than yours</a>.
+    </p>
 
     <ConfigFiles dir="uses" configs={configs} />
 

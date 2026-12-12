@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BlogCards from '../../components/BlogCards.astro';
-import TuiPageHeader from '../../components/TuiPageHeader.astro';
+import ProjectRows from '../../components/ProjectRows.astro';
+import PageHeader from '../../components/PageHeader.astro';
 ---
 
 <BaseLayout
@@ -9,11 +9,12 @@ import TuiPageHeader from '../../components/TuiPageHeader.astro';
   description="open-source projects by chandraprakash darji, including brick, a typescript backend framework for bun, and the decisions behind each one."
   ogImage="projects"
 >
-  <div class="layout tui-home space-y-10 py-16">
-    <TuiPageHeader
+  <div class="layout space-y-10 py-16">
+    <PageHeader
       title="Projects"
-      description="case studies — what i built and the decisions behind it"
+      note="things i actually shipped"
+      description="case studies: what i built and the decisions behind it. hover one for a peek."
     />
-    <BlogCards collection="projects" />
+    <ProjectRows />
   </div>
 </BaseLayout>

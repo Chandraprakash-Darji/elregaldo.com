@@ -37,6 +37,8 @@ const projects = defineCollection({
     live: z.string().url().optional(),
     // npm package to show monthly downloads for, e.g. '@brickkit/core'.
     npm: z.string().optional(),
+    // Screenshot under /public, shown atop the case study and on posts about it. Optional.
+    cover: z.string().optional(),
     featured: z.boolean().default(false),
     published: z.boolean().default(true),
     seoTitle: z.string().optional(),

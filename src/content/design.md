@@ -1,22 +1,29 @@
 # Design System
 
 How this portfolio looks and why. Single source of truth for colors,
-typography, themes, the TUI component language, and prose styling.
+typography, themes, the pixel artwork, components, and prose styling.
 
 Files: `src/styles/globals.css` (tokens, themes, utilities),
 `src/styles/prosemirror.css` (prose/MDX styles),
 `tailwind.config.ts` (fonts, animations), `src/layouts/BaseLayout.astro`
-(theme bootstrap), `src/components/TuiCard.astro` (card frame).
+(theme bootstrap), `src/components/hero/HeroSky.astro` and
+`src/components/FooterScene.astro` (pixel artwork).
 
 ## Principles
 
-1. **Dark first.** The site boots dark; light is opt-in. Both are monochrome.
-2. **Square cards.** Cards and panels stay square with a 1px border; controls
-   use `--radius` (`0.625rem`).
+1. **Dark first.** The site boots dark; light is opt-in. Both use blue-tinted
+   neutrals; real color comes from the art and the logos.
+2. **Soft, rounded surfaces.** 1px borders everywhere; rows, cards and
+   buttons are rounded (`rounded-lg` controls, `rounded-xl` rows and cards,
+   `rounded-2xl` banners and frames). Hover is a `muted/50` fill.
 3. **Type-led hierarchy.** Geist for prose/UI, Geist Mono for code,
    labels, and status chrome. Pixel font is reserved for the easter-egg theme.
-4. **Terminal-flavored chrome.** Panels with titled top borders, corner-bracket
-   cards, mono uppercase micro-labels, status bars.
+4. **Chandra means moon.** The hero is a pixel night sky with a moon; the
+   footer is the same night over a lake. In light mode both turn to morning
+   with a sun. Color comes from the artwork and from brand logos, not from UI
+   chrome.
+5. **A human hand.** Section headings carry a short handwritten note in Caveat
+   (`.hand-note`) with a drawn arrow pointing back at the heading.
 
 ## Color tokens
 
@@ -26,43 +33,43 @@ All colors are `hsl(var(--…))` custom properties. Tailwind maps them 1:1
 
 ### Light (`:root` in `globals.css`)
 
-Neutral greys (shadcn neutral, stored as HSL triplets).
+Neutrals with a light blue tint (hue 216-225, the blue of the pixel night sky), stored as HSL triplets.
 
 | Token | Value |
 | --- | --- |
-| `--background` / `--card` / `--popover` | `0 0% 100%` |
-| `--foreground` / `--card-foreground` / `--popover-foreground` | `0 0% 3.9%` |
-| `--primary` / `--secondary-foreground` / `--accent-foreground` | `0 0% 9%` |
-| `--primary-foreground` | `0 0% 98%` |
-| `--secondary` / `--muted` / `--accent` | `0 0% 96.1%` |
-| `--muted-foreground` | `0 0% 45.2%` |
+| `--background` / `--card` / `--primary-foreground` | `216 45% 98%` |
+| `--popover` | `216 50% 99%` |
+| `--foreground` / `--card-foreground` / `--popover-foreground` | `224 32% 9%` |
+| `--primary` / `--secondary-foreground` / `--accent-foreground` | `224 30% 12%` |
+| `--secondary` / `--muted` / `--accent` | `216 35% 94%` |
+| `--muted-foreground` | `220 13% 44%` |
 | `--destructive` | `0 72% 51%` |
-| `--border` / `--input` | `0 0% 89.8%` |
-| `--ring` | `0 0% 63%` |
+| `--border` / `--input` | `216 28% 88%` |
+| `--ring` | `220 16% 62%` |
 | `--radius` | `0.625rem` |
 
 ### Dark (`.dark`, the default)
 
 | Token | Value |
 | --- | --- |
-| `--background` / `--card` | `0 0% 3.9%` |
-| `--foreground` / `--card-foreground` / `--popover-foreground` / `--secondary-foreground` / `--accent-foreground` | `0 0% 98%` |
-| `--popover` | `0 0% 9%` |
-| `--primary` | `0 0% 89.8%` |
-| `--primary-foreground` | `0 0% 9%` |
-| `--secondary` / `--muted` / `--accent` / `--border` | `0 0% 14.9%` |
-| `--muted-foreground` | `0 0% 63%` |
-| `--input` | `0 0% 17.5%` |
-| `--ring` | `0 0% 45.2%` |
+| `--background` / `--card` | `225 30% 5.5%` |
+| `--foreground` / `--card-foreground` / `--popover-foreground` / `--secondary-foreground` / `--accent-foreground` | `216 33% 96%` |
+| `--popover` | `225 27% 9%` |
+| `--primary` | `216 28% 88%` |
+| `--primary-foreground` | `225 30% 9%` |
+| `--secondary` / `--muted` / `--accent` | `225 22% 13%` |
+| `--border` | `225 20% 15%` |
+| `--muted-foreground` | `220 14% 64%` |
+| `--input` | `225 20% 17%` |
+| `--ring` | `220 15% 45%` |
 | `--destructive` | `0 91% 71%` |
 | `--radius` | `0.625rem` |
 
-### TUI extras (both themes)
+### Status (both themes)
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `--accent-blue` | `0 0% 9%` | `0 0% 98%` | neutral accent, home page only (`.tui-home` rebinds `--primary` to it) |
-| `--success` | `114 58% 40%` | `115 54% 76%` | Green status |
+| `--success` | `114 58% 40%` | `115 54% 76%` | Green status ("open to work", project status dots) |
 
 ## Typography
 
@@ -95,38 +102,54 @@ Layout: `.layout` centers at `42.5rem`, `.layout-wide` at `56.25rem`
   `localStorage.pixel-theme` (`pixel` opts in), so there is no theme flash.
   It also re-applies both on `astro:before-swap` for view transitions.
 - The Navbar toggle flips the `dark` class and persists to `localStorage`.
+  With the View Transitions API, the new theme grows as a circle from the
+  click point (`html.theme-vt` in `globals.css`); reduced motion switches
+  instantly. The icon morphs between sun and moon.
 
 ### Pixel easter egg (`.pixel`)
 
  charcoal canvas `#171615`, Minecraft green primary `#3C8527`, grass ring
 `#6DC531`, warm neutral surfaces `#262423` / text `#D0C5C0`, radius `2px`,
 32px grid background, chunky `4px 4px` offset shadows on panels and cards,
-corner-bracket frames hidden, headings/nav/buttons set in Press Start 2P.
+headings/nav/buttons set in Press Start 2P.
 Toggled from the bottom-right circle or by typing `rega`; persisted via
 `pixel-theme` in `localStorage`. Defined after `.dark` so it wins when both
 classes are present.
 
-## TUI component language (`globals.css` + `TuiCard.astro`)
+## Components
 
-- `.tui-panel` — bordered panel with `.tui-title`: a mono uppercase
-  `10px` label interrupting the top border (`┌─ title ──┐`).
-- `.tui-home` — scope class: rebinds `--primary` to `--accent-blue` and
-  styles `.accent-link` (muted → foreground on hover).
-- `.tui-statusbar` — mono `10px` footer row, info left / status right.
-- `.corner-card` — the card frame: four `10px` solid corner brackets at
-  35% foreground over dotted border edges. `TuiCard.astro` renders the
-  eight spans (`corner tl/tr/bl/br`, `edge top/bottom/left/right`) around
-  either an `<a>` or an `<article>`.
+- `PageHeader.astro` — back link, `text-3xl`/`4xl` semibold title, optional
+  `note` (handwritten aside), muted description, and a slot for actions.
+- `.hand-note` (`globals.css`) — Caveat aside rotated `-2deg` with an arrow.
+- `Logo.astro` / `LogoChip.astro` — brand logos from simple-icons, inlined
+  in `src/constant/logos.ts`. Near-black/white brand colors follow the text
+  color; very light ones (Drizzle) are darkened on the light theme
+  (`.logo-bright`). `logoFor()` maps free-form stack labels to a logo.
+- `ProjectRows.astro` — project rows with overlapping stack logos. A project's
+  optional `cover` screenshot shows atop its case study.
+- `HeroSky.astro` / `FooterScene.astro` — seeded pixel scenes
+  (`src/lib/pixel-art.ts`), crisp SVG rects, colors from CSS variables per
+  theme. Twinkling stars, drifting clouds, a flickering campfire, water
+  shimmer and a shooting star at night; all motion stops under reduced motion.
+- Navbar — sticky, `background/75` with backdrop blur.
+- Command bar — rounded `popover` dialog over a blurred backdrop, rounded
+  result rows, a key-hint footer.
 
 ## Prose and writing pages (`prosemirror.css`)
 
 - `blockquote` — 4px left border with a green→cyan gradient
   (`#00ff94 → #00e0f3 → #00c4fd`); `hr` uses the same gradient at 50%.
 - Headings carry `#` hash anchors that appear on hover/focus.
-- Code blocks (`pre`) use `--muted` with a 1px border, square corners and
-  Geist Mono; syntax highlighting on MDX pages uses Shiki `github-light` /
-  `github-dark` as CSS variables, picked by the `.dark` class
-  (`astro.config.mjs`), rendered through the `Pre` override component.
+- Code blocks render through the `Pre` override as a `.code-frame`: an outer
+  frame in the title-bar color (1.5px padding) holding a rounded inner code
+  panel. The bar has window dots (traffic-light colors on hover), the
+  language and its logo, and a copy button added from `BaseLayout.astro`.
+  Long lines wrap with a hanging indent; blocks never scroll. Line numbers
+  show except for shell and plain text. Shiki `github-light` /
+  `github-dark` colors are CSS variables picked by the `.dark` class
+  (`astro.config.mjs`).
+- Inline `code` is a small bordered chip, without the typography plugin's
+  backticks.
 - `kbd` — bordered muted keycap in Geist Mono with a 1px bottom shadow.
 - `.code-filename-tab` — filename tab above code blocks.
 - Links: `a.custom-link` (border-bottom style), `.animated-underline`
@@ -150,10 +173,11 @@ classes are present.
 
 | Concern | File |
 | --- | --- |
-| Tokens, themes, TUI, type scale, utilities | `src/styles/globals.css` |
+| Tokens, themes, hand-note, theme reveal, utilities | `src/styles/globals.css` |
 | Prose, blockquote/hr, anchors, code, kbd | `src/styles/prosemirror.css` |
 | Fonts, keyframes, animations, dark `class` mode | `tailwind.config.ts` |
 | Dark default, pre-paint theme script, font links | `src/layouts/BaseLayout.astro` |
-| Corner-bracket card frame | `src/components/TuiCard.astro` |
+| Pixel artwork | `src/components/hero/HeroSky.astro`, `src/components/FooterScene.astro`, `src/lib/pixel-art.ts` |
+| Brand logos | `src/constant/logos.ts`, `Logo.astro`, `LogoChip.astro` |
 | MDX overrides (`pre`, links) | `Pre.astro` / `CustomLink.astro` |
 | Code highlighting theme | Shiki `github-light` / `github-dark` in `astro.config.mjs` |

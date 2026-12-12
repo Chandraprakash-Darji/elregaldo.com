@@ -80,24 +80,25 @@ export const { getStaticPaths, GET } = await OGImageRoute({
     quality: 90,
     title: page.title,
     description: page.description,
-    // Frame, dot grid and footer are baked into the background; the top label is the "logo".
+    // Night sky, pixel moon, ridges, rounded frame and footer are baked into the background (same
+    // seeded scene as the site's hero); the logo is the pixel moon with the wordmark.
     bgImage: { path: './src/pages/og/_images/background.png', fit: 'cover' },
     padding: 80,
     logo: {
       path: './src/pages/og/_images/logo.png',
-      size: [212],
+      size: [176],
     },
     font: {
       title: {
         color: [250, 250, 250],
-        size: 64,
+        size: 60,
         families: ['Geist'],
         weight: 'Medium',
         lineHeight: 1.1,
       },
       description: {
-        color: [163, 163, 163],
-        size: 26,
+        color: [176, 184, 206],
+        size: 24,
         families: ['Geist Mono'],
         weight: 'Normal',
         lineHeight: 1.4,

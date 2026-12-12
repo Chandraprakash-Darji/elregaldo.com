@@ -105,7 +105,7 @@ const schema = {
     />
 
     <section class="flex flex-col gap-3 pt-4">
-      <h1 transition:name={postTransitionName(title)} class="text-2xl font-medium leading-snug tracking-tight">{title}</h1>
+      <h1 transition:name={postTransitionName(title)} class="text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h1>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-muted-foreground">
         <span class="flex items-center gap-1">
           <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -136,8 +136,8 @@ const schema = {
             <span aria-hidden="true">·</span>
             <div class="flex flex-wrap gap-1.5">
               {categories.map((c) => (
-                <span class="rounded border border-border px-1.5 py-0.5 text-xs text-muted-foreground">
-                  {c.name}
+                <span class="rounded-md border border-border bg-muted/40 px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                  {c.name.toLowerCase()}
                 </span>
               ))}
             </div>
@@ -154,7 +154,7 @@ const schema = {
       <img
         src={image}
         alt=""
-        class="mt-6 aspect-video w-full rounded-lg border border-border bg-white object-cover"
+        class="mt-6 aspect-video w-full rounded-2xl border border-border bg-white object-cover"
         transition:name={`post-image-${slug}`}
       />
     )}
@@ -177,84 +177,47 @@ const schema = {
 
     <hr class="mt-10 border-border" />
 
-    <div class="mt-6 flex flex-col gap-6">
+    <div class="mt-8 flex flex-col gap-10">
       {project && (
-        <a href={`/projects/${project.id}`} class="mt-6 block font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">
-          project: {project.data.title} →
+        <a
+          href={`/projects/${project.id}`}
+          class="group flex items-center gap-4 rounded-2xl border border-border p-2 pr-4 transition-colors hover:bg-muted/50"
+        >
+          {project.data.cover && (
+            <img
+              src={project.data.cover}
+              alt=""
+              loading="lazy"
+              class="aspect-[16/10] w-28 shrink-0 rounded-xl border border-border object-cover object-top sm:w-36"
+            />
+          )}
+          <span class="min-w-0 flex-1">
+            <span class="block font-mono text-xs text-muted-foreground">the project behind this post</span>
+            <span class="mt-0.5 block truncate font-medium">{project.data.title}</span>
+            <span class="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{project.data.description}</span>
+          </span>
+          <span aria-hidden="true" class="text-muted-foreground transition-transform group-hover:translate-x-0.5">→</span>
         </a>
       )}
 
       {relatedPosts.length > 0 && (
-        <div class="mt-6">
-          <span class="font-mono text-xs text-muted-foreground/60 uppercase tracking-widest">read next</span>
-          <div class="mt-3 flex flex-col gap-2">
-            {relatedPosts.map((p) => {
-              const pSlug = p.id.replace(/\.mdx$/, '');
-              return (
-                <a
-                  href={`/writing/${pSlug}`}
-                  class="group flex items-center justify-between gap-4 border-b border-border px-1 py-2 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted/40 hover:text-foreground last:border-0 -mx-1 rounded"
-                >
-                  <span class="min-w-0 truncate">
-                    <span class="text-muted-foreground/60">{formatPostDate(p.data.publishedAt)}</span>{' '}
-                    {p.data.title}
-                  </span>
-                  <svg class="h-3 w-3 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M5 12h14m-7-7 7 7-7 7" />
-                  </svg>
-                </a>
-              );
-            })}
+        <section>
+          <div class="mb-2 flex items-end gap-3">
+            <h2 class="text-base font-medium md:text-base">read next</h2>
+            <span class="hand-note">if you liked this one</span>
           </div>
-        </div>
+          <ul class="-mx-3">
+            {relatedPosts.map((p) => (
+              <li>
+                <a href={`/writing/${p.id.replace(/\.mdx$/, '')}`} class="flex items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50">
+                  <span class="min-w-0 truncate">{p.data.title}</span>
+                  <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">{formatPostDate(p.data.publishedAt)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-
     </div>
   </div>
 </BaseLayout>
-
-<script>
-  document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll('article pre').forEach((pre) => {
-      if (pre.closest('.code-block-wrapper')) return;
-
-      const wrapper = document.createElement('div');
-      wrapper.className = 'code-block-wrapper group relative';
-
-      pre.parentNode!.insertBefore(wrapper, pre);
-      wrapper.appendChild(pre);
-
-      const actions = document.createElement('div');
-      actions.className = 'code-actions absolute right-2 top-2 z-20 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity';
-
-      const wrapBtn = document.createElement('button');
-      wrapBtn.className = 'rounded border border-border bg-background p-1 text-xs text-muted-foreground hover:text-foreground transition-colors md:hidden';
-      let wrapped = false;
-      wrapBtn.textContent = 'wrap';
-      wrapBtn.addEventListener('click', () => {
-        wrapped = !wrapped;
-        if (wrapped) {
-          pre.classList.add('!whitespace-pre-wrap');
-          pre.classList.remove('!whitespace-pre');
-          wrapBtn.textContent = 'unwrap';
-        } else {
-          pre.classList.remove('!whitespace-pre-wrap');
-          wrapBtn.textContent = 'wrap';
-        }
-      });
-
-      const copyBtn = document.createElement('button');
-      copyBtn.className = 'rounded border border-border bg-background p-1 text-xs text-muted-foreground hover:text-foreground transition-colors';
-      copyBtn.textContent = 'copy';
-      copyBtn.addEventListener('click', async () => {
-        await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '');
-        copyBtn.textContent = 'copied';
-        setTimeout(() => (copyBtn.textContent = 'copy'), 1500);
-      });
-
-      actions.appendChild(wrapBtn);
-      actions.appendChild(copyBtn);
-      wrapper.appendChild(actions);
-    });
-  });
-</script>
