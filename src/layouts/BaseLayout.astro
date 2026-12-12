@@ -2,7 +2,7 @@
 import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.astro';
-import CommandBar from '../components/CommandBar';
+import CommandBar from '../components/CommandBar.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig } from '../site.config';
 import '../styles/globals.css';
@@ -135,7 +135,7 @@ const jsonLd = {
       <slot />
     </main>
     <Footer wide={wideLayout}><slot name="footer" /></Footer>
-    <CommandBar client:only="react" />
+    <CommandBar />
   </body>
 </html>
 <script>

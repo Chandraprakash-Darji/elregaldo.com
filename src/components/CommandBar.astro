@@ -1,0 +1,486 @@
+<dialog id="command-bar" aria-label="Command search">
+  <div cmdk-overlay></div>
+  <div cmdk-dialog>
+    <div cmdk-root tabindex="-1">
+      <label cmdk-label for="cmdk-input" id="cmdk-label" class="sr-only">Command search</label>
+      <input
+        cmdk-input
+        id="cmdk-input"
+        type="text"
+        placeholder="search..."
+        autofocus
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        aria-autocomplete="list"
+        role="combobox"
+        aria-expanded="true"
+        aria-controls="cmdk-list"
+        aria-labelledby="cmdk-label"
+      />
+      <div data-reply hidden class="border-b border-border px-4 py-2 font-mono text-xs text-foreground">
+        <span class="text-green-600 dark:text-green-400">→ </span><span data-reply-text></span>
+      </div>
+      <div data-filter style="display:none" class="flex items-center gap-2 border-b border-border px-4 py-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+        <span data-filter-label></span>
+        <button data-clear class="ml-auto text-muted-foreground hover:text-foreground" aria-label="Clear filter">clear</button>
+      </div>
+      <div cmdk-list id="cmdk-list" role="listbox" tabindex="-1" aria-label="Suggestions"><div cmdk-list-sizer></div></div>
+    </div>
+  </div>
+</dialog>
+
+<style is:global>
+  /* The dialog is a transparent full-screen host; the overlay and panel inside keep cmdk's old look. */
+  #command-bar {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--foreground));
+    overflow: hidden;
+  }
+  #command-bar::backdrop {
+    background: transparent;
+  }
+  html:has(#command-bar[open]) {
+    overflow: hidden;
+  }
+  [cmdk-overlay] {
+    background: hsl(var(--background) / 0.8);
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+  }
+  [cmdk-dialog] {
+    position: fixed;
+    left: 50%;
+    top: 15vh;
+    transform: translateX(-50%);
+    z-index: 50;
+    width: 100%;
+    max-width: 32rem;
+    border: 1px solid hsl(var(--border));
+    background: hsl(var(--background));
+    outline: none;
+  }
+  [cmdk-root] {
+    outline: none;
+  }
+  [cmdk-input] {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid hsl(var(--border));
+    background: transparent;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-geist), ui-monospace, monospace;
+    font-size: 0.875rem;
+    color: hsl(var(--foreground));
+    outline: none;
+  }
+  [cmdk-input]::placeholder {
+    color: hsl(var(--muted-foreground) / 0.6);
+  }
+  [cmdk-list] {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  [cmdk-empty] {
+    padding: 0.75rem 1rem;
+    font-family: var(--font-geist), ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+  }
+  [cmdk-group-heading] {
+    padding: 0.75rem 1rem 0.25rem;
+    font-family: var(--font-geist), ui-monospace, monospace;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: hsl(var(--muted-foreground));
+  }
+  [cmdk-item] {
+    padding: 0.625rem 1rem;
+    font-family: var(--font-geist), ui-monospace, monospace;
+    font-size: 0.75rem;
+    color: hsl(var(--muted-foreground));
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  [cmdk-item][data-selected='true'] {
+    background: hsl(var(--muted));
+    color: hsl(var(--foreground));
+  }
+  [cmdk-item] .item-description {
+    font-size: 0.6875rem;
+    color: hsl(var(--muted-foreground) / 0.7);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  [cmdk-item][data-selected='true'] .item-description {
+    color: hsl(var(--muted-foreground));
+  }
+  .frame-thumb {
+    width: 48px;
+    height: 36px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid hsl(var(--border) / 0.5);
+    image-rendering: auto;
+  }
+</style>
+
+<script>
+  import { commandScore } from '../lib/command-score';
+
+  interface SearchItem {
+    type: string;
+    title: string;
+    description?: string;
+    categories?: string[];
+    image?: string;
+    href: string;
+  }
+  type Umami = { umami?: { track: (event: string, data?: Record<string, string>) => void } };
+  const track = (event: string, data?: Record<string, string>) => (window as Window & Umami).umami?.track(event, data);
+
+  const GROUPS: Record<string, string> = {
+    page: 'Pages',
+    writings: 'Writing',
+    snippets: 'Snippet',
+    projects: 'Projects',
+    frames: 'Frames',
+  };
+  const GROUP_KEYS = Object.keys(GROUPS);
+
+  // Easter eggs: typed in full, they answer instead of searching.
+  const EGGS: { cmd: string; reply: string; href?: string }[] = [
+    { cmd: 'sudo hire me', reply: 'permission granted. opening contact…', href: '/contact' },
+    { cmd: 'rm -rf /', reply: 'nice try. this site is static, there is nothing to delete.' },
+    { cmd: 'coffee', reply: "418: i'm a teapot." },
+    { cmd: 'whoami', reply: 'a visitor. hi.' },
+    { cmd: 'ls', reply: 'writing  projects  frames  uses  agents' },
+    { cmd: 'exit', reply: 'you can close this with esc.' },
+  ];
+
+  let items: SearchItem[] = [];
+  let fetched = false;
+  let filter: string | null = null;
+  let search = '';
+  let reply: string | null = null;
+  let selected: string | undefined;
+  let eggTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const dialog = () => document.getElementById('command-bar') as HTMLDialogElement | null;
+  const isOpen = () => !!dialog()?.open;
+
+  function h(tag: string, attrs: Record<string, string>, ...children: (Node | string)[]) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    el.append(...children);
+    return el;
+  }
+
+  async function fetchItems() {
+    if (fetched) return;
+    fetched = true;
+    try {
+      items = await (await fetch('/search.json')).json();
+      render();
+    } catch {
+      // silently ignore fetch errors
+    }
+  }
+
+  const options = () => [...(dialog()?.querySelectorAll<HTMLElement>('[cmdk-item]') ?? [])];
+
+  function group(heading: string, value: string, children: HTMLElement[]) {
+    const id = `cmdk-group-${value}`;
+    return h(
+      'div',
+      { 'cmdk-group': '', role: 'presentation', 'data-value': value },
+      h('div', { 'cmdk-group-heading': '', 'aria-hidden': 'true', id }, heading),
+      h('div', { 'cmdk-group-items': '', role: 'group', 'aria-labelledby': id }, ...children),
+    );
+  }
+
+  function itemEl(value: string, attrs: Record<string, string>, ...children: (Node | string)[]) {
+    return h('div', { 'cmdk-item': '', role: 'option', 'data-value': value, ...attrs }, ...children);
+  }
+
+  // Re-render the list. `reselect` picks the first option, like cmdk does after every keystroke.
+  function render({ reselect = false, scroll = false } = {}) {
+    const root = dialog();
+    if (!root) return;
+    const input = root.querySelector<HTMLInputElement>('[cmdk-input]')!;
+    input.placeholder = filter ? `search ${GROUPS[filter]?.toLowerCase() ?? filter}...` : 'search...';
+    if (input.value !== search) input.value = search;
+
+    const replyBox = root.querySelector<HTMLElement>('[data-reply]')!;
+    replyBox.hidden = !reply;
+    replyBox.querySelector('[data-reply-text]')!.textContent = reply ?? '';
+    const filterBar = root.querySelector<HTMLElement>('[data-filter]')!;
+    filterBar.style.display = filter ? '' : 'none';
+    filterBar.querySelector('[data-filter-label]')!.textContent = filter ? `filtered: ${GROUPS[filter] ?? filter}` : '';
+
+    const egg = EGGS.find((e) => e.cmd === search.trim().toLowerCase());
+    const scored = (filter ? items.filter((item) => item.type === filter) : items)
+      .map((item) => {
+        const value = `${item.title} ${item.description ?? ''} ${item.categories?.join(' ') ?? ''}`.trim();
+        return { item, value, score: search ? commandScore(value, search) : 1 };
+      })
+      .filter((s) => s.score > 0);
+
+    const nodes: HTMLElement[] = [];
+    if (egg) {
+      nodes.push(group('Command', 'Command', [itemEl(`egg ${egg.cmd}`, { 'data-egg': egg.cmd }, h('span', {}, `run \`${egg.cmd}\``))]));
+    } else if (scored.length === 0) {
+      nodes.push(h('div', { 'cmdk-empty': '', role: 'presentation' }, 'no results.'));
+    }
+    const groups = GROUP_KEYS.map((type) => {
+      const members = scored.filter((s) => s.item.type === type);
+      // With a query, best matches first. Groups keep their order: cmdk 1.1 meant to sort them too, but its
+      // group lookup never matched, so the old bar never did.
+      if (search) members.sort((a, b) => b.score - a.score);
+      return { type, members };
+    }).filter((g) => g.members.length > 0);
+    for (const g of groups) {
+      nodes.push(
+        group(
+          GROUPS[g.type],
+          GROUPS[g.type],
+          g.members.map(({ item, value }) => {
+            const attrs = { 'data-type': item.type, 'data-href': item.href };
+            if (item.image) {
+              return itemEl(
+                value,
+                attrs,
+                h('div', { class: 'flex items-center gap-3' }, h('img', { src: item.image, alt: '', class: 'frame-thumb' }), h('span', { class: 'item-description' }, item.description ?? '')),
+              );
+            }
+            const children: HTMLElement[] = [h('span', {}, item.title)];
+            if (item.description) children.push(h('span', { class: 'item-description' }, item.description));
+            return itemEl(value, attrs, ...children);
+          }),
+        ),
+      );
+    }
+    root.querySelector('[cmdk-list-sizer]')!.replaceChildren(...nodes);
+
+    const all = options();
+    all.forEach((el, i) => (el.id = `cmdk-item-${i}`));
+    if (reselect || !all.some((el) => el.dataset.value === selected)) selected = all[0]?.dataset.value;
+    paintSelection(scroll);
+  }
+
+  function paintSelection(scroll: boolean) {
+    const root = dialog();
+    if (!root) return;
+    let current: HTMLElement | undefined;
+    for (const el of options()) {
+      const on = el.dataset.value === selected;
+      el.setAttribute('aria-selected', String(on));
+      el.setAttribute('data-selected', String(on));
+      if (on && !current) current = el;
+    }
+    for (const el of root.querySelectorAll('[cmdk-input], [cmdk-list]')) {
+      if (current) el.setAttribute('aria-activedescendant', current.id);
+      else el.removeAttribute('aria-activedescendant');
+    }
+    if (scroll && current) {
+      if (current.parentElement?.firstElementChild === current) {
+        current.closest('[cmdk-group]')?.querySelector('[cmdk-group-heading]')?.scrollIntoView({ block: 'nearest' });
+      }
+      current.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function select(el: HTMLElement | undefined, scroll = true) {
+    if (!el) return;
+    selected = el.dataset.value;
+    paintSelection(scroll);
+  }
+
+  function move(delta: number) {
+    const all = options();
+    const i = all.findIndex((el) => el.dataset.value === selected);
+    select(all[i + delta]);
+  }
+
+  // Alt+arrow: first option of the next or previous group.
+  function moveGroup(delta: number) {
+    const current = options().find((el) => el.dataset.value === selected);
+    let g = current?.closest<HTMLElement>('[cmdk-group]') ?? null;
+    let target: HTMLElement | undefined;
+    while (g && !target) {
+      g = (delta > 0 ? g.nextElementSibling : g.previousElementSibling) as HTMLElement | null;
+      while (g && !g.matches('[cmdk-group]')) g = (delta > 0 ? g.nextElementSibling : g.previousElementSibling) as HTMLElement | null;
+      target = g?.querySelector<HTMLElement>('[cmdk-item]') ?? undefined;
+    }
+    if (target) select(target);
+    else move(delta);
+  }
+
+  function open() {
+    const root = dialog();
+    if (!root || root.open) return;
+    fetchItems();
+    selected = undefined;
+    render({ scroll: true });
+    root.showModal();
+    track('search-open');
+  }
+
+  // Closing through Cmd+K keeps the query, like the old island did; Escape and outside clicks reset it.
+  let closingOnPurpose = false;
+  function close(reset: boolean) {
+    clearTimeout(eggTimer);
+    if (reset) {
+      search = '';
+      filter = null;
+      reply = null;
+    }
+    closingOnPurpose = true;
+    dialog()?.close();
+    closingOnPurpose = false;
+  }
+
+  // Escape or a click outside: with a filter active, clear the filter and stay open.
+  function requestClose() {
+    if (filter) {
+      filter = null;
+      render();
+      return;
+    }
+    close(true);
+  }
+
+  function handleSelect(href: string) {
+    search = '';
+    filter = null;
+    close(false);
+    track('search-select', { href });
+    window.location.assign(href);
+  }
+
+  function activate(el: HTMLElement | undefined) {
+    if (!el) return;
+    select(el, false);
+    const egg = EGGS.find((e) => e.cmd === el.dataset.egg);
+    if (!egg) return handleSelect(el.dataset.href!);
+    reply = egg.reply;
+    track('command-egg', { cmd: egg.cmd });
+    clearTimeout(eggTimer);
+    if (egg.href) eggTimer = setTimeout(() => window.location.assign(egg.href!), 700);
+    render();
+  }
+
+  // Cmd+K toggles, Tab on a "writings"/"projects"/"frames" page entry filters to that group.
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      if (isOpen()) close(false);
+      else open();
+      return;
+    }
+    if (!isOpen() || e.key !== 'Tab') return;
+    e.preventDefault();
+    const itemType = options().find((el) => el.dataset.value === selected)?.dataset.value;
+    if (itemType && GROUP_KEYS.includes(itemType)) {
+      filter = filter === itemType ? null : itemType;
+      search = '';
+      render();
+    }
+  });
+  window.addEventListener('open-command-bar', open);
+
+  document.addEventListener('astro:page-load', () => {
+    const root = dialog();
+    if (!root || root.dataset.bound) return;
+    root.dataset.bound = '';
+    const input = root.querySelector<HTMLInputElement>('[cmdk-input]')!;
+
+    input.addEventListener('input', () => {
+      search = input.value;
+      reply = null;
+      clearTimeout(eggTimer);
+      render({ reselect: true, scroll: true });
+    });
+
+    let escapeHandled = false;
+    root.addEventListener('keydown', (e) => {
+      escapeHandled = false;
+      if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
+      const down = () => (e.preventDefault(), e.metaKey ? select(options().at(-1)) : e.altKey ? moveGroup(1) : move(1));
+      const up = () => (e.preventDefault(), e.metaKey ? select(options()[0]) : e.altKey ? moveGroup(-1) : move(-1));
+      switch (e.key) {
+        case 'n':
+        case 'j':
+          if (e.ctrlKey) down();
+          break;
+        case 'ArrowDown':
+          down();
+          break;
+        case 'p':
+        case 'k':
+          if (e.ctrlKey) up();
+          break;
+        case 'ArrowUp':
+          up();
+          break;
+        case 'Home':
+          e.preventDefault();
+          select(options()[0]);
+          break;
+        case 'End':
+          e.preventDefault();
+          select(options().at(-1));
+          break;
+        case 'Enter':
+          e.preventDefault();
+          activate(options().find((el) => el.dataset.value === selected));
+          break;
+        case 'Escape':
+          e.preventDefault();
+          escapeHandled = true;
+          requestClose();
+          break;
+      }
+    });
+    // Browsers that still send a cancel after the prevented Escape keydown.
+    root.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      if (!escapeHandled) requestClose();
+      escapeHandled = false;
+    });
+    // A close the browser forces (repeated Escape) still resets like Escape would.
+    root.addEventListener('close', () => {
+      escapeHandled = false;
+      if (closingOnPurpose) return;
+      clearTimeout(eggTimer);
+      search = '';
+      filter = null;
+      reply = null;
+    });
+
+    root.querySelector('[cmdk-overlay]')!.addEventListener('pointerdown', requestClose);
+    root.querySelector('[data-clear]')!.addEventListener('click', () => {
+      filter = null;
+      render();
+    });
+    const list = root.querySelector<HTMLElement>('[cmdk-list]')!;
+    list.addEventListener('pointermove', (e) => {
+      const el = (e.target as Element).closest<HTMLElement>('[cmdk-item]');
+      if (el && el.dataset.value !== selected) select(el, false);
+    });
+    list.addEventListener('click', (e) => activate((e.target as Element).closest<HTMLElement>('[cmdk-item]') ?? undefined));
+  });
+</script>
