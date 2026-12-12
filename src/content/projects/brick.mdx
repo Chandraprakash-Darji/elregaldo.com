@@ -1,14 +1,14 @@
 ---
 title: 'brick, the effect backend framework'
-description: 'typescript backend framework on bun. services with validated actions, openapi docs, and a typed client without codegen'
+description: 'open-source backend framework for effect, on bun. write actions and drizzle tables once, get http routes, openapi, a typed client, mcp tools and a dev dashboard'
 year: '2026'
 status: 'active'
-stack: ['TypeScript', 'Bun', 'Elysia', 'Drizzle', 'TypeBox']
-repo: 'https://github.com/Chandraprakash-Darji/brick'
+stack: ['TypeScript', 'Bun', 'Effect', 'Drizzle', 'Postgres', 'SQLite', 'Better Auth', 'MCP']
+repo: 'https://github.com/get-brickkit/brick'
 live: 'https://www.brickkit.dev'
 npm: '@brickkit/core'
 featured: true
-seoTitle: 'brick, a TypeScript backend framework for Bun'
+seoTitle: 'brick, a backend framework for Effect on Bun'
 postSlugs:
   - 'i-built-a-backend-framework-nobody-asked-for'
   - 'i-rewrote-brick-on-effect-then-took-it-back-out'
@@ -18,11 +18,225 @@ published: true
 
 ## what it is
 
-a backend framework for bun. you define services, each with validated actions, mount them, and get an http server with openapi docs and a typed client. no codegen step. three packages on npm: `@brickkit/core`, `@brickkit/cli` and `@brickkit/crud`.
+i have written this framework three times. go first, then typescript, then typescript on effect. the effect version is the one i actually want to ship.
 
-`@brickkit/crud` is opt-in. it adds crud endpoints over drizzle with deny-by-default field policies, so a field is not exposed until you say so. mcp tool support is built in.
+brick is a backend framework for effect, on bun. you write actions and tables in typescript, and brick serves the http api, the openapi document, a typed client, mcp tools and a dev dashboard from the same code. it is open source: [brickkit.dev](https://www.brickkit.dev).
 
-it started as the internal framework behind our own projects and was cleaned up for public use. docs live at [brickkit.dev](https://www.brickkit.dev).
+![one definition, five outputs: your actions, tables, listeners, schedules and workflows go into brick, which serves http routes, openapi, a typed client, mcp tools and a dev dashboard](/projects/brick/architecture.svg)
+
+## an action is the whole api
+
+```ts
+import { brick, defineService } from "@brickkit/core";
+import { Schema } from "effect";
+
+class OutOfStock extends Schema.TaggedError<OutOfStock>()(
+  "OutOfStock",
+  { message: Schema.String, sku: Schema.String },
+  { httpApiStatus: 409 },
+) {}
+
+const stock = new Map([["mug", 3]]);
+const shop = defineService("shop");
+
+shop.action({
+  name: "reserve",
+  input: Schema.Struct({ sku: Schema.String, quantity: Schema.Int }),
+  output: Schema.Struct({ reserved: Schema.Int }),
+  errors: [OutOfStock],
+  execute: function* ({ input }) {
+    if ((stock.get(input.sku) ?? 0) < input.quantity)
+      return yield* new OutOfStock({ message: "Sold out", sku: input.sku });
+    return { reserved: input.quantity };
+  },
+});
+
+export default brick({ services: [shop] });
+```
+
+that one file gives you:
+
+- `POST /api/shop/reserve`, which returns `{"reserved":2}` or a 409 `OUT_OF_STOCK`
+- `/openapi.json` and an api reference at `/docs`
+- `api.shop.reserve()` in the browser, typed from the same schemas
+- a dashboard on `localhost:9400` with requests, traces, logs and mcp
+
+there is no codegen step. the route, the openapi entry and the client method all come from the action definition.
+
+## errors are part of the type
+
+an action lists the errors it can fail with, and the type checker holds `execute` to that list. the wire answers with the class's status and code. the client sees the codes as a union, so a handler for a case that cannot happen does not compile:
+
+```ts
+try {
+  await api.shop.ship({ id: "ord_1" });
+} catch (error) {
+  if (error instanceof Error && error.name === "ActionExecutionError") {
+    const failure = error as InferActionFailure<AppContract["shop"]["ship"]>;
+    // "ALREADY_SHIPPED" | "NOT_FOUND" | "UNAUTHORIZED" | ...
+    if (failure.code === "ALREADY_SHIPPED") console.log(failure.message);
+  }
+}
+```
+
+## point crud() at a table
+
+`crud()` turns a drizzle table into list, get, create, update and delete routes. every field opts in. a column with no entry is invisible, and a field you did not mark for update cannot change. access is required and denies by default.
+
+```ts
+export const order = crud(shop, {
+  name: "order",
+  table: orders,
+  access: "public", // the demo setting. a real app passes a guard and a row scope
+  fields: {
+    id: { read: true, create: true, filter: ["eq", "in"] },
+    item: { read: true, create: true, filter: ["contains"] },
+    total: { read: true, create: true, sort: true },
+    status: { read: true, update: true, filter: ["eq"] },
+  },
+});
+```
+
+i picked safe over fast here. it is slower to get a first endpoint working, and i would make the same call again.
+
+## the row and the event commit together
+
+`emitEvent` writes the event to an outbox table in the same transaction as your update, and the request returns. a listener runs after the commit. if it fails, brick retries with a growing delay, so a crash between the write and the email loses nothing.
+
+```ts
+export const ship = shop.action({
+  name: "ship",
+  input: Schema.Struct({ id: Schema.String, email: Schema.String }),
+  execute: ({ input, ctx }) =>
+    runInTransaction(ctx.db, (tx) =>
+      Effect.gen(function* () {
+        yield* tx
+          .update(orders)
+          .set({ status: "shipped" })
+          .where(eq(orders.id, input.id));
+        yield* emitEvent(shop.events.shipped, input);
+      }),
+    ),
+});
+```
+
+## three services, many listeners
+
+one event can have many listeners, and one listener can hear many events. here is an app with three services sharing one database. each declares its own events:
+
+```ts
+const database = defineDatabase({
+  sqlite: "./shop.db",
+  tables: { orders, invoices, stock, outbox: outboxTable("sqlite") },
+});
+
+const ordersService = defineService("orders", {
+  database,
+  events: { shipped: Schema.Struct({ id: Schema.String, email: Schema.String }) },
+});
+const billing = defineService("billing", {
+  database,
+  events: { paymentFailed: Schema.Struct({ invoiceId: Schema.String, email: Schema.String }) },
+});
+const inventory = defineService("inventory", {
+  database,
+  events: { lowStock: Schema.Struct({ sku: Schema.String, left: Schema.Int }) },
+});
+```
+
+and five listeners. `on` takes one event, a list, or a pattern:
+
+```ts
+const sendReceipt = defineListener({ name: "send-receipt", on: ordersService.events.shipped, run: ... });
+const dunningEmail = defineListener({ name: "dunning-email", on: billing.events.paymentFailed, run: ... });
+const reorder = defineListener({ name: "reorder", on: inventory.events.lowStock, run: ... });
+const notifyOps = defineListener({
+  name: "notify-ops",
+  on: [billing.events.paymentFailed, inventory.events.lowStock],
+  run: ...,
+});
+const auditLog = defineListener({ name: "audit-log", on: "*", run: ... });
+
+export default brick({
+  services: [ordersService, billing, inventory],
+  events: { listeners: [sendReceipt, dunningEmail, reorder, notifyOps, auditLog] },
+});
+```
+
+![three services, five listeners: orders.shipped goes to send-receipt and audit-log; billing.paymentFailed goes to dunning-email, notify-ops and audit-log; inventory.lowStock goes to reorder, notify-ops and audit-log](/projects/brick/listeners.svg)
+
+when an event is recorded, brick writes one outbox row per listener that wants it, in the same transaction as the write. so a failed payment is three rows: `dunning-email`, `notify-ops` and `audit-log`. each row is delivered and retried on its own. if the email provider times out, only `dunning-email` runs again. the audit log is not written twice.
+
+delivery is at least once, so each delivery carries a `deliveryId` (`<event id>:<listener>`) that stays the same across retries. pass it to the email or payment provider as an idempotency key. after eight failed attempts a row parks as `dead`, and `brick events` lists and retries them.
+
+## sleep for three days, survive a restart
+
+a listener with `workflow: true` is a durable workflow. each `Activity` runs once, and `DurableClock.sleep` saves its wake time in your database. a restart during the three days neither repeats the thank-you nor restarts the wait.
+
+```ts
+export const followUp = defineListener({
+  name: "follow-up",
+  on: shop.events.shipped,
+  workflow: true,
+  run: function* ({ payload }) {
+    yield* Activity.make({
+      name: "thanks",
+      execute: Mailer.use((m) => m.send(payload.email, "Thank you")),
+    });
+    yield* DurableClock.sleep({ name: "wait-3-days", duration: "3 days" });
+    yield* Activity.make({
+      name: "review",
+      execute: Mailer.use((m) => m.send(payload.email, "How is it?")),
+    });
+  },
+});
+```
+
+![the dashboard's workflows view: a running follow-up with its finished thanks activity and the wait-3-days clock set to wake three days later](/projects/brick/workflow.webp)
+
+## test with a fake clock
+
+`TestApp.layer` runs your app and your test on one `TestClock`. move the clock and the retry, the schedule or the sleep fires. the test for the failed receipt above waits one second of app time and finishes in about 150 ms.
+
+```
+$ bun test
+
+ 1 pass
+ 0 fail
+ 2 expect() calls
+Ran 1 test across 1 file. [151.00ms]
+```
+
+## a dashboard your agent can read
+
+`brick dev` starts a dashboard beside your app. every request is there with its sql statements, its log lines and its failures, and so are schedules and workflow runs. the same data is served over mcp, so your coding agent reads what you see:
+
+```
+brick dev src/app.ts
+# app on http://localhost:4000
+# dashboard on http://127.0.0.1:9400
+
+claude mcp add --transport http brick http://127.0.0.1:9400/mcp
+```
+
+![the dashboard's requests view: fourteen requests, five client errors, and a table of each call with its status and duration](/projects/brick/requests.webp)
+
+![the trace of one POST /api/shop/ship: the action, a sql select and a sql update, each with its duration](/projects/brick/trace.webp)
+
+brick also ships a skill that matches your installed version, and its docs as markdown. the landing page has a prompt you can paste into your agent, and it builds the first action for you.
+
+## one codebase, two kinds of process
+
+the same app runs as an `api` process, a `worker` process, or both. `api` serves http and records events. `worker` delivers events, runs schedules and takes over workflow runs. they meet only in the database, so either side can restart without losing an event.
+
+```
+BRICK_ROLE=api brick start src/app.ts --port 4000
+BRICK_ROLE=worker brick start src/app.ts
+```
+
+![api processes write the row and the event in one transaction; a worker claims due rows after the commit and runs listeners, schedules and workflows; both share one postgres](/projects/brick/processes.svg)
+
+one process is enough for most apps. split them when a slow listener must not take cpu from requests. use sqlite for one process and postgres for several.
 
 ## the hardest decisions
 
@@ -30,12 +244,29 @@ the unit is a service, not a procedure. trpc and elysia already give you typed e
 
 bun-only. the server story is bun, which cuts out every team on node. i took the smaller room on purpose, because supporting two runtimes would have halved the time spent on the one i use.
 
-crud is deny-by-default. safer, and slower to get a first endpoint working. i picked safe.
+effect, but in the right order. in october i rewrote brick on effect in two days. the codebase got about 10,000 lines smaller. i reverted it the same night, and two days later i deleted effect from core, crud and the docs, because a real product was building on brick while i swapped the foundation under it. i wrote that up in [i rewrote my framework on effect in two days, then took it back out](/writing/i-rewrote-brick-on-effect-then-took-it-back-out).
+
+the second attempt started on nov 30, and it went differently:
+
+- **effect went in through the callbacks first.** the first step was letting every user callback return an effect, with effect as an optional peer. apps that did not use it kept the same types.
+- **the old path stayed until the new one matched it.** the effect package ran next to classic core, and tests compared its wire output against recorded fixtures of classic core.
+- **classic only got deleted after that.** on dec 7 the effect package became `@brickkit/core` and classic was removed. the fixtures stay as the frozen 0.16 wire contract.
+
+that is about 130 commits between the two dates. brick 0.17 is effect-only. change the foundation in steps, and keep something to compare against.
 
 ## what i'd do differently
 
-i built the defaults for my own stack: drizzle, postgres, typebox, elysia underneath. if yours is prisma and zod, it fights you on day one. i would make the defaults swappable earlier.
-
 the first npm release shipped with no keywords and a thin readme, so search could not find it. packaging and docs came after the code. i would do them first.
 
+the defaults came from my own stack: drizzle, postgres and effect. if yours is prisma and zod, brick fights you on day one. i would make the defaults swappable earlier.
+
 i wrote up the honest version of all this in [i built a backend framework nobody asked for](/writing/i-built-a-backend-framework-nobody-asked-for).
+
+## try it
+
+```
+bun add @brickkit/core @brickkit/cli effect drizzle-orm@1.0.0-rc.6
+bunx brick dev src/app.ts
+```
+
+or start from the tutorial at [brickkit.dev/docs/tutorial](https://www.brickkit.dev/docs/tutorial). if you try it, tell me the one thing that made you close the tab.

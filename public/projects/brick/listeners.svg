@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="100%" role="img" aria-labelledby="t" style="background:#0d1117">
+  <title id="t">three services, five listeners: orders.shipped goes to send-receipt and audit-log; billing.paymentFailed goes to dunning-email, notify-ops and audit-log; inventory.lowStock goes to reorder, notify-ops and audit-log. each arrow is its own outbox row that retries alone</title>
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <style>text{font-family:system-ui,-apple-system,sans-serif}.b{fill:#e6edf3;font-size:15px;font-weight:600}.k{fill:#9198a1;font-size:13px}.m{fill:#e6edf3;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}</style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9198a1"/></marker></defs>
+  <g fill="none" stroke="#30363d" stroke-width="1.5">
+    <rect x="30" y="50" width="250" height="64" rx="6"/>
+    <rect x="30" y="168" width="250" height="64" rx="6"/>
+    <rect x="30" y="286" width="250" height="64" rx="6"/>
+    <rect x="370" y="30" width="170" height="340" rx="6" stroke="#1D9E75"/>
+    <rect x="680" y="24" width="290" height="50" rx="6"/>
+    <rect x="680" y="96" width="290" height="50" rx="6"/>
+    <rect x="680" y="168" width="290" height="50" rx="6"/>
+    <rect x="680" y="240" width="290" height="50" rx="6"/>
+    <rect x="680" y="312" width="290" height="50" rx="6"/>
+  </g>
+  <text x="155" y="78" class="b" text-anchor="middle">orders</text>
+  <text x="155" y="98" class="m" text-anchor="middle">orders.shipped</text>
+  <text x="155" y="196" class="b" text-anchor="middle">billing</text>
+  <text x="155" y="216" class="m" text-anchor="middle">billing.paymentFailed</text>
+  <text x="155" y="314" class="b" text-anchor="middle">inventory</text>
+  <text x="155" y="334" class="m" text-anchor="middle">inventory.lowStock</text>
+  <text x="455" y="180" class="b" text-anchor="middle">brick_outbox</text>
+  <text x="455" y="202" class="k" text-anchor="middle">one row per</text>
+  <text x="455" y="220" class="k" text-anchor="middle">listener</text>
+  <g stroke="#9198a1" stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M280 82H366"/>
+    <path d="M280 200H366"/>
+    <path d="M280 318H366"/>
+  </g>
+  <g stroke-width="1.5" fill="none" marker-end="url(#a)">
+    <path d="M540 70L676 49" stroke="#1D9E75"/>
+    <path d="M540 80L676 335" stroke="#1D9E75"/>
+    <path d="M540 190L676 121" stroke="#D4A72C"/>
+    <path d="M540 200L676 265" stroke="#D4A72C"/>
+    <path d="M540 210L676 337" stroke="#D4A72C"/>
+    <path d="M540 310L676 193" stroke="#8B9CF6"/>
+    <path d="M540 320L676 269" stroke="#8B9CF6"/>
+    <path d="M540 330L676 339" stroke="#8B9CF6"/>
+  </g>
+  <text x="700" y="55" class="m">send-receipt</text><text x="950" y="55" class="k" text-anchor="end">orders.shipped</text>
+  <text x="700" y="127" class="m">dunning-email</text><text x="950" y="127" class="k" text-anchor="end">billing.paymentFailed</text>
+  <text x="700" y="199" class="m">reorder</text><text x="950" y="199" class="k" text-anchor="end">inventory.lowStock</text>
+  <text x="700" y="271" class="m">notify-ops</text><text x="950" y="271" class="k" text-anchor="end">two events</text>
+  <text x="700" y="343" class="m">audit-log</text><text x="950" y="343" class="k" text-anchor="end">"*"</text>
+</svg>
