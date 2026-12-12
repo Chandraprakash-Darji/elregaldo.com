@@ -1,5 +1,4 @@
 import mdx from '@astrojs/mdx';
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 import vercel from '@astrojs/vercel';
@@ -58,7 +57,6 @@ export default defineConfig({
         defaultColor: false,
       },
     }),
-    react(),
     sitemap({
       filter: (page) => !page.endsWith('.md'),
       serialize(item) {
