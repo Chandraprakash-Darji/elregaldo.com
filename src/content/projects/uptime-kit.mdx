@@ -1,0 +1,126 @@
+---
+title: 'uptime kit'
+description: 'a self-hosted uptime monitor for teams. seven kinds of check, 15 alert channels, status pages with custom domains, an mcp server for agents, and an importer for uptime kuma. one docker image'
+year: '2026'
+status: 'building'
+stack: ['TypeScript', 'Bun', 'Brick', 'Effect', 'Better Auth', 'Postgres']
+repo: 'https://github.com/get-brickkit/uptime-kit'
+live: 'https://uptime.brickkit.dev'
+featured: true
+seoTitle: 'uptime kit, a self-hosted uptime monitor with status pages, built on brick and effect'
+published: true
+---
+
+## what it is
+
+an uptime monitor you run yourself. add your sites, apis and servers, get one alert per outage, and give your customers a status page. teams, an api, an mcp server and a docs site are part of it.
+
+it started as the example app for [brick](/projects/brick) with effect, and grew into a product. every callback brick runs returns an effect. postgres holds everything.
+
+it launches self-hosted first. the hosted version comes later.
+
+![the uptime kit landing page: a dark framed column with the headline "know it is down before your users do" and a live monitors window that can simulate an outage](/projects/uptime-kit/landing.webp)
+
+## what it checks
+
+seven kinds of monitor. all of them record a result, a response time and the heartbeat bar of the last 50 checks.
+
+- **http(s)**: accepted status codes, redirects followed hop by hop, a keyword that must or must not appear in the body, a json query like `data.items[0].status == "ok"`, a response time limit, your own method, headers and body.
+- **tcp port.**
+- **ping.**
+- **dns**: the record resolves, with a resolver you name and text the answer must contain.
+- **websocket**: the upgrade succeeds.
+- **certificate expiry**: the monitor goes down under a warning threshold, 14 days by default.
+- **push (heartbeat)**: your cron job calls uptime kit instead of the reverse. no call in time, it is down.
+
+each monitor has its own interval, retries before it counts as down, timeout and reminders. an "upside down" mode flips it, for alerting when something that should be closed opens. tags, groups, pause, resume and "check now" are there too.
+
+## what you see
+
+- the heartbeat bar. hover a bar to read that check: "2 min ago · down · 503".
+- uptime for 24 hours and 30 days, average and current response time.
+- a 24 hour response-time chart, drawn by hand in svg.
+- days left on a certificate.
+- open and past incidents, with how long each lasted.
+
+![the monitors page: four monitors with their state, the last 30 checks, 24 hour uptime and response time, and a banner for the one that is down](/projects/uptime-kit/monitors.webp)
+
+## alerts
+
+15 kinds of channel: email, slack, discord, telegram, teams, pagerduty, pushover, ntfy, gotify, google chat, matrix, mattermost, rocket.chat, opsgenie and webhooks. every one sends the same four notices: down, still down, up and test, and has a "send test" button.
+
+a monitor going down, after its retries, opens an incident. coming back closes it. while it stays down, reminders go out at the interval you set. one outage, one incident, one alert: the listeners are idempotent, so an event delivered twice never pages you twice.
+
+webhooks can carry a signing secret in the [standard webhooks](https://www.standardwebhooks.com) format, so you can verify them on your side.
+
+![the add channel menu listing email, slack, discord, teams, telegram, google chat, mattermost, rocket.chat, matrix, pagerduty, opsgenie, pushover, ntfy, gotify and webhook](/projects/uptime-kit/channels.webp)
+
+## maintenance windows
+
+plan downtime and the alerts stay quiet. during a window, failures open no incident, send no alert and do not count against uptime. the monitor shows "maintenance".
+
+a window can run once, daily, weekly, monthly, or manually until you switch it off. repeating windows read their clock in their own time zone, so 02:00 stays 02:00 across daylight saving.
+
+## status pages
+
+public at `/status/<slug>`, no sign-in needed: groups of monitors, current state, 90 days of daily uptime, open incidents, maintenance windows and your own posts.
+
+- **custom domain**, with tls for it.
+- **password**: a locked page shows its title and a prompt, nothing else. a right password gives a 12 hour token for that page only.
+- **rss feed** of posts and incidents.
+- **badges** for status, uptime and response time. they are off until you turn them on, and the address is a secret you can rotate.
+- logo, footer, custom css, a theme, and a switch to hide the page from search engines.
+
+a public page never shows ids, addresses, hosts, error text, channels or accounts.
+
+![a public status page: an incident banner, monitors in groups with 90 days of daily uptime bars](/projects/uptime-kit/status-page.webp)
+
+## teams, api and agents
+
+- every account gets a team at sign-up. invite people by email, with roles owner, admin and member. no call can reach another team's data.
+- sign in with email and password or a **passkey**. forgot password sends a link that works for one hour, and gives the same answer for every address, so nobody can find out who has an account.
+- api keys, and a rest api to read your monitoring from scripts.
+- an **mcp server** so an agent can set monitoring up. read tools list monitors, incidents and recent changes. write tools do what the page does, as your team, so the same ownership checks apply. one `setup_monitoring` call takes a list of urls, an alert channel and a status page, and does all of it.
+
+## moving over
+
+bring monitors, alerts, status pages and maintenance over from uptime kuma, gatus or checkmate. it reads your file into a plan and shows it, and only then creates anything. there is a dry run through mcp too.
+
+## self-hosting
+
+one docker image, and one command to run it:
+
+```sh
+curl -fsSL https://uptime.brickkit.dev/install.sh | sh
+```
+
+it asks for the settings, writes `.env` and `compose.yml` into `~/uptime-kit`, pulls the image and starts it. run it again to upgrade: your secrets are kept. there are guides for docker, render, railway, coolify, dokploy and openship, which use the same compose file.
+
+- with `UPTIME_EDITION=self-hosted` sign-up is closed except by invitation, and the first account is made from `ADMIN_EMAIL` and `ADMIN_PASSWORD` when the container starts.
+- bring your own smtp, or save the mail server in settings.
+- postgres is backed up every 6 hours to s3 or r2, encrypted with aes-256-gcm when you set a key, and old ones are pruned by day and month.
+- the docs are part of the app, at `/docs`.
+
+## how it is built
+
+one brick schedule runs every 5 seconds, finds the monitors that are due and checks them, 32 at a time.
+
+a failed check records a `monitorDown` event in an outbox, so it is delivered at least once. listeners open the incident and send the alerts.
+
+the network sits behind effect services: a `Probe` for each kind of check, a `Notifier` and a `Mailer` for alerts. tests swap in fake layers and need no network.
+
+latency counts only the attempt that answered. retries are separate checks, so a slow retry never makes a response time look worse.
+
+because strangers choose what the server connects to, every connection goes through one address guard. it refuses private, loopback and cloud-metadata addresses, checks the address that is actually connected to (so dns rebinding fails), and checks every redirect hop. a json-query regex runs in a worker and is stopped after 250 ms.
+
+secrets stay hidden. the api never returns a webhook url, only `https://host/…`, and a monitor url loses its password, query string and fragment when it is read back.
+
+## the pages
+
+the landing page is always dark: a framed column with a green accent and a dithered glow behind the product window.
+
+the product window is not a screenshot. hover the bars to read each check, or press "simulate an outage" to watch a monitor go red and see the slack alert it would send, then bring it back.
+
+sign-in uses the same dark look, split in two: the form on the left, a live preview of one monitor and its alerts on the right. on a phone it is just the form.
+
+![the sign-in page: the form with a passkey button on the left, a live preview of one monitor and its slack alerts on the right](/projects/uptime-kit/sign-in.webp)
