@@ -1,0 +1,61 @@
+---
+title: 'plaq, code to png without a browser'
+description: 'open-source cli that renders code to a png in brick style or any ray.so theme. one rust binary with the fonts and themes inside, no browser, about 0.3 s an image'
+year: '2026'
+status: 'active'
+stack: ['Rust', 'TypeScript', 'Astro']
+repo: 'https://github.com/get-brickkit/plaq'
+live: 'https://plaq.brickkit.dev'
+cover: '/projects/plaq.webp'
+seoTitle: 'plaq, a code screenshot cli in rust: ray.so themes, no browser'
+published: true
+---
+
+## what it is
+
+i post code on x a lot, and every code image i made went through a browser or a screenshot tool. plaq is the version that does not: give it a file, get a png.
+
+```sh
+plaq orders.ts -o ship.png
+pbpaste | plaq - -l ts -t orders.ts
+plaq orders.ts --theme candy --light -p 32
+```
+
+it is one rust binary. the fonts and themes are inside it, so there is nothing to install next to it and no network call. an image takes about 0.3 seconds.
+
+it is part of [brick](/projects/brick)'s tooling: the default `brick` theme is the code window from brickkit.dev's docs, on the dithered glow from the home page.
+
+## themes
+
+- **brick**: square corners, a title bar with the file name, geist mono, in dark or light. it puts the logo in the corner when the padding is 32 or more.
+- **ray.so**: all 33 public themes, with their syntax colors, backgrounds and fonts. partner themes draw their own frames: gridlines, brackets, glows and headers.
+- **your own**: `--theme` takes a json file that extends a built-in theme and overrides what you want, down to the window radius.
+
+## a whole thread at once
+
+```sh
+plaq --md thread.md -o out/
+```
+
+every fenced block in the markdown file becomes `out/01.png`, `02.png` and so on. a block sets its own title and highlighted lines, so one file is the whole x thread.
+
+## how it is built
+
+[syntect](https://github.com/trishume/syntect) tokenizes the code with textmate grammars. each theme becomes a syntect theme through ray.so's own scope-to-color rules, so a keyword gets the color ray.so gives keywords.
+
+the window is laid out as svg, and [resvg](https://github.com/linebender/resvg) turns it into a png. text is drawn as glyph outlines, one glyph per cell on the monospace grid, shaped so that `=>` and `===` join in fonts that have ligatures.
+
+every window design is data. a look is a json file in `looks/`: shapes drawn under and over the window, and numbers that are expressions such as `max(1200, win_w + 300)`. adding a partner theme is writing a file, not rust.
+
+## the website
+
+[plaq.brickkit.dev](https://plaq.brickkit.dev) is the same thing in the browser. a stage on the left, an inspector on the right, and the same look files, so a theme renders the same in both. it is an astro site, so every page is static and navigation does not reload.
+
+## what it does not do
+
+it is not ray.so. a few things differ, on purpose or for now:
+
+- no italic comments. only regular and bold weights are built in.
+- the window widens to the longest line, where ray.so wraps.
+- grammars come from bat, not shiki, so a few tokens color differently.
+- every character takes one cell, so cjk and emoji overlap.
