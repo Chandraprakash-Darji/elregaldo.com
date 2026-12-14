@@ -1,6 +1,6 @@
 import designMd from '@/content/design.md?raw';
 
-// On demand so the noindex header survives; Vercel drops headers from prerendered files.
+// On demand so the noindex header survives; Cloudflare serves prerendered files without custom headers.
 export const prerender = false;
 
 export function GET() {

@@ -6,7 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```
 bun run dev          # Astro dev server with HMR
-bun run build        # Production build (Vercel adapter; DEPLOY_TARGET=cloudflare for Workers)
+bun run build        # Production build (Cloudflare adapter)
+bun run deploy       # Build, then wrangler deploy
 bun run preview      # Preview production build locally
 bun run typecheck    # tsc --noEmit
 bun run lint         # astro check + oxlint
@@ -18,7 +19,7 @@ bun test             # vitest
 
 ## Architecture
 
-Astro 6 SSG site deployed on Vercel. There is no UI framework: every component is an `.astro` file rendered at build time, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
+Astro 6 SSG site deployed on Cloudflare Workers. There is no UI framework: every component is an `.astro` file rendered at build time, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
 
 ### Content layer (Astro 6)
 

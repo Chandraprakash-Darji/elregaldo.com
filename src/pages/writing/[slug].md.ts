@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { siteConfig } from '../../site.config';
 
-// On demand so the canonical Link header survives; Vercel drops headers from prerendered files.
+// On demand so the canonical Link header survives; Cloudflare serves prerendered files without custom headers.
 export const prerender = false;
 
 export async function GET({ params }: { params: { slug: string } }) {

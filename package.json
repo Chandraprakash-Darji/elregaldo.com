@@ -8,8 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "build:cloudflare": "DEPLOY_TARGET=cloudflare astro build",
-    "deploy:cloudflare": "DEPLOY_TARGET=cloudflare astro build && wrangler deploy",
+    "deploy": "astro build && wrangler deploy",
     "preview": "astro preview",
     "test": "vitest",
     "lint": "astro check && oxlint",
@@ -25,7 +24,6 @@
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
     "@astrojs/tailwind": "^6.0.2",
-    "@astrojs/vercel": "^10.0.6",
     "@tailwindcss/typography": "^0.5.19",
     "@unpic/astro": "^1.0.2",
     "@yeskunall/astro-umami": "0.0.8",
