@@ -97,11 +97,38 @@ function restoreHomepageSlash(file: string): void {
   if (next !== text) fs.writeFileSync(file, next);
 }
 
-export function canonicalRedirectsIntegration(): AstroIntegration {
+// Cloudflare static-assets `_redirects`, first match wins. Slash variants come first so each URL
+// reaches its final path in one hop. The legacy host (apex -> www) is a zone Redirect Rule in the
+// dashboard (see README), and the last rule drops any other trailing slash.
+export const CLOUDFLARE_REDIRECTS = [
+  '/sitemap.xml /sitemap-index.xml 308',
+  '/sitemap.xml/ /sitemap-index.xml 308',
+  '/snippet /writing 308',
+  '/snippet/ /writing 308',
+  '/snippet/:slug /writing/:slug 308',
+  '/snippet/:slug/ /writing/:slug 308',
+  '/*/ /:splat 308',
+  '',
+].join('\n');
+
+export type RedirectTarget = 'vercel' | 'cloudflare';
+
+export function canonicalRedirectsIntegration({
+  target = 'vercel',
+}: { target?: RedirectTarget } = {}): AstroIntegration {
   return {
     name: 'canonical-redirects',
     hooks: {
       'astro:build:done': () => {
+        if (target === 'cloudflare') {
+          const clientDir = path.join(process.cwd(), 'dist/client');
+          fs.writeFileSync(
+            path.join(clientDir, '_redirects'),
+            CLOUDFLARE_REDIRECTS,
+          );
+          restoreHomepageSlash(path.join(clientDir, 'sitemap-0.xml'));
+          return;
+        }
         const configPath = path.join(
           process.cwd(),
           '.vercel/output/config.json',

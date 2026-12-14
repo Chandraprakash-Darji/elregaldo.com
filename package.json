@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:cloudflare": "DEPLOY_TARGET=cloudflare astro build",
+    "deploy:cloudflare": "DEPLOY_TARGET=cloudflare astro build && wrangler deploy",
     "preview": "astro preview",
     "test": "vitest",
     "lint": "astro check && oxlint",
@@ -18,6 +20,7 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
+    "@astrojs/cloudflare": "^13",
     "@astrojs/mdx": "^5.0.4",
     "@astrojs/rss": "^4.0.18",
     "@astrojs/sitemap": "^3.7.2",
@@ -26,7 +29,7 @@
     "@tailwindcss/typography": "^0.5.19",
     "@unpic/astro": "^1.0.2",
     "@yeskunall/astro-umami": "0.0.8",
-    "astro": "^6.2.2",
+    "astro": "^6.3",
     "astro-og-canvas": "^0.11.1",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
@@ -40,6 +43,7 @@
     "tailwind-merge": "^2.3.0",
     "tailwindcss-animate": "^1.0.7",
     "unist-util-visit": "^5.0.0",
+    "wrangler": "^4",
     "zod": "^3.23.8"
   },
   "devDependencies": {

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```
 bun run dev          # Astro dev server with HMR
-bun run build        # Production build (SSG via Vercel adapter)
+bun run build        # Production build (Vercel adapter; DEPLOY_TARGET=cloudflare for Workers)
 bun run preview      # Preview production build locally
 bun run typecheck    # tsc --noEmit
 bun run lint         # astro check + oxlint

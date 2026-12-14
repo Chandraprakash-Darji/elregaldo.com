@@ -1,9 +1,10 @@
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
+import cloudflare from '@astrojs/cloudflare';
 import vercel from '@astrojs/vercel';
 import umami from '@yeskunall/astro-umami';
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, fontProviders, sessionDrivers } from 'astro/config';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
@@ -13,6 +14,8 @@ import { canonicalRedirectsIntegration } from './src/lib/canonical-redirects';
 import { applyLastmod, contentLastmod } from './src/lib/sitemap-lastmod';
 import { siteConfig } from './src/site.config';
 
+// DEPLOY_TARGET=cloudflare builds for Workers; anything else keeps the Vercel build.
+const isCloudflare = process.env.DEPLOY_TARGET === 'cloudflare';
 const lastmodByPath = contentLastmod();
 // Footer proof lines are baked in here so on-demand pages (the homepage) show the build, not the request.
 const build = { shipped: await lastShipped() };
@@ -70,8 +73,14 @@ export default defineConfig({
       endpointUrl: 'https://unami.rega.run',
       hostUrl: 'https://unami.rega.run',
     }),
-    canonicalRedirectsIntegration(),
+    canonicalRedirectsIntegration({
+      target: isCloudflare ? 'cloudflare' : 'vercel',
+    }),
   ],
-  adapter: vercel(),
+  adapter: isCloudflare
+    ? cloudflare({ prerenderEnvironment: 'node', imageService: 'compile' })
+    : vercel(),
+  // The site has no sessions; a non-KV driver stops the adapter from requiring a SESSION KV namespace.
+  ...(isCloudflare && { session: { driver: sessionDrivers.memory() } }),
   vite: { define: { __BUILD__: JSON.stringify(build) } },
 });
