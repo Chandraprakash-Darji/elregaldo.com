@@ -1,0 +1,20 @@
+---
+import './label-maker.css';
+import { labelMakerHtml, type Tag } from './label-maker';
+
+interface Props {
+  name?: string;
+  tags?: Tag[];
+}
+const { name, tags } = Astro.props;
+---
+
+<div class="lm" set:html={labelMakerHtml({ name, tags })} />
+
+<script>
+  import { setupLabelMaker } from './label-maker';
+
+  const init = () => document.querySelectorAll<HTMLElement>('.lm').forEach(setupLabelMaker);
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

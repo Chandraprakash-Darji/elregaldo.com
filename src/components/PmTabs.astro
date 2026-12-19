@@ -1,0 +1,32 @@
+---
+interface Props {
+  commands: Record<'pnpm' | 'yarn' | 'npm' | 'bun', string>;
+}
+const { commands } = Astro.props;
+const pms = Object.keys(commands) as (keyof typeof commands)[];
+---
+
+<div class="overflow-hidden rounded-xl border border-border bg-muted/30" data-tabs="pm">
+  <div class="flex items-center gap-1 border-b border-border px-2">
+    <div role="tablist" aria-label="Package manager" class="flex">
+      {pms.map((pm, i) => (
+        <button
+          type="button"
+          role="tab"
+          data-tab={pm}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          class="-mb-px border-b-2 border-transparent px-2.5 py-2 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground aria-selected:border-foreground aria-selected:text-foreground"
+        >
+          {pm}
+        </button>
+      ))}
+    </div>
+    <button type="button" data-copy-panel class="ml-auto rounded-md px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">copy</button>
+  </div>
+  {pms.map((pm, i) => (
+    <div role="tabpanel" data-panel={pm} hidden={i !== 0} class="overflow-x-auto px-4 py-3 font-mono text-xs sm:text-sm">
+      <code class="whitespace-nowrap">{commands[pm]}</code>
+    </div>
+  ))}
+</div>

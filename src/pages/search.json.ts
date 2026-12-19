@@ -14,6 +14,7 @@ export async function GET() {
     { type: 'page', title: 'contact', href: '/contact' },
     { type: 'page', title: 'uses', href: '/uses' },
     { type: 'page', title: 'agent setup kit', href: '/agents' },
+    { type: 'page', title: 'components', href: '/components' },
     ...blog
       .filter((p) => p.data.published !== false)
       .map((p) => ({

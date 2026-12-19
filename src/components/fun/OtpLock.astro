@@ -1,0 +1,20 @@
+---
+import './otp-lock.css';
+import { otpLockHtml } from './otp-lock';
+
+interface Props {
+  /** Demo only: the lock checks the code itself. In real use, listen for `otpcomplete` and call `unlock()` or `reject()`. */
+  code?: string;
+}
+const { code } = Astro.props;
+---
+
+<div class="ol" data-code={code} set:html={otpLockHtml()} />
+
+<script>
+  import { setupOtpLock } from './otp-lock';
+
+  const init = () => document.querySelectorAll<HTMLElement>('.ol').forEach(setupOtpLock);
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
