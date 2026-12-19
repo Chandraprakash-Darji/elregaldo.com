@@ -1,4 +1,5 @@
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
 import sitemap from '@astrojs/sitemap';
 import tailwind from '@astrojs/tailwind';
 import cloudflare from '@astrojs/cloudflare';
@@ -25,6 +26,14 @@ export default defineConfig({
     '/snippet/[slug]': '/writing/[slug]',
   },
 
+  // Astro 7's default processor (satteri) skips remark/rehype plugins, so the blog keeps unified.
+  markdown: {
+    processor: unified({
+      remarkPlugins: [remarkGfm],
+      rehypePlugins: [rehypeSlug, [rehypeAutolinkHeadings, { behavior: 'append' }]],
+    }),
+  },
+
   fonts: [
     {
       provider: fontProviders.fontsource(),
@@ -46,11 +55,6 @@ export default defineConfig({
 
   integrations: [
     mdx({
-      remarkPlugins: [remarkGfm],
-      rehypePlugins: [
-        rehypeSlug,
-        [rehypeAutolinkHeadings, { behavior: 'append' }],
-      ],
       shikiConfig: {
         themes: { light: 'github-light', dark: 'github-dark' },
         defaultColor: false,

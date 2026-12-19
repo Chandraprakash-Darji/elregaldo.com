@@ -18,18 +18,19 @@
     "format": "oxfmt --check"
   },
   "dependencies": {
-    "@astrojs/check": "^0.9.9",
-    "@astrojs/cloudflare": "^13",
-    "@astrojs/mdx": "^5.0.4",
-    "@astrojs/rss": "^4.0.18",
-    "@astrojs/sitemap": "^3.7.2",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/markdown-remark": "^7.3.0",
+    "@astrojs/mdx": "^8",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/tailwind": "^6.0.2",
     "@tailwindcss/typography": "^0.5.19",
     "@ui-sdk/core": "^0.1.0-beta.26",
     "@unpic/astro": "^1.0.2",
     "@yeskunall/astro-umami": "0.0.8",
-    "astro": "^6.3",
-    "astro-og-canvas": "^0.11.1",
+    "astro": "^7.5.2",
+    "astro-og-canvas": "^0.13.3",
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "nanoid": "^5.0.7",
@@ -43,19 +44,22 @@
     "tailwindcss-animate": "^1.0.7",
     "unist-util-visit": "^5.0.0",
     "wrangler": "^4",
-    "zod": "^3.23.8"
+    "zod": "^4"
   },
   "devDependencies": {
-    "@types/node": "20.11.0",
+    "@types/node": "^22",
     "@types/react": "^19.3.4",
     "@types/umami": "^2.10.1",
     "@typescript/native-preview": "^7.0.0-dev.20260527.2",
     "autoprefixer": "^10.4.19",
     "jsdom": "^24.1.0",
-    "oxfmt": "^0.52.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.67.0",
     "postcss": "^8.4.38",
     "tailwindcss": "^3.4.3",
-    "vitest": "^1.6.0"
+    "vitest": "^5"
+  },
+  "overrides": {
+    "postcss-selector-parser": "^6.1.5"
   }
 }
