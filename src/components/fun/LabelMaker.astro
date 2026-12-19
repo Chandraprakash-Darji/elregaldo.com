@@ -14,7 +14,8 @@ const { name, tags } = Astro.props;
 <script>
   import { setupLabelMaker } from './label-maker';
 
-  const init = () => document.querySelectorAll<HTMLElement>('.lm').forEach(setupLabelMaker);
+  const init = () =>
+    document.querySelectorAll<HTMLElement>('.lm').forEach(setupLabelMaker);
   init();
   document.addEventListener('astro:page-load', init);
 </script>

@@ -11,19 +11,76 @@ const button =
   'absolute z-10 flex items-center justify-center border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground';
 ---
 
-<script is:inline type="application/json" id="frames-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
-<div id="frames-lightbox" style="display:none" class="fixed inset-0 z-50 flex items-center justify-center bg-background/90">
-  <button data-close class={`${button} top-4 right-4 h-9 w-9`} aria-label="Close">
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1l12 12M13 1L1 13"></path></svg>
+<script
+  is:inline
+  type="application/json"
+  id="frames-data"
+  set:html={JSON.stringify(data).replace(/</g, '\\u003c')}
+/>
+<div
+  id="frames-lightbox"
+  style="display: none"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-background/90"
+>
+  <button
+    data-close
+    class={`${button} top-4 right-4 h-9 w-9`}
+    aria-label="Close"
+  >
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="M1 1l12 12M13 1L1 13"></path>
+    </svg>
   </button>
-  <button data-step="-1" class={`${button} left-4 h-10 w-10`} aria-label="Previous">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2L4 8l6 6"></path></svg>
+  <button
+    data-step="-1"
+    class={`${button} left-4 h-10 w-10`}
+    aria-label="Previous"
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="M10 2L4 8l6 6"></path>
+    </svg>
   </button>
   <button data-step="1" class={`${button} right-4 h-10 w-10`} aria-label="Next">
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2l6 6-6 6"></path></svg>
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="M6 2l6 6-6 6"></path>
+    </svg>
   </button>
-  <button data-download class="absolute bottom-4 right-4 z-10 flex h-9 items-center gap-1.5 border border-border px-3 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground" aria-label="Download">
-    <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 1v8M2 6l4 4 4-4M1 11h10"></path></svg>
+  <button
+    data-download
+    class="absolute bottom-4 right-4 z-10 flex h-9 items-center gap-1.5 border border-border px-3 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
+    aria-label="Download"
+  >
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <path d="M6 1v8M2 6l4 4 4-4M1 11h10"></path>
+    </svg>
     download
   </button>
   <div class="absolute bottom-4 left-4 z-10 font-mono text-xs text-muted-foreground">
@@ -35,16 +92,23 @@ const button =
 
 <script>
   type Frame = { url: string; alt?: string; pathname: string };
-  type Umami = { umami?: { track: (event: string, data?: Record<string, string>) => void } };
+  type Umami = {
+    umami?: { track: (event: string, data?: Record<string, string>) => void };
+  };
 
   let open = false;
   let index = 0;
   const box = () => document.getElementById('frames-lightbox');
-  const images = (): Frame[] => JSON.parse(document.getElementById('frames-data')?.textContent || '[]');
+  const images = (): Frame[] =>
+    JSON.parse(document.getElementById('frames-data')?.textContent || '[]');
 
   // Walk frames in the grid's on-screen order, which the shuffle button changes.
   function order(count: number) {
-    const o = [...document.querySelectorAll<HTMLElement>('[data-frames-grid] > [data-i]')].map((el) => Number(el.dataset.i));
+    const o = [
+      ...document.querySelectorAll<HTMLElement>(
+        '[data-frames-grid] > [data-i]',
+      ),
+    ].map((el) => Number(el.dataset.i));
     return o.length === count ? o : [...Array(count).keys()];
   }
 
@@ -61,7 +125,8 @@ const button =
     const img = el.querySelector('img')!;
     img.src = current.url;
     img.alt = current.alt ?? '';
-    el.querySelector('[data-counter]')!.textContent = `${order(all.length).indexOf(index) + 1} / ${all.length}`;
+    el.querySelector('[data-counter]')!.textContent =
+      `${order(all.length).indexOf(index) + 1} / ${all.length}`;
     const alt = el.querySelector<HTMLElement>('[data-alt]')!;
     alt.textContent = current.alt ?? '';
     alt.hidden = !current.alt;
@@ -78,7 +143,10 @@ const button =
     open = false;
     const el = box();
     if (!el || el.style.display === 'none') return render();
-    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-out' }).finished.then(() => {
+    el.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 150,
+      easing: 'ease-out',
+    }).finished.then(() => {
       if (!open) render();
     });
   }
@@ -86,7 +154,9 @@ const button =
   async function download() {
     const img = images()[index];
     if (!img) return;
-    (window as Window & Umami).umami?.track('frame-download', { frame: img.pathname });
+    (window as Window & Umami).umami?.track('frame-download', {
+      frame: img.pathname,
+    });
     try {
       const res = await fetch(img.url, { mode: 'cors' });
       const blobUrl = URL.createObjectURL(await res.blob());
@@ -103,10 +173,14 @@ const button =
   }
 
   // The grid buttons call this from their onclick attribute, and the page opens ?photoId= through it.
-  (window as Window & { __openFramesLightbox?: (i: number) => void }).__openFramesLightbox = (i: number) => {
+  (
+    window as Window & { __openFramesLightbox?: (i: number) => void }
+  ).__openFramesLightbox = (i: number) => {
     index = i;
     open = true;
-    box()?.getAnimations().forEach((a) => a.cancel());
+    box()
+      ?.getAnimations()
+      .forEach((a) => a.cancel());
     render();
   };
 
@@ -153,7 +227,9 @@ const button =
   }
   @media (prefers-reduced-motion: no-preference) {
     [data-photo] {
-      transition: opacity 250ms var(--ease-out), scale 250ms var(--ease-out);
+      transition:
+        opacity 250ms var(--ease-out),
+        scale 250ms var(--ease-out);
     }
     @starting-style {
       [data-photo] {

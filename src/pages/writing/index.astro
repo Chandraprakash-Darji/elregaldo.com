@@ -7,7 +7,9 @@ import { formatPostDate } from '../../lib/utils';
 
 const posts = (await getCollection('blog'))
   .filter((p) => import.meta.env.DEV || p.data.published !== false) // drafts listed in dev only
-  .toSorted((a, b) => (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''));
+  .toSorted((a, b) =>
+    (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''),
+  );
 
 const years = new Map<string, typeof posts>();
 for (const p of posts) {
@@ -32,7 +34,9 @@ for (const p of posts) {
       <section>
         <h2 class="mb-2 flex items-baseline gap-3 font-mono text-xs text-muted-foreground">
           <span class="text-sm font-medium text-foreground">{year}</span>
-          <span>{list.length} {list.length === 1 ? 'post' : 'posts'}</span>
+          <span>
+            {list.length} {list.length === 1 ? 'post' : 'posts'}
+          </span>
         </h2>
         <ul class="-mx-3">
           {list.map((p) => {
@@ -46,19 +50,30 @@ for (const p of posts) {
                   onclick={`window.umami?.track('card-click',{collection:'blog',slug:'${slug}'})`}
                 >
                   <div class="min-w-0 flex-1">
-                    <span style={`view-transition-name: ${postTransitionName(p.data.title)}`} class="block font-medium text-foreground">
+                    <span
+                      style={`view-transition-name: ${postTransitionName(p.data.title)}`}
+                      class="block font-medium text-foreground"
+                    >
                       {p.data.title}
                     </span>
-                    {p.data.description && <p class="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{p.data.description}</p>}
+                    {p.data.description && (
+                      <p class="mt-0.5 line-clamp-1 text-sm text-muted-foreground">
+                        {p.data.description}
+                      </p>
+                    )}
                     {cats.length > 0 && (
                       <div class="mt-2 flex flex-wrap gap-1.5">
                         {cats.slice(0, 3).map((c) => (
-                          <span class="rounded-md border border-border bg-muted/40 px-1.5 font-mono text-[11px] leading-5 text-muted-foreground">{c.name.toLowerCase()}</span>
+                          <span class="rounded-md border border-border bg-muted/40 px-1.5 font-mono text-[11px] leading-5 text-muted-foreground">
+                            {c.name.toLowerCase()}
+                          </span>
                         ))}
                       </div>
                     )}
                   </div>
-                  <span class="shrink-0 pt-0.5 font-mono text-xs text-muted-foreground/60">{formatPostDate(p.data.publishedAt).replace(/, \d{4}$/, '')}</span>
+                  <span class="shrink-0 pt-0.5 font-mono text-xs text-muted-foreground/60">
+                    {formatPostDate(p.data.publishedAt).replace(/, \d{4}$/, '')}
+                  </span>
                 </a>
               </li>
             );

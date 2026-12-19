@@ -17,10 +17,18 @@ export function pixelArt(seed: number) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-  const int = (min: number, max: number) => min + Math.floor(rand() * (max - min + 1));
+  const int = (min: number, max: number) =>
+    min + Math.floor(rand() * (max - min + 1));
 
   /** A ridge from a random walk, drawn as a staircase so it stays crisp. `bottom` is where the fill ends. */
-  const ridge = (width: number, bottom: number, step: number, start: number, min: number, max: number) => {
+  const ridge = (
+    width: number,
+    bottom: number,
+    step: number,
+    start: number,
+    min: number,
+    max: number,
+  ) => {
     let h = start;
     const tops: number[] = [];
     let d = `M0 ${bottom}`;

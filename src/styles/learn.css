@@ -964,7 +964,8 @@
   box-shadow: 0 0 0 100vmax hsl(var(--background));
   clip-path: inset(0 -100vmax);
   border-bottom: 1px solid hsl(var(--border));
-  border-image: linear-gradient(hsl(var(--border)), hsl(var(--border))) 1 / 0 0 1px 0 / 0 100vmax;
+  border-image: linear-gradient(hsl(var(--border)), hsl(var(--border))) 1 / 0 0
+    1px 0 / 0 100vmax;
 }
 .js-readbar-home {
   font-family: var(--font-geist-mono), monospace;

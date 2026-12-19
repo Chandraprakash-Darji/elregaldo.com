@@ -11,7 +11,9 @@ const { collection } = Astro.props;
 const posts = await getCollection(collection);
 const recent = posts
   .filter((p) => p.data.published !== false)
-  .toSorted((a, b) => b.data.publishedAt?.localeCompare(a.data.publishedAt ?? '') ?? 0)
+  .toSorted(
+    (a, b) => b.data.publishedAt?.localeCompare(a.data.publishedAt ?? '') ?? 0,
+  )
   .slice(0, 3);
 ---
 
@@ -26,9 +28,20 @@ const recent = posts
       >
         <span class="min-w-0 truncate">
           <span class="text-muted-foreground/60">{date}</span>{' '}
-          <span style={`view-transition-name: ${postTransitionName(post.data.title)}`} class="font-medium text-foreground transition-colors group-hover:text-foreground">{post.data.title}</span>
+          <span
+            style={`view-transition-name: ${postTransitionName(post.data.title)}`}
+            class="font-medium text-foreground transition-colors group-hover:text-foreground"
+          >
+            {post.data.title}
+          </span>
         </span>
-        <svg class="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg
+          class="h-3 w-3 shrink-0 transition-transform group-hover:translate-x-0.5"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
           <path d="M5 12h14m-7-7 7 7-7 7" />
         </svg>
       </a>

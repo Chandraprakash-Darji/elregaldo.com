@@ -1,11 +1,21 @@
 import { Worker } from 'node:worker_threads';
 
-const entities: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+const entities: Record<string, string> = {
+  lt: '<',
+  gt: '>',
+  amp: '&',
+  quot: '"',
+  apos: "'",
+};
 const decode = (text: string) =>
   text.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (match, code: string) =>
     code[0] !== '#'
       ? (entities[code] ?? match)
-      : String.fromCodePoint(code[1] === 'x' || code[1] === 'X' ? parseInt(code.slice(2), 16) : Number(code.slice(1))),
+      : String.fromCodePoint(
+          code[1] === 'x' || code[1] === 'X'
+            ? parseInt(code.slice(2), 16)
+            : Number(code.slice(1)),
+        ),
   );
 
 /**
@@ -13,9 +23,11 @@ const decode = (text: string) =>
  * Markdown, so it always lines up with the <pre> elements that get Run buttons.
  */
 export const codeBlocks = (html: string) =>
-  [...html.matchAll(/<pre[^>]*data-language="(?:js|javascript)"[^>]*>([\s\S]*?)<\/pre>/g)].map((match) =>
-    decode(match[1].replace(/<[^>]+>/g, '')),
-  );
+  [
+    ...html.matchAll(
+      /<pre[^>]*data-language="(?:js|javascript)"[^>]*>([\s\S]*?)<\/pre>/g,
+    ),
+  ].map((match) => decode(match[1].replace(/<[^>]+>/g, '')));
 
 // Runs in its own thread so a block's stray promise rejections can't reach the build process.
 // Timers fire immediately here, so the check stays fast.

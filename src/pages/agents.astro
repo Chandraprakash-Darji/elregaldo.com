@@ -50,19 +50,27 @@ const configs: ConfigFile[] = [
 
     <section class="space-y-3 text-sm text-muted-foreground">
       <p>
-        the loop is simple: rules the agent reads every time, a pass that makes it finish what it skipped, and a gate
-        nothing gets past. then a human reads the diff.
+        the loop is simple: rules the agent reads every time, a pass that makes
+        it finish what it skipped, and a gate nothing gets past. then a human
+        reads the diff.
       </p>
       <p>
         the story and the numbers are in
-        <a class="underline" href="/writing/1006-commits-in-100-days-90-percent-agents">1,006 commits in 100 days</a>.
+        <a
+          class="underline"
+          href="/writing/1006-commits-in-100-days-90-percent-agents"
+        >
+          1,006 commits in 100 days
+        </a>
+        .
       </p>
     </section>
 
     <ConfigFiles dir="agents" configs={configs} />
 
     <p class="border-t border-border pt-8 font-mono text-xs text-muted-foreground">
-      read a file before you run it. the pre-push hook replaces any hook you already have at that path.
+      read a file before you run it. the pre-push hook replaces any hook you
+      already have at that path.
     </p>
   </div>
 </BaseLayout>

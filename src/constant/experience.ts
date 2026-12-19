@@ -11,8 +11,22 @@ export type Role = {
 };
 
 export const experience: Role[] = [
-  { company: 'Pixelwand', href: 'https://www.pixelwand.io', logo: '/experience/pixelwand.webp', title: 'software engineer', type: 'full-time', start: [2022, 8] },
-  { company: 'Timebase', href: 'https://www.timebasehq.com', logo: '/experience/timebase.webp', title: 'software engineer', type: 'full-time', start: [2021, 1] },
+  {
+    company: 'Pixelwand',
+    href: 'https://www.pixelwand.io',
+    logo: '/experience/pixelwand.webp',
+    title: 'software engineer',
+    type: 'full-time',
+    start: [2022, 8],
+  },
+  {
+    company: 'Timebase',
+    href: 'https://www.timebasehq.com',
+    logo: '/experience/timebase.webp',
+    title: 'software engineer',
+    type: 'full-time',
+    start: [2021, 1],
+  },
   {
     company: 'ValueMetrix',
     href: 'https://www.timebasehq.com/work/valuemetrix',
@@ -25,14 +39,33 @@ export const experience: Role[] = [
   },
 ];
 
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-export const formatMonth = ([y, m]: [number, number]) => `${MONTHS[m - 1]} ${y}`;
+const MONTHS = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+];
+export const formatMonth = ([y, m]: [number, number]) =>
+  `${MONTHS[m - 1]} ${y}`;
 
 /** "4 yrs 4 mos", counted like LinkedIn/X: a finished role includes its last month. */
 export function tenure(role: Role, now = new Date()) {
   const [ey, em] = role.end ?? [now.getFullYear(), now.getMonth() + 1];
-  const months = (ey - role.start[0]) * 12 + (em - role.start[1]) + (role.end ? 1 : 0);
+  const months =
+    (ey - role.start[0]) * 12 + (em - role.start[1]) + (role.end ? 1 : 0);
   const y = Math.floor(months / 12);
   const m = months % 12;
-  return [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`].filter(Boolean).join(' ') || '1 mo';
+  return (
+    [y && `${y} yr${y > 1 ? 's' : ''}`, m && `${m} mo${m > 1 ? 's' : ''}`]
+      .filter(Boolean)
+      .join(' ') || '1 mo'
+  );
 }

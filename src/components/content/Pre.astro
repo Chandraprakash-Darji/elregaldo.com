@@ -23,13 +23,21 @@ const languages: Record<string, { label: string; logo?: LogoName }> = {
   shell: { label: 'shell', logo: 'gnubash' },
   dockerfile: { label: 'dockerfile', logo: 'docker' },
 };
-const lang = String((rest as Record<string, unknown>)['data-language'] ?? 'plaintext');
-const { label, logo } = languages[lang] ?? { label: lang === 'plaintext' ? 'text' : lang };
+const lang = String(
+  (rest as Record<string, unknown>)['data-language'] ?? 'plaintext',
+);
+const { label, logo } = languages[lang] ?? {
+  label: lang === 'plaintext' ? 'text' : lang,
+};
 ---
 
 <figure class="code-frame" data-lang={lang}>
   <figcaption class="code-frame-bar">
-    <span class="code-frame-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="code-frame-dots" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
     {logo && <Logo name={logo} class="h-3 w-3" />}
     <span>{label}</span>
   </figcaption>

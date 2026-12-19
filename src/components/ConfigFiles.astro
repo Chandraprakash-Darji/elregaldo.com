@@ -30,19 +30,46 @@ const items = configs.map((c) => ({
 ---
 
 {items.map((c) => (
-  <section class="space-y-3 rounded-2xl border border-border p-4 sm:p-5" id={c.file}>
-    <h2 class="flex items-baseline justify-between gap-3 text-lg font-medium tracking-tight">{c.title}<span class="font-mono text-xs font-normal text-muted-foreground">{c.file}</span></h2>
+  <section
+    class="space-y-3 rounded-2xl border border-border p-4 sm:p-5"
+    id={c.file}
+  >
+    <h2 class="flex items-baseline justify-between gap-3 text-lg font-medium tracking-tight">
+      {c.title}
+      <span class="font-mono text-xs font-normal text-muted-foreground">
+        {c.file}
+      </span>
+    </h2>
     <p class="text-sm text-muted-foreground">{c.text}</p>
     <div class="flex items-center gap-2 rounded-lg border border-border bg-muted/30 px-3 py-2 font-mono text-xs">
-      <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">{c.curl}</code>
-      <button type="button" data-copy={c.curl} data-umami-event="config-copy" data-umami-event-file={`${dir}/${c.file}`} class="shrink-0 rounded-md border border-border bg-background px-2 py-0.5 text-muted-foreground transition-colors hover:text-foreground">copy</button>
+      <code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap">
+        {c.curl}
+      </code>
+      <button
+        type="button"
+        data-copy={c.curl}
+        data-umami-event="config-copy"
+        data-umami-event-file={`${dir}/${c.file}`}
+        class="shrink-0 rounded-md border border-border bg-background px-2 py-0.5 text-muted-foreground transition-colors hover:text-foreground"
+      >
+        copy
+      </button>
     </div>
     <details class="config-code group">
       <summary class="cursor-pointer font-mono text-xs text-muted-foreground hover:text-foreground">
-        {c.file} <span class="group-open:hidden">(show)</span><span class="hidden group-open:inline">(hide)</span>
+        {c.file} <span class="group-open:hidden">(show)</span>
+        <span class="hidden group-open:inline">(hide)</span>
       </summary>
       <div class="relative mt-2">
-        <button type="button" data-copy={c.code} data-umami-event="config-copy" data-umami-event-file={`${dir}/${c.file}`} class="absolute right-2 top-2 z-10 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">copy</button>
+        <button
+          type="button"
+          data-copy={c.code}
+          data-umami-event="config-copy"
+          data-umami-event-file={`${dir}/${c.file}`}
+          class="absolute right-2 top-2 z-10 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          copy
+        </button>
         <div class="max-h-[32rem] overflow-auto rounded-lg text-xs">
           <Code code={c.code} lang={c.lang} theme="poimandres" />
         </div>
@@ -53,7 +80,9 @@ const items = configs.map((c) => ({
 
 <script>
   document.addEventListener('click', async (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
+      '[data-copy]',
+    );
     if (!btn) return;
     try {
       await navigator.clipboard.writeText(btn.dataset.copy ?? '');
@@ -74,7 +103,10 @@ const items = configs.map((c) => ({
     height: 0;
     opacity: 0;
     overflow: clip;
-    transition: height 250ms var(--ease-out), opacity 250ms var(--ease-out), content-visibility 250ms allow-discrete;
+    transition:
+      height 250ms var(--ease-out),
+      opacity 250ms var(--ease-out),
+      content-visibility 250ms allow-discrete;
   }
   .config-code[open]::details-content {
     height: auto;
@@ -82,7 +114,9 @@ const items = configs.map((c) => ({
   }
   @media (prefers-reduced-motion: reduce) {
     .config-code::details-content {
-      transition: opacity 250ms var(--ease-out), content-visibility 250ms allow-discrete;
+      transition:
+        opacity 250ms var(--ease-out),
+        content-visibility 250ms allow-discrete;
     }
   }
 </style>

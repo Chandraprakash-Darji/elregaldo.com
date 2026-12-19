@@ -17,7 +17,9 @@ test('serialized formatter runs standalone and code cannot close the script tag'
   const doc = runnerDoc('console.log("</script><b>")', 'id');
   expect(doc).not.toContain('</script><b>');
   const boot = doc.slice(doc.indexOf('<script>') + 8, doc.indexOf('</script>'));
-  const format = new Function(`${boot.slice(0, boot.indexOf('const send'))}; return format;`)();
+  const format = new Function(
+    `${boot.slice(0, boot.indexOf('const send'))}; return format;`,
+  )();
   expect(format({ n: [1, 2] })).toBe('{n: [1, 2]}');
 });
 

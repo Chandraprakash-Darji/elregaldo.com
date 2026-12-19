@@ -11,7 +11,17 @@ const button =
   'group disabled:cursor-disabled inline-flex items-center justify-center whitespace-nowrap text-sm font-normal ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground h-9 rounded-md px-3';
 ---
 
-<div role="group" data-slot="button-group" class="flex w-fit items-stretch [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none mt-5">
-  <a href={repository} target="_blank" rel="noopener noreferrer" class={button}>Repository</a>
-  {support && <a href={support} target="_blank" rel="noopener noreferrer" class={button}>Support {project}</a>}
+<div
+  role="group"
+  data-slot="button-group"
+  class="flex w-fit items-stretch [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none mt-5"
+>
+  <a href={repository} target="_blank" rel="noopener noreferrer" class={button}>
+    Repository
+  </a>
+  {support && (
+    <a href={support} target="_blank" rel="noopener noreferrer" class={button}>
+      Support {project}
+    </a>
+  )}
 </div>

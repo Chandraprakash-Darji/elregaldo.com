@@ -25,7 +25,8 @@ const pages: Record<string, { title: string; description?: string }> = {
   },
   about: {
     title: 'About',
-    description: 'Software systems designer. Architecture, DevOps & distributed systems.',
+    description:
+      'Software systems designer. Architecture, DevOps & distributed systems.',
   },
   uses: {
     title: 'Uses',
@@ -33,7 +34,8 @@ const pages: Record<string, { title: string; description?: string }> = {
   },
   agents: {
     title: 'Agent setup kit',
-    description: 'AGENTS.md template, finish-pass prompt and pre-push gate. free.',
+    description:
+      'AGENTS.md template, finish-pass prompt and pre-push gate. free.',
   },
   frames: {
     title: 'Frames',
@@ -63,7 +65,8 @@ for (const post of projectPosts) {
 
 pages['learn/javascript'] = {
   title: 'Learn JavaScript',
-  description: 'An interactive guide: runnable examples, 7 chapters, one idea at a time.',
+  description:
+    'An interactive guide: runnable examples, 7 chapters, one idea at a time.',
 };
 for (const lesson of lessons) {
   pages[`learn/javascript/${lesson.slug}`] = {

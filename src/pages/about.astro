@@ -5,7 +5,12 @@ import LogoChip from '../components/LogoChip.astro';
 import { social } from '../constant/social';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
-const links = social.map((s) => ({ href: s.url, label: s.label.toLowerCase(), path: s.path, event: s.name.toLowerCase() }));
+const links = social.map((s) => ({
+  href: s.url,
+  label: s.label.toLowerCase(),
+  path: s.path,
+  event: s.name.toLowerCase(),
+}));
 ---
 
 <BaseLayout
@@ -34,38 +39,63 @@ const links = social.map((s) => ({ href: s.url, label: s.label.toLowerCase(), pa
               data-umami-event="about-link"
               data-umami-event-name={l.event}
             >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={l.path} /></svg>
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d={l.path} />
+              </svg>
             </a>
           ))}
         </div>
       </div>
       <div class="mt-5 flex flex-wrap items-end gap-x-4 gap-y-1">
-        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{siteConfig.author.name}</h1>
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+          {siteConfig.author.name}
+        </h1>
         <span class="hand-note mb-1">hi, i'm chandra</span>
       </div>
-      <p class="mt-2 font-mono text-xs text-muted-foreground">software systems designer. architecture, devops & distributed systems.</p>
+      <p class="mt-2 font-mono text-xs text-muted-foreground">
+        software systems designer. architecture, devops & distributed systems.
+      </p>
     </header>
 
     <figure class="rounded-2xl border border-border bg-muted/30 px-5 py-4">
-      <blockquote class="font-hand text-2xl leading-snug">"Simplicity is prerequisite for reliability."</blockquote>
-      <figcaption class="mt-1 font-mono text-xs text-muted-foreground">Edsger W. Dijkstra</figcaption>
+      <blockquote class="font-hand text-2xl leading-snug">
+        "Simplicity is prerequisite for reliability."
+      </blockquote>
+      <figcaption class="mt-1 font-mono text-xs text-muted-foreground">
+        Edsger W. Dijkstra
+      </figcaption>
     </figure>
 
     <section class="space-y-5 leading-relaxed text-muted-foreground">
       <p class="text-foreground">
-        infrastructure doesn't negotiate. it works or it doesn't. the middle ground is just a failure you haven't found yet.
+        infrastructure doesn't negotiate. it works or it doesn't. the middle
+        ground is just a failure you haven't found yet.
       </p>
 
       <p>
-        i don't follow the hype cycle. new tool drops, everyone rewrites, half the teams regret it six months later. i've watched this loop enough times to just wait. boring tech is reliable tech: <LogoChip name="postgresql" label="postgres" /> over the exotic store, queues before microservices, observability before you think you need it.
+        i don't follow the hype cycle. new tool drops, everyone rewrites, half
+        the teams regret it six months later. i've watched this loop enough
+        times to just wait. boring tech is reliable tech:{' '}
+        <LogoChip name="postgresql" label="postgres" /> over the exotic store,
+        queues before microservices, observability before you think you need it.
       </p>
 
       <p>
-        i run marathons. the pacing carries over: you don't sprint the whole race, and a bad mile doesn't mean you quit. a broken deploy is the same. you fix it and go again.
+        i run marathons. the pacing carries over: you don't sprint the whole
+        race, and a bad mile doesn't mean you quit. a broken deploy is the same.
+        you fix it and go again.
       </p>
 
       <p>
-        i write about pipelines i've built, scaled, and occasionally broken. the goal is to understand failures well enough not to repeat them. postmortems are more useful than perfect systems. perfect systems don't exist.
+        i write about pipelines i've built, scaled, and occasionally broken. the
+        goal is to understand failures well enough not to repeat them.
+        postmortems are more useful than perfect systems. perfect systems don't
+        exist.
       </p>
     </section>
 
@@ -73,12 +103,36 @@ const links = social.map((s) => ({ href: s.url, label: s.label.toLowerCase(), pa
       <h2 class="mb-3 text-base font-medium md:text-base">where to go next</h2>
       <div class="grid gap-2 sm:grid-cols-2">
         {[
-          { href: '/projects', title: 'projects', text: 'what i built, starting with brick' },
-          { href: '/writing', title: 'writing', text: 'the notes behind the decisions' },
-          { href: '/learn/javascript', title: 'js recap', text: 'a free javascript guide' },
-          { href: '/uses', title: 'uses', text: 'my tools, with copy-ready configs' },
-          { href: '/contact', title: 'contact', text: 'freelance work, or just say hi' },
-          { href: 'https://github.com/Chandraprakash-Darji/dotfiles', title: 'dotfiles', text: 'nvim, fish and the rest' },
+          {
+            href: '/projects',
+            title: 'projects',
+            text: 'what i built, starting with brick',
+          },
+          {
+            href: '/writing',
+            title: 'writing',
+            text: 'the notes behind the decisions',
+          },
+          {
+            href: '/learn/javascript',
+            title: 'js recap',
+            text: 'a free javascript guide',
+          },
+          {
+            href: '/uses',
+            title: 'uses',
+            text: 'my tools, with copy-ready configs',
+          },
+          {
+            href: '/contact',
+            title: 'contact',
+            text: 'freelance work, or just say hi',
+          },
+          {
+            href: 'https://github.com/Chandraprakash-Darji/dotfiles',
+            title: 'dotfiles',
+            text: 'nvim, fish and the rest',
+          },
         ].map((l) => (
           <a
             href={l.href}
@@ -89,9 +143,16 @@ const links = social.map((s) => ({ href: s.url, label: s.label.toLowerCase(), pa
           >
             <span class="min-w-0">
               <span class="block text-sm font-medium">{l.title}</span>
-              <span class="block truncate text-xs text-muted-foreground">{l.text}</span>
+              <span class="block truncate text-xs text-muted-foreground">
+                {l.text}
+              </span>
             </span>
-            <span aria-hidden="true" class="text-muted-foreground transition-transform group-hover:translate-x-0.5">→</span>
+            <span
+              aria-hidden="true"
+              class="text-muted-foreground transition-transform group-hover:translate-x-0.5"
+            >
+              →
+            </span>
           </a>
         ))}
       </div>

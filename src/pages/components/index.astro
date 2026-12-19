@@ -4,16 +4,30 @@ import PageHeader from '../../components/PageHeader.astro';
 import { components } from '../../lib/components';
 ---
 
-<BaseLayout title="Components | Chandraprakash Darji" description="Playful UI components: ordinary inputs built as physical objects you can touch.">
+<BaseLayout
+  title="Components | Chandraprakash Darji"
+  description="Playful UI components: ordinary inputs built as physical objects you can touch."
+>
   <div class="layout space-y-10 py-16">
-    <PageHeader title="Components" note="inputs you can touch" description="ordinary form inputs, built as physical objects. each one is a real, accessible input underneath." />
+    <PageHeader
+      title="Components"
+      note="inputs you can touch"
+      description="ordinary form inputs, built as physical objects. each one is a real, accessible input underneath."
+    />
     <ul class="-mx-3 flex flex-col">
       {components.map((c) => (
         <li>
-          <a href={`/components/${c.slug}`} class="group flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-muted/50">
+          <a
+            href={`/components/${c.slug}`}
+            class="group flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-muted/50"
+          >
             <div class="min-w-0 flex-1">
-              <span class="truncate font-medium text-foreground">{c.title}</span>
-              <p class="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{c.description}</p>
+              <span class="truncate font-medium text-foreground">
+                {c.title}
+              </span>
+              <p class="mt-0.5 line-clamp-1 text-sm text-muted-foreground">
+                {c.description}
+              </p>
             </div>
           </a>
         </li>

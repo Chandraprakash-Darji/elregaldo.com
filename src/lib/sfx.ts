@@ -27,7 +27,14 @@ interface Click {
   at?: number;
 }
 
-export function click({ freq = 3000, decay = 0.03, gain = 0.25, thump = 0, ring = 0, at = 0 }: Click = {}) {
+export function click({
+  freq = 3000,
+  decay = 0.03,
+  gain = 0.25,
+  thump = 0,
+  ring = 0,
+  at = 0,
+}: Click = {}) {
   try {
     const ac = audio();
     const t = ac.currentTime + at;
@@ -55,7 +62,8 @@ export function click({ freq = 3000, decay = 0.03, gain = 0.25, thump = 0, ring 
       const o = ac.createOscillator();
       o.type = type;
       o.frequency.setValueAtTime(hz, t);
-      if (type === 'sine') o.frequency.exponentialRampToValueAtTime(hz * 0.55, t + len);
+      if (type === 'sine')
+        o.frequency.exponentialRampToValueAtTime(hz * 0.55, t + len);
       const og = ac.createGain();
       og.gain.setValueAtTime(level, t);
       og.gain.exponentialRampToValueAtTime(0.0001, t + len);

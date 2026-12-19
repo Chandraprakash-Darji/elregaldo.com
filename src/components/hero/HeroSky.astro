@@ -17,9 +17,11 @@ const craters = [
   [-6, 0, 1, 1],
 ].map(([dx, dy, w, h]) => ({ x: moon.x + dx, y: moon.y + dy, w, h }));
 
-const stars = Array.from({ length: 70 }, () => ({ x: int(0, W - 1), y: int(0, 36), twinkle: rand() < 0.18 })).filter(
-  (s) => Math.hypot(s.x - moon.x, s.y - moon.y) > moon.r + 4,
-);
+const stars = Array.from({ length: 70 }, () => ({
+  x: int(0, W - 1),
+  y: int(0, 36),
+  twinkle: rand() < 0.18,
+})).filter((s) => Math.hypot(s.x - moon.x, s.y - moon.y) > moon.r + 4);
 const sparkles = [
   [22, 8],
   [96, 5],
@@ -43,8 +45,16 @@ const clouds = [
 ];
 ---
 
-<div class="sky relative overflow-hidden rounded-2xl border border-border" aria-hidden="true">
-  <svg class="block h-44 w-full sm:h-52" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMid slice" shape-rendering="crispEdges">
+<div
+  class="sky relative overflow-hidden rounded-2xl border border-border"
+  aria-hidden="true"
+>
+  <svg
+    class="block h-44 w-full sm:h-52"
+    viewBox={`0 0 ${W} ${H}`}
+    preserveAspectRatio="xMaxYMid slice"
+    shape-rendering="crispEdges"
+  >
     <defs>
       <linearGradient id="sky-fill" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="var(--sky-a)" />
@@ -54,7 +64,16 @@ const clouds = [
     <rect width={W} height={H} fill="url(#sky-fill)" />
 
     <g class="stars" fill="var(--star)">
-      {stars.map((s) => <rect class:list={[s.twinkle && 'twinkle']} x={s.x} y={s.y} width="1" height="1" style={s.twinkle ? `animation-delay:-${(s.x % 7) * 0.6}s` : undefined} />)}
+      {stars.map((s) => (
+        <rect
+          class:list={[s.twinkle && 'twinkle']}
+          x={s.x}
+          y={s.y}
+          width="1"
+          height="1"
+          style={s.twinkle ? `animation-delay:-${(s.x % 7) * 0.6}s` : undefined}
+        />
+      ))}
       {sparkles.map(([x, y]) => (
         <g class="twinkle" style={`animation-delay:-${x % 5}s`}>
           <rect x={x - 1} y={y} width="3" height="1" />
@@ -63,12 +82,38 @@ const clouds = [
       ))}
     </g>
 
-    <circle cx={moon.x} cy={moon.y} r={moon.r + 7} fill="var(--orb)" opacity="0.08" shape-rendering="auto" />
-    <circle cx={moon.x} cy={moon.y} r={moon.r + 3} fill="var(--orb)" opacity="0.12" shape-rendering="auto" />
-    <g fill="var(--orb)">{disc.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" />)}</g>
-    <g fill="var(--crater)">{craters.map((c) => <rect x={c.x} y={c.y} width={c.w} height={c.h} />)}</g>
+    <circle
+      cx={moon.x}
+      cy={moon.y}
+      r={moon.r + 7}
+      fill="var(--orb)"
+      opacity="0.08"
+      shape-rendering="auto"
+    />
+    <circle
+      cx={moon.x}
+      cy={moon.y}
+      r={moon.r + 3}
+      fill="var(--orb)"
+      opacity="0.12"
+      shape-rendering="auto"
+    />
+    <g fill="var(--orb)">
+      {disc.map((r) => (
+        <rect x={r.x} y={r.y} width={r.w} height="1" />
+      ))}
+    </g>
+    <g fill="var(--crater)">
+      {craters.map((c) => (
+        <rect x={c.x} y={c.y} width={c.w} height={c.h} />
+      ))}
+    </g>
 
-    <g fill="var(--cloud)">{clouds.map(([x, y, w, h]) => <rect class="drift" x={x} y={y} width={w} height={h} />)}</g>
+    <g fill="var(--cloud)">
+      {clouds.map(([x, y, w, h]) => (
+        <rect class="drift" x={x} y={y} width={w} height={h} />
+      ))}
+    </g>
 
     <path d={back.d} fill="var(--mtn-back)" />
     <path d={front.d} fill="var(--mtn-front)" />

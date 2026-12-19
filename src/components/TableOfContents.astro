@@ -1,14 +1,23 @@
 ---
 import type { MarkdownHeading } from 'astro';
 
-interface Props { headings: MarkdownHeading[] }
+interface Props {
+  headings: MarkdownHeading[];
+}
 const { headings } = Astro.props;
-const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] ?? 'w-3';
+const dashWidth = (level: number) =>
+  ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] ?? 'w-3';
 ---
 
 {headings.length > 0 && (
-  <div data-toc class="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 lg:block">
-    <button class="flex flex-col items-end gap-[5px] py-0.5" aria-label="Table of contents">
+  <div
+    data-toc
+    class="fixed right-4 top-1/2 z-40 hidden -translate-y-1/2 lg:block"
+  >
+    <button
+      class="flex flex-col items-end gap-[5px] py-0.5"
+      aria-label="Table of contents"
+    >
       {headings.map((h, i) => (
         <span
           data-slug={h.slug}
@@ -17,7 +26,11 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
         />
       ))}
     </button>
-    <div hidden data-toc-popover class="absolute right-full mr-3 top-1/2 -translate-y-1/2 min-w-48 max-w-64 rounded border border-border bg-background py-2 shadow-lg">
+    <div
+      hidden
+      data-toc-popover
+      class="absolute right-full mr-3 top-1/2 -translate-y-1/2 min-w-48 max-w-64 rounded border border-border bg-background py-2 shadow-lg"
+    >
       <nav>
         <ul>
           {headings.map((h) => (
@@ -27,7 +40,9 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
                 data-slug={h.slug}
                 class="block border-l-2 py-1 pr-4 text-xs transition-colors border-transparent text-muted-foreground hover:text-foreground hover:border-muted-foreground"
                 style={`padding-left:${12 + (h.depth - 1) * 12}px`}
-              >{h.text}</a>
+              >
+                {h.text}
+              </a>
             </li>
           ))}
         </ul>
@@ -40,7 +55,12 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
   const DASH_ON = ['h-[2px]', 'bg-primary'];
   const DASH_OFF = ['bg-muted-foreground/50', 'hover:bg-foreground'];
   const LINK_ON = ['border-primary', 'text-foreground', 'font-medium'];
-  const LINK_OFF = ['border-transparent', 'text-muted-foreground', 'hover:text-foreground', 'hover:border-muted-foreground'];
+  const LINK_OFF = [
+    'border-transparent',
+    'text-muted-foreground',
+    'hover:text-foreground',
+    'hover:border-muted-foreground',
+  ];
 
   document.addEventListener('astro:page-load', () => {
     const root = document.querySelector<HTMLElement>('[data-toc]');
@@ -69,7 +89,8 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
 
     const observer = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) activeId = entry.target.id;
+        for (const entry of entries)
+          if (entry.isIntersecting) activeId = entry.target.id;
         paint();
       },
       { rootMargin: '-80px 0px -60% 0px', threshold: 0 },
@@ -78,10 +99,22 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
       const el = document.getElementById(d.dataset.slug!);
       if (el) observer.observe(el);
     }
-    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+    document.addEventListener(
+      'astro:before-swap',
+      () => observer.disconnect(),
+      { once: true },
+    );
 
     // Staggered entrance.
-    setTimeout(() => dashes.forEach((d) => d.classList.replace('translate-x-4', 'translate-x-0') && d.classList.replace('opacity-0', 'opacity-100')), 200);
+    setTimeout(
+      () =>
+        dashes.forEach(
+          (d) =>
+            d.classList.replace('translate-x-4', 'translate-x-0') &&
+            d.classList.replace('opacity-0', 'opacity-100'),
+        ),
+      200,
+    );
 
     root.addEventListener('mouseenter', () => {
       clearTimeout(timeout);
@@ -94,7 +127,9 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
         paint();
       }, 150);
     });
-    trigger.addEventListener('click', () => setOpen(popover.hasAttribute('hidden')));
+    trigger.addEventListener('click', () =>
+      setOpen(popover.hasAttribute('hidden')),
+    );
     for (const d of dashes) {
       d.addEventListener('mouseenter', () => {
         hoveredId = d.dataset.slug!;
@@ -102,7 +137,9 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
       });
       d.addEventListener('click', (e) => {
         e.stopPropagation();
-        document.getElementById(d.dataset.slug!)?.scrollIntoView({ behavior: 'smooth' });
+        document
+          .getElementById(d.dataset.slug!)
+          ?.scrollIntoView({ behavior: 'smooth' });
       });
     }
     for (const a of links) a.addEventListener('click', () => setOpen(false));
@@ -113,7 +150,10 @@ const dashWidth = (level: number) => ({ 1: 'w-10', 2: 'w-6', 3: 'w-3' })[level] 
   /* Slides in from the dashes it belongs to; closing is instant. `translate`/`scale` compose with the -50% y transform. */
   [data-toc-popover] {
     transform-origin: right center;
-    transition: opacity 150ms var(--ease-out), translate 150ms var(--ease-out), scale 150ms var(--ease-out);
+    transition:
+      opacity 150ms var(--ease-out),
+      translate 150ms var(--ease-out),
+      scale 150ms var(--ease-out);
   }
   @starting-style {
     [data-toc-popover] {

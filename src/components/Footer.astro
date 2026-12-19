@@ -4,7 +4,9 @@ import { links } from '../constant/footer-links';
 import LastShipped from './fun/LastShipped.astro';
 import FooterScene from './FooterScene.astro';
 
-interface Props { wide?: boolean }
+interface Props {
+  wide?: boolean;
+}
 const { wide = false } = Astro.props;
 
 const explore = [
@@ -17,7 +19,11 @@ const explore = [
   { name: 'js recap', href: '/learn/javascript' },
 ];
 const elsewhere = [
-  { name: 'source', href: 'https://github.com/Chandraprakash-Darji/portfolio', event: 'footer-link' },
+  {
+    name: 'source',
+    href: 'https://github.com/Chandraprakash-Darji/portfolio',
+    event: 'footer-link',
+  },
   ...links.map((l) => ({ name: l.name, href: l.href, event: 'footer-link' })),
   { name: 'rss', href: '/rss.xml', event: 'footer-link' },
 ];
@@ -26,67 +32,97 @@ const isExternal = (href: string) => href.startsWith('http');
 
 <footer id="sec-contact" class="mt-24">
   <div class:list={[wide ? 'guide-footer' : 'layout']}>
-  <slot />
-  <div class="grid gap-10 border-t border-border pt-10 sm:grid-cols-[1.6fr_1fr_1fr]">
-    <div class="space-y-4">
-      <p class="font-medium">Chandraprakash Darji</p>
-      <p class="max-w-xs text-sm text-muted-foreground">
-        backends that hold under load, and notes on the decisions behind them. dms are open.
-      </p>
-      <div class="flex gap-1.5">
-        {social.map((s) => (
-          <a
-            href={s.url}
-            {...(isExternal(s.url) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            aria-label={s.label}
-            class="grid h-8 w-8 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            data-umami-event="social-click"
-            data-umami-event-name={s.name.toLowerCase()}
-          >
-            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
-          </a>
-        ))}
+    <slot />
+    <div class="grid gap-10 border-t border-border pt-10 sm:grid-cols-[1.6fr_1fr_1fr]">
+      <div class="space-y-4">
+        <p class="font-medium">Chandraprakash Darji</p>
+        <p class="max-w-xs text-sm text-muted-foreground">
+          backends that hold under load, and notes on the decisions behind them.
+          dms are open.
+        </p>
+        <div class="flex gap-1.5">
+          {social.map((s) => (
+            <a
+              href={s.url}
+              {...(isExternal(s.url)
+                ? { target: '_blank', rel: 'noopener noreferrer' }
+                : {})}
+              aria-label={s.label}
+              class="grid h-8 w-8 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              data-umami-event="social-click"
+              data-umami-event-name={s.name.toLowerCase()}
+            >
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d={s.path} />
+              </svg>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <nav aria-label="Footer">
+        <p class="mb-3 text-sm font-medium">explore</p>
+        <ul class="space-y-2 text-sm text-muted-foreground">
+          {explore.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                class="transition-colors hover:text-foreground"
+                data-umami-event="footer-link"
+                data-umami-event-name={l.name}
+              >
+                {l.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div>
+        <p class="mb-3 text-sm font-medium">elsewhere</p>
+        <ul class="space-y-2 text-sm text-muted-foreground">
+          {elsewhere.map((l) => (
+            <li>
+              <a
+                href={l.href}
+                {...(isExternal(l.href)
+                  ? { target: '_blank', rel: 'noopener noreferrer' }
+                  : {})}
+                class="transition-colors hover:text-foreground"
+                data-umami-event={l.event}
+                data-umami-event-name={l.name}
+              >
+                {l.name}
+                {isExternal(l.href) && (
+                  <span aria-hidden="true" class="ml-0.5 text-xs">
+                    ↗
+                  </span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
 
-    <nav aria-label="Footer">
-      <p class="mb-3 text-sm font-medium">explore</p>
-      <ul class="space-y-2 text-sm text-muted-foreground">
-        {explore.map((l) => (
-          <li><a href={l.href} class="transition-colors hover:text-foreground" data-umami-event="footer-link" data-umami-event-name={l.name}>{l.name}</a></li>
-        ))}
-      </ul>
-    </nav>
-
-    <div>
-      <p class="mb-3 text-sm font-medium">elsewhere</p>
-      <ul class="space-y-2 text-sm text-muted-foreground">
-        {elsewhere.map((l) => (
-          <li>
-            <a
-              href={l.href}
-              {...(isExternal(l.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              class="transition-colors hover:text-foreground"
-              data-umami-event={l.event}
-              data-umami-event-name={l.name}
-            >
-              {l.name}{isExternal(l.href) && <span aria-hidden="true" class="ml-0.5 text-xs">↗</span>}
-            </a>
-          </li>
-        ))}
-      </ul>
+    <div class="mt-10 space-y-1 border-t border-border pt-5">
+      <LastShipped />
     </div>
-  </div>
-
-  <div class="mt-10 space-y-1 border-t border-border pt-5">
-    <LastShipped />
-  </div>
-
   </div>
 
   <FooterScene />
 </footer>
 
 <style>
-  .guide-footer { width:calc(100% - 40px); max-width:984px; margin-left:auto; margin-right:auto; }
+  .guide-footer {
+    width: calc(100% - 40px);
+    max-width: 984px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 </style>

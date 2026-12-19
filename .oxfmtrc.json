@@ -17,5 +17,5 @@
   "importOrderSortSpecifiers": true,
   "printWidth": 80,
   "sortPackageJson": false,
-  "ignorePatterns": ["bun.lock"]
+  "ignorePatterns": ["bun.lock", "src/content/**", "public/**"]
 }

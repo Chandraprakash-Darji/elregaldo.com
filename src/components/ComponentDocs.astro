@@ -11,17 +11,32 @@ interface Props {
 
 const c = components.find((x) => x.slug === Astro.props.slug)!;
 const deps = c.dependencies.join(' ');
-const install = { pnpm: `pnpm add ${deps}`, yarn: `yarn add ${deps}`, npm: `npm install ${deps}`, bun: `bun add ${deps}` };
+const install = {
+  pnpm: `pnpm add ${deps}`,
+  yarn: `yarn add ${deps}`,
+  npm: `npm install ${deps}`,
+  bun: `bun add ${deps}`,
+};
 const names: Record<Framework, string> = { react: 'React', astro: 'Astro' };
-const langOf = (path: string) => path.split('.').pop() as 'tsx' | 'ts' | 'css' | 'astro';
+const langOf = (path: string) =>
+  path.split('.').pop() as 'tsx' | 'ts' | 'css' | 'astro';
 const fws = (Object.keys(c.frameworks) as Framework[]).map((fw) => {
   const url = registryUrl(c.slug, fw);
   return {
     fw,
     name: names[fw],
-    add: { pnpm: `pnpm dlx shadcn@latest add ${url}`, yarn: `yarn dlx shadcn@latest add ${url}`, npm: `npx shadcn@latest add ${url}`, bun: `bunx --bun shadcn@latest add ${url}` },
+    add: {
+      pnpm: `pnpm dlx shadcn@latest add ${url}`,
+      yarn: `yarn dlx shadcn@latest add ${url}`,
+      npm: `npx shadcn@latest add ${url}`,
+      bun: `bunx --bun shadcn@latest add ${url}`,
+    },
     prompt: `Add the ${c.title} component to this ${names[fw]} project. ${url} is a shadcn registry item: install its dependencies (${deps}) with the project's package manager, then write each entry in "files" to its "target" path with the content unchanged. Use it as in the ${names[fw]} usage example on ${siteConfig.url}/components/${c.slug}.`,
-    files: c.frameworks[fw].files.map((f) => ({ target: f.target, code: readFileSync(f.path, 'utf8').trimEnd(), lang: langOf(f.path) })),
+    files: c.frameworks[fw].files.map((f) => ({
+      target: f.target,
+      code: readFileSync(f.path, 'utf8').trimEnd(),
+      lang: langOf(f.path),
+    })),
     usage: c.frameworks[fw].usage,
     usageLang: fw === 'react' ? 'tsx' : 'astro',
   } as const;
@@ -31,10 +46,21 @@ const methods = ['Command', 'Prompt', 'Manual'];
 
 <div class="cd space-y-10">
   <section class="border-y border-border py-4">
-    <h2 class="font-mono text-xs uppercase tracking-wider text-muted-foreground">Dependencies ({c.dependencies.length})</h2>
+    <h2 class="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+      Dependencies ({c.dependencies.length})
+    </h2>
     <ul class="mt-2 flex flex-wrap gap-3">
       {c.dependencies.map((d) => (
-        <li><a href={`https://www.npmjs.com/package/${d}`} target="_blank" rel="noopener noreferrer" class="font-mono text-sm underline decoration-border underline-offset-4 hover:decoration-foreground">{d}</a></li>
+        <li>
+          <a
+            href={`https://www.npmjs.com/package/${d}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-mono text-sm underline decoration-border underline-offset-4 hover:decoration-foreground"
+          >
+            {d}
+          </a>
+        </li>
       ))}
     </ul>
   </section>
@@ -42,16 +68,29 @@ const methods = ['Command', 'Prompt', 'Manual'];
   <section>
     <h2 class="text-xl font-semibold tracking-tight">Features</h2>
     <ul class="mt-4 list-disc space-y-2 pl-5 text-muted-foreground marker:text-border">
-      {c.features.map((f) => <li>{f}</li>)}
+      {c.features.map((f) => (
+        <li>{f}</li>
+      ))}
     </ul>
   </section>
 
   <div data-tabs="framework" class="space-y-10">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <h2 class="text-xl font-semibold tracking-tight">Installation</h2>
-      <div role="tablist" aria-label="Framework" class="inline-flex rounded-xl border border-border bg-muted/30 p-1">
+      <div
+        role="tablist"
+        aria-label="Framework"
+        class="inline-flex rounded-xl border border-border bg-muted/30 p-1"
+      >
         {fws.map((f, i) => (
-          <button type="button" role="tab" data-tab={f.fw} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="rounded-lg px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm">
+          <button
+            type="button"
+            role="tab"
+            data-tab={f.fw}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            class="rounded-lg px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
+          >
             {f.name}
           </button>
         ))}
@@ -59,11 +98,27 @@ const methods = ['Command', 'Prompt', 'Manual'];
     </div>
 
     {fws.map((f, fi) => (
-      <div role="tabpanel" data-panel={f.fw} hidden={fi !== 0} class="space-y-10">
+      <div
+        role="tabpanel"
+        data-panel={f.fw}
+        hidden={fi !== 0}
+        class="space-y-10"
+      >
         <div data-tabs="install-method">
-          <div role="tablist" aria-label="Installation method" class="inline-flex rounded-xl border border-border bg-muted/30 p-1">
+          <div
+            role="tablist"
+            aria-label="Installation method"
+            class="inline-flex rounded-xl border border-border bg-muted/30 p-1"
+          >
             {methods.map((m, i) => (
-              <button type="button" role="tab" data-tab={m} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} class="rounded-lg px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm">
+              <button
+                type="button"
+                role="tab"
+                data-tab={m}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                class="rounded-lg px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-background aria-selected:text-foreground aria-selected:shadow-sm"
+              >
                 {m}
               </button>
             ))}
@@ -71,35 +126,66 @@ const methods = ['Command', 'Prompt', 'Manual'];
 
           <div role="tabpanel" data-panel="Command" class="mt-4 space-y-3">
             <PmTabs commands={f.add} />
-            <p class="text-sm text-muted-foreground">shadcn needs a <code class="font-mono text-xs">components.json</code>; run <code class="font-mono text-xs">shadcn init</code> first, or copy the files by hand from Manual.</p>
+            <p class="text-sm text-muted-foreground">
+              shadcn needs a{' '}
+              <code class="font-mono text-xs">components.json</code>; run{' '}
+              <code class="font-mono text-xs">shadcn init</code> first, or copy
+              the files by hand from Manual.
+            </p>
           </div>
 
           <div role="tabpanel" data-panel="Prompt" hidden class="mt-4">
             <div class="rounded-xl border border-border bg-muted/30">
               <div class="flex items-center border-b border-border px-4 py-2">
-                <span class="font-mono text-xs text-muted-foreground">paste into your agent</span>
-                <button type="button" data-copy={f.prompt} class="ml-auto rounded-md px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">copy</button>
+                <span class="font-mono text-xs text-muted-foreground">
+                  paste into your agent
+                </span>
+                <button
+                  type="button"
+                  data-copy={f.prompt}
+                  class="ml-auto rounded-md px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  copy
+                </button>
               </div>
               <p class="px-4 py-3 text-sm leading-relaxed">{f.prompt}</p>
             </div>
           </div>
 
-          <div role="tabpanel" data-panel="Manual" hidden class="mt-4 space-y-6">
+          <div
+            role="tabpanel"
+            data-panel="Manual"
+            hidden
+            class="mt-4 space-y-6"
+          >
             <div class="space-y-3">
               <p class="text-sm">Install the dependencies:</p>
               <PmTabs commands={install} />
             </div>
             <div class="space-y-3">
-              <p class="text-sm">Copy the source into your project, at these paths:</p>
+              <p class="text-sm">
+                Copy the source into your project, at these paths:
+              </p>
               {f.files.map((file) => (
                 <details class="group rounded-xl border border-border bg-muted/30">
                   <summary class="flex cursor-pointer items-center gap-2 px-4 py-2 font-mono text-xs text-muted-foreground hover:text-foreground">
                     <span class="min-w-0 flex-1 truncate">{file.target}</span>
-                    <span class="group-open:hidden">show</span><span class="hidden group-open:inline">hide</span>
-                    <button type="button" data-copy={file.code} class="rounded-md px-2 py-1 transition-colors hover:text-foreground">copy</button>
+                    <span class="group-open:hidden">show</span>
+                    <span class="hidden group-open:inline">hide</span>
+                    <button
+                      type="button"
+                      data-copy={file.code}
+                      class="rounded-md px-2 py-1 transition-colors hover:text-foreground"
+                    >
+                      copy
+                    </button>
                   </summary>
                   <div class="max-h-[28rem] overflow-auto border-t border-border text-xs">
-                    <Code code={file.code} lang={file.lang} theme="poimandres" />
+                    <Code
+                      code={file.code}
+                      lang={file.lang}
+                      theme="poimandres"
+                    />
                   </div>
                 </details>
               ))}
@@ -110,7 +196,13 @@ const methods = ['Command', 'Prompt', 'Manual'];
         <section>
           <h2 class="text-xl font-semibold tracking-tight">Usage</h2>
           <div class="relative mt-4 overflow-hidden rounded-xl border border-border text-xs sm:text-sm">
-            <button type="button" data-copy={f.usage} class="absolute right-2 top-2 z-10 rounded-md px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">copy</button>
+            <button
+              type="button"
+              data-copy={f.usage}
+              class="absolute right-2 top-2 z-10 rounded-md px-2 py-1 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+            >
+              copy
+            </button>
             <div class="overflow-x-auto">
               <Code code={f.usage} lang={f.usageLang} theme="poimandres" />
             </div>
@@ -132,29 +224,48 @@ const methods = ['Command', 'Prompt', 'Manual'];
 <script>
   const KEY = 'tabs:';
   function select(group: string, value: string, store = true) {
-    document.querySelectorAll<HTMLElement>(`[data-tabs="${group}"]`).forEach((box) => {
-      if (!box.querySelector(`:scope [role=tab][data-tab="${value}"]`)) return;
-      box.querySelectorAll<HTMLElement>('[role=tab]').forEach((t) => {
-        if (t.closest('[data-tabs]') !== box) return;
-        const on = t.dataset.tab === value;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
+    document
+      .querySelectorAll<HTMLElement>(`[data-tabs="${group}"]`)
+      .forEach((box) => {
+        if (!box.querySelector(`:scope [role=tab][data-tab="${value}"]`))
+          return;
+        box.querySelectorAll<HTMLElement>('[role=tab]').forEach((t) => {
+          if (t.closest('[data-tabs]') !== box) return;
+          const on = t.dataset.tab === value;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+        });
+        box.querySelectorAll<HTMLElement>('[role=tabpanel]').forEach((p) => {
+          if (p.closest('[data-tabs]') === box)
+            p.hidden = p.dataset.panel !== value;
+        });
       });
-      box.querySelectorAll<HTMLElement>('[role=tabpanel]').forEach((p) => {
-        if (p.closest('[data-tabs]') === box) p.hidden = p.dataset.panel !== value;
-      });
-    });
-    if (store) try { localStorage.setItem(KEY + group, value); } catch {}
+    if (store)
+      try {
+        localStorage.setItem(KEY + group, value);
+      } catch {}
   }
 
   document.addEventListener('click', async (e) => {
     const el = e.target as HTMLElement;
     const tab = el.closest<HTMLElement>('[data-tabs] [role=tab]');
-    if (tab) select(tab.closest<HTMLElement>('[data-tabs]')!.dataset.tabs!, tab.dataset.tab!);
+    if (tab)
+      select(
+        tab.closest<HTMLElement>('[data-tabs]')!.dataset.tabs!,
+        tab.dataset.tab!,
+      );
 
-    const btn = el.closest<HTMLButtonElement>('.cd [data-copy], .cd [data-copy-panel]');
+    const btn = el.closest<HTMLButtonElement>(
+      '.cd [data-copy], .cd [data-copy-panel]',
+    );
     if (!btn) return;
-    const text = btn.dataset.copy ?? btn.closest('[data-tabs]')?.querySelector(':scope > [role=tabpanel]:not([hidden])')?.textContent?.trim() ?? '';
+    const text =
+      btn.dataset.copy ??
+      btn
+        .closest('[data-tabs]')
+        ?.querySelector(':scope > [role=tabpanel]:not([hidden])')
+        ?.textContent?.trim() ??
+      '';
     try {
       await navigator.clipboard.writeText(text);
       btn.textContent = 'copied';
@@ -165,15 +276,27 @@ const methods = ['Command', 'Prompt', 'Manual'];
   });
 
   document.addEventListener('keydown', (e) => {
-    const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-tabs] [role=tab]');
+    const tab = (e.target as HTMLElement).closest<HTMLElement>(
+      '[data-tabs] [role=tab]',
+    );
     if (!tab) return;
-    const tabs = [...tab.parentElement!.querySelectorAll<HTMLElement>('[role=tab]')];
+    const tabs = [
+      ...tab.parentElement!.querySelectorAll<HTMLElement>('[role=tab]'),
+    ];
     const i = tabs.indexOf(tab);
-    const to = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: tabs.length - 1 }[e.key];
+    const to = {
+      ArrowLeft: i - 1,
+      ArrowRight: i + 1,
+      Home: 0,
+      End: tabs.length - 1,
+    }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     const next = tabs[(to + tabs.length) % tabs.length];
-    select(next.closest<HTMLElement>('[data-tabs]')!.dataset.tabs!, next.dataset.tab!);
+    select(
+      next.closest<HTMLElement>('[data-tabs]')!.dataset.tabs!,
+      next.dataset.tab!,
+    );
     next.focus();
   });
 

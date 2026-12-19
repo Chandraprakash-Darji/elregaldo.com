@@ -1,5 +1,7 @@
 ---
-interface Props { wide?: boolean }
+interface Props {
+  wide?: boolean;
+}
 const { wide = false } = Astro.props;
 
 const links = [
@@ -10,80 +12,123 @@ const links = [
   { name: 'about', href: '/about' },
 ];
 ---
+
 <div class="nav-bar sticky top-0 z-40 bg-background/75 backdrop-blur-md">
-<nav class:list={["flex items-center gap-4 py-3 relative", wide ? "guide-navbar" : "layout"]} aria-label="Primary navigation">
-  <!-- Desktop links -->
-  <div class:list={["relative mx-auto w-full", !wide && "max-w-3xl"]}>
-    <button
-      class="menu-toggle relative  mt-0 z-30 -ml-1 flex h-8 w-8 cursor-pointer items-center justify-center md:hidden"
-      aria-label="Open Menu"
-      aria-expanded="false"
-      aria-controls="menu-items"
-    >
-      <span class="menu-toggle-icon relative h-px w-4 bg-current" />
-    </button>
+  <nav
+    class:list={[
+      'flex items-center gap-4 py-3 relative',
+      wide ? 'guide-navbar' : 'layout',
+    ]}
+    aria-label="Primary navigation"
+  >
+    <!-- Desktop links -->
+    <div class:list={['relative mx-auto w-full', !wide && 'max-w-3xl']}>
+      <button
+        class="menu-toggle relative mt-0 z-30 -ml-1 flex h-8 w-8 cursor-pointer items-center justify-center md:hidden"
+        aria-label="Open Menu"
+        aria-expanded="false"
+        aria-controls="menu-items"
+      >
+        <span class="menu-toggle-icon relative h-px w-4 bg-current" />
+      </button>
 
-    <ul
-      id="menu-items"
-      class="menu max-md:bg-background max-md:border-border hidden sm:flex gap-6 max-md:absolute max-md:-top-2.5 max-md:-left-2.5 max-md:z-20 max-md:w-[calc(100%+1.25rem)] max-md:flex-col max-md:gap-1 max-md:border max-md:px-3 max-md:pt-16 max-md:pb-10"
-    >
-      {links.map((link) => (
-        <li class="py-1">
-          <a
-            href={link.href}
-            class="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors max-md:text-sm"
-            onclick={`window.umami?.track('nav-click',{link:'${link.name}'})`}
+      <ul
+        id="menu-items"
+        class="menu max-md:bg-background max-md:border-border hidden sm:flex gap-6 max-md:absolute max-md:-top-2.5 max-md:-left-2.5 max-md:z-20 max-md:w-[calc(100%+1.25rem)] max-md:flex-col max-md:gap-1 max-md:border max-md:px-3 max-md:pt-16 max-md:pb-10"
+      >
+        {links.map((link) => (
+          <li class="py-1">
+            <a
+              href={link.href}
+              class="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors max-md:text-sm"
+              onclick={`window.umami?.track('nav-click',{link:'${link.name}'})`}
+            >
+              {link.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Right side: search + dark mode -->
+    <div class="absolute top-1/2 right-0 z-10 flex -translate-y-1/2 items-center gap-2">
+      <button
+        id="command-bar-trigger"
+        class="flex h-7 items-center gap-2 rounded-lg border border-border px-2 font-mono text-xs leading-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        aria-label="Search"
+      >
+        search{' '}
+        <kbd class="hidden sm:inline-flex ml-0 w-auto px-1 leading-none">
+          ⌘K
+        </kbd>
+      </button>
+
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-toggle grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        aria-label="Toggle dark mode"
+        title="Toggle dark mode"
+      >
+        <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+          <mask id="theme-moon-bite">
+            <rect width="24" height="24" fill="white" />
+            <circle class="bite" cx="17" cy="7" r="6" fill="black" />
+          </mask>
+          <circle
+            class="core"
+            cx="12"
+            cy="12"
+            r="5"
+            fill="currentColor"
+            mask="url(#theme-moon-bite)"
+          />
+          <g
+            class="rays"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
           >
-            {link.name}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </div>
-
-  <!-- Right side: search + dark mode -->
-  <div class="absolute top-1/2 right-0 z-10 flex -translate-y-1/2 items-center gap-2">
-    <button
-      id="command-bar-trigger"
-      class="flex h-7 items-center gap-2 rounded-lg border border-border px-2 font-mono text-xs leading-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      aria-label="Search"
-    >
-      search <kbd class="hidden sm:inline-flex ml-0 w-auto px-1 leading-none">⌘K</kbd>
-    </button>
-
-    <button
-      id="theme-toggle"
-      type="button"
-      class="theme-toggle grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      aria-label="Toggle dark mode"
-      title="Toggle dark mode"
-    >
-      <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-        <mask id="theme-moon-bite">
-          <rect width="24" height="24" fill="white" />
-          <circle class="bite" cx="17" cy="7" r="6" fill="black" />
-        </mask>
-        <circle class="core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#theme-moon-bite)" />
-        <g class="rays" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-        </g>
-      </svg>
-    </button>
-  </div>
-</nav>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </g>
+        </svg>
+      </button>
+    </div>
+  </nav>
 </div>
 
 <style>
   .theme-toggle :is(.core, .bite, .rays) {
-    transition: r 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), cx 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), cy 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition:
+      r 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      cx 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      cy 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.3s,
+      transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
     transform-origin: center;
   }
   /* Light: a sun with rays. Dark: a bigger disc with a bite taken out, the moon. */
-  .theme-toggle .bite { cx: 30px; cy: -6px; }
-  :global(.dark) .theme-toggle .core { r: 8px; }
-  :global(.dark) .theme-toggle .bite { cx: 17px; cy: 7px; }
-  :global(.dark) .theme-toggle .rays { opacity: 0; transform: scale(0.5) rotate(-45deg); }
-  .guide-navbar { width:calc(100% - 40px); max-width:984px; margin-left:auto; margin-right:auto; }
+  .theme-toggle .bite {
+    cx: 30px;
+    cy: -6px;
+  }
+  :global(.dark) .theme-toggle .core {
+    r: 8px;
+  }
+  :global(.dark) .theme-toggle .bite {
+    cx: 17px;
+    cy: 7px;
+  }
+  :global(.dark) .theme-toggle .rays {
+    opacity: 0;
+    transform: scale(0.5) rotate(-45deg);
+  }
+  .guide-navbar {
+    width: calc(100% - 40px);
+    max-width: 984px;
+    margin-left: auto;
+    margin-right: auto;
+  }
   @media (max-width: 767px) {
     .menu {
       @apply invisible opacity-0;
@@ -133,19 +178,29 @@ const links = [
   function menuToggle() {
     const menu = document.querySelector('.menu');
     const menuToggleBtn = document.querySelector('.menu-toggle');
-    if (!menuToggleBtn || menuToggleBtn.getAttribute('data-bound') === 'true') return;
+    if (!menuToggleBtn || menuToggleBtn.getAttribute('data-bound') === 'true')
+      return;
     menuToggleBtn.setAttribute('data-bound', 'true');
     menuToggleBtn.addEventListener('click', () => {
-      const isMenuExpanded = menuToggleBtn.getAttribute('aria-expanded') === 'true';
+      const isMenuExpanded =
+        menuToggleBtn.getAttribute('aria-expanded') === 'true';
       menuToggleBtn.classList.toggle('is-active');
-      menuToggleBtn.setAttribute('aria-expanded', isMenuExpanded ? 'false' : 'true');
-      menuToggleBtn.setAttribute('aria-label', isMenuExpanded ? 'Open Menu' : 'Close Menu');
+      menuToggleBtn.setAttribute(
+        'aria-expanded',
+        isMenuExpanded ? 'false' : 'true',
+      );
+      menuToggleBtn.setAttribute(
+        'aria-label',
+        isMenuExpanded ? 'Open Menu' : 'Close Menu',
+      );
       menu?.classList.toggle('is-visible');
     });
   }
 
   function trackEvent(name: string, data?: Record<string, string>) {
-    const w = window as Window & { umami?: { track: (...a: unknown[]) => void } };
+    const w = window as Window & {
+      umami?: { track: (...a: unknown[]) => void };
+    };
     w.umami?.track(name, data);
   }
 
@@ -156,8 +211,14 @@ const links = [
   function syncDarkToggle() {
     const button = document.getElementById('theme-toggle');
     const isDark = document.documentElement.classList.contains('dark');
-    button?.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
-    button?.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    button?.setAttribute(
+      'aria-label',
+      isDark ? 'Switch to light theme' : 'Switch to dark theme',
+    );
+    button?.setAttribute(
+      'title',
+      isDark ? 'Switch to light theme' : 'Switch to dark theme',
+    );
   }
 
   function setPixelEnabled(enabled: boolean, source: 'cheat') {
@@ -181,7 +242,9 @@ const links = [
     button.dataset.bound = 'true';
     button.addEventListener('click', (e) => {
       const html = document.documentElement;
-      const theme: 'dark' | 'light' = html.classList.contains('dark') ? 'light' : 'dark';
+      const theme: 'dark' | 'light' = html.classList.contains('dark')
+        ? 'light'
+        : 'dark';
       const apply = () => {
         html.classList.toggle('dark', theme === 'dark');
         try {
@@ -190,18 +253,34 @@ const links = [
         syncDarkToggle();
       };
       trackEvent('theme-toggle', { theme });
-      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+      if (
+        !document.startViewTransition ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+        return apply();
       // A keyboard press has no pointer position: grow from the button's center instead.
       const box = button.getBoundingClientRect();
       const x = e.clientX || box.left + box.width / 2;
       const y = e.clientY || box.top + box.height / 2;
-      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const r = Math.hypot(
+        Math.max(x, innerWidth - x),
+        Math.max(y, innerHeight - y),
+      );
       html.classList.add('theme-vt');
       const t = document.startViewTransition(apply);
       t.ready.then(() =>
         html.animate(
-          { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-          { duration: 550, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', pseudoElement: '::view-transition-new(root)' },
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${r}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 550,
+            easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+            pseudoElement: '::view-transition-new(root)',
+          },
         ),
       );
       t.finished.finally(() => html.classList.remove('theme-vt'));

@@ -5,13 +5,26 @@ import OtpLock from '../../components/fun/OtpLock.astro';
 import ComponentDocs from '../../components/ComponentDocs.astro';
 ---
 
-<BaseLayout title="Combination lock" description="A one-time-code input built as a combination padlock.">
+<BaseLayout
+  title="Combination lock"
+  description="A one-time-code input built as a combination padlock."
+>
   <div class="layout space-y-10 py-16">
-    <PageHeader title="Combination lock" back={{ href: '/components', label: 'components' }} description="A one-time-code input. Type or paste the code, or drag and scroll the wheels. The demo code is 428 613; anything else rattles the lock." />
+    <PageHeader
+      title="Combination lock"
+      back={{ href: '/components', label: 'components' }}
+      description="A one-time-code input. Type or paste the code, or drag and scroll the wheels. The demo code is 428 613; anything else rattles the lock."
+    />
     <div class="space-y-3">
       <OtpLock code="428613" />
       <div class="text-center">
-        <button id="ol-reset" type="button" class="rounded-md px-3 py-2 font-mono text-xs text-muted-foreground hover:text-foreground">lock again</button>
+        <button
+          id="ol-reset"
+          type="button"
+          class="rounded-md px-3 py-2 font-mono text-xs text-muted-foreground hover:text-foreground"
+        >
+          lock again
+        </button>
       </div>
     </div>
     <ComponentDocs slug="otp-lock" />
@@ -20,6 +33,10 @@ import ComponentDocs from '../../components/ComponentDocs.astro';
 
 <script>
   document.addEventListener('astro:page-load', () => {
-    document.getElementById('ol-reset')?.addEventListener('click', () => document.querySelector('.ol')?.dispatchEvent(new Event('otpreset')));
+    document
+      .getElementById('ol-reset')
+      ?.addEventListener('click', () =>
+        document.querySelector('.ol')?.dispatchEvent(new Event('otpreset')),
+      );
   });
 </script>

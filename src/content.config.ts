@@ -48,7 +48,11 @@ const projects = defineCollection({
 
 // JS Recap sections. Ids keep the exact file names, which are the page slugs in src/data/javascript-lessons.ts.
 const javascript = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/javascript', generateId: ({ entry }) => entry.replace(/\.md$/, '') }),
+  loader: glob({
+    pattern: '*.md',
+    base: './src/content/javascript',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
   schema: z.object({}),
 });
 

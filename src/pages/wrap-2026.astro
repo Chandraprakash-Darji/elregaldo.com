@@ -3,14 +3,49 @@ import { Font } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import wrap from '../data/x-wrap-2026.json';
 
-const { counts, busiest, top_post, top5, chapters, word_pills, catchphrase, theo } = wrap;
+const {
+  counts,
+  busiest,
+  top_post,
+  top5,
+  chapters,
+  word_pills,
+  catchphrase,
+  theo,
+} = wrap;
 const total = 10;
 const n = (i: number) => `${String(i).padStart(2, '0')} / ${total}`;
 const avatar = (username: string) => `/images/wrap/${username}.jpg`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-const monthNames = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const monthLong = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const monthNames = [
+  'jan',
+  'feb',
+  'mar',
+  'apr',
+  'may',
+  'jun',
+  'jul',
+  'aug',
+  'sep',
+  'oct',
+  'nov',
+  'dec',
+];
+const monthLong = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+];
 const [first, ...rest] = top5;
 const firstMonth = first.month_list[0];
 const lastMonth = first.month_list[first.month_list.length - 1];
@@ -20,22 +55,53 @@ const busiestHour = `${busiest.hour_ist % 12 || 12} ${busiest.hour_ist >= 12 ? '
 const busiestMonth = monthLong[monthNames.indexOf(busiest.month)];
 
 // Order and sizes follow the word-cloud layout in the reference design.
-const pills: { word: keyof typeof word_pills; size: 'xl' | 'l' | 'm'; light?: boolean }[][] = [
+const pills: {
+  word: keyof typeof word_pills;
+  size: 'xl' | 'l' | 'm';
+  light?: boolean;
+}[][] = [
   [{ word: 'need', size: 'xl', light: true }],
-  [{ word: 'good', size: 'l' }, { word: 'ai', size: 'l' }],
-  [{ word: 'why', size: 'm' }, { word: 'best', size: 'm', light: true }],
+  [
+    { word: 'good', size: 'l' },
+    { word: 'ai', size: 'l' },
+  ],
+  [
+    { word: 'why', size: 'm' },
+    { word: 'best', size: 'm', light: true },
+  ],
   [{ word: 'try', size: 'xl', light: true }],
-  [{ word: 'browser', size: 'l' }, { word: 'claude', size: 'l' }],
-  [{ word: 'damm', size: 'm' }, { word: 'zen', size: 'm' }],
+  [
+    { word: 'browser', size: 'l' },
+    { word: 'claude', size: 'l' },
+  ],
+  [
+    { word: 'damm', size: 'm' },
+    { word: 'zen', size: 'm' },
+  ],
 ];
 const topWords = Object.entries(word_pills)
   .filter(([w]) => pills.flat().some((p) => p.word === w))
   .toSorted((a, b) => b[1] - a[1]);
 
-const chapterColors = ['var(--blue)', 'var(--orange)', 'var(--yellow)', 'var(--pink)', 'var(--green)', 'var(--mist)'];
-const monthColor = (m: number) => chapterColors[chapters.findIndex((c) => c.months.includes(m))];
+const chapterColors = [
+  'var(--blue)',
+  'var(--orange)',
+  'var(--yellow)',
+  'var(--pink)',
+  'var(--green)',
+  'var(--mist)',
+];
+const monthColor = (m: number) =>
+  chapterColors[chapters.findIndex((c) => c.months.includes(m))];
 // Short topic lines from the reference design; the full topics in the data wrap past the card.
-const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka vs redis, sst, go', 'personal software, opencode', 'browsers, brick-ts, 70 days', 'rust vs go, brickkit, agents'];
+const shortTopics = [
+  'quiet start, first takes',
+  'launchers, zen, macOS',
+  'kafka vs redis, sst, go',
+  'personal software, opencode',
+  'browsers, brick-ts, 70 days',
+  'rust vs go, brickkit, agents',
+];
 ---
 
 <BaseLayout
@@ -47,17 +113,36 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
   <Font cssVariable="--font-dm-sans" />
   <div class="layout pt-20 pb-6">
     <div class="flex items-center justify-between">
-      <h1 class="font-mono text-xs uppercase tracking-widest text-muted-foreground">2026 x wrap</h1>
+      <h1 class="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        2026 x wrap
+      </h1>
       <div class="flex items-center gap-3">
-        <span class="font-mono text-xs text-muted-foreground">{total} cards</span>
-        {[{ dir: -1, label: 'Previous cards', d: 'M15 18l-6-6 6-6' }, { dir: 1, label: 'Next cards', d: 'M9 18l6-6-6-6' }].map((b) => (
+        <span class="font-mono text-xs text-muted-foreground">
+          {total} cards
+        </span>
+        {[
+          { dir: -1, label: 'Previous cards', d: 'M15 18l-6-6 6-6' },
+          { dir: 1, label: 'Next cards', d: 'M9 18l6-6-6-6' },
+        ].map((b) => (
           <button
             type="button"
             data-wrap-scroll={b.dir}
             aria-label={b.label}
             class="hidden size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground disabled:pointer-events-none disabled:opacity-30 md:flex"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={b.d} /></svg>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d={b.d} />
+            </svg>
           </button>
         ))}
       </div>
@@ -67,44 +152,126 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
   <div class="track" role="region" aria-label="2026 x wrap cards">
     <!-- 01 cover -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--orange)">
-        <h2>your 2026, but<br />make it human</h2>
-        <div class="sub"><span>on x since {wrap.on_x_since}</span><span>{n(1)}</span></div>
-        <div class="body" style="align-items:flex-start">
-          <div class="handle">@chandra<br />_7852<span class="bar"></span></div>
+      <div class="card dark" style="--bg: var(--orange)">
+        <h2>
+          your 2026, but
+          <br />
+          make it human
+        </h2>
+        <div class="sub">
+          <span>on x since {wrap.on_x_since}</span>
+          <span>{n(1)}</span>
+        </div>
+        <div class="body" style="align-items: flex-start">
+          <div class="handle">
+            @chandra
+            <br />
+            _7852<span class="bar"></span>
+          </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>{counts.total} posts &amp; replies</span><span>{counts.active_days} active days</span></div>
-          <div class="pair"><span>Window</span><span>{wrap.window.tz}</span></div>
-          <div class="rule"><span>{wrap.window.start}</span><i></i><span>{wrap.window.end}</span></div>
-          <div class="list">@{wrap.handle}<br />cto @pixelwandhq<br />elregaldo.com</div>
+          <div class="dimrow">
+            <span>{counts.total} posts &amp; replies</span>
+            <span>{counts.active_days} active days</span>
+          </div>
+          <div class="pair">
+            <span>Window</span>
+            <span>{wrap.window.tz}</span>
+          </div>
+          <div class="rule">
+            <span>{wrap.window.start}</span>
+            <i></i>
+            <span>{wrap.window.end}</span>
+          </div>
+          <div class="list">
+            @{wrap.handle}
+            <br />
+            cto @pixelwandhq
+            <br />
+            elregaldo.com
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 02 top five -->
     <section class="slide">
-      <div class="card light" style="--bg:var(--violet)">
-        <h2>the five<br />who lived in<br />your replies</h2>
-        <div class="sub"><span>top 5 friends</span><span>{n(2)}</span></div>
-        <div class="body" style="gap:calc(14 * var(--u))">
-          <img class="circle" style="--s:180" src={avatar(first.username)} alt={`@${first.username}`} />
+      <div class="card light" style="--bg: var(--violet)">
+        <h2>
+          the five
+          <br />
+          who lived in
+          <br />
+          your replies
+        </h2>
+        <div class="sub">
+          <span>top 5 friends</span>
+          <span>{n(2)}</span>
+        </div>
+        <div class="body" style="gap: calc(14 * var(--u))">
+          <img
+            class="circle"
+            style="--s: 180"
+            src={avatar(first.username)}
+            alt={`@${first.username}`}
+          />
           <div class="avrow">
-            {rest.slice(0, 2).map((f) => <img class="circle" style="--s:122" src={avatar(f.username)} alt={`@${f.username}`} />)}
+            {rest.slice(0, 2).map((f) => (
+              <img
+                class="circle"
+                style="--s: 122"
+                src={avatar(f.username)}
+                alt={`@${f.username}`}
+              />
+            ))}
           </div>
           <div class="avrow">
-            {rest.slice(2).map((f) => <img class="circle" style="--s:100" src={avatar(f.username)} alt={`@${f.username}`} />)}
+            {rest.slice(2).map((f) => (
+              <img
+                class="circle"
+                style="--s: 100"
+                src={avatar(f.username)}
+                alt={`@${f.username}`}
+              />
+            ))}
           </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>your replies, theirs<br />back</span><span>months we<br />talked</span></div>
-          <div class="pair"><span>Ranked by</span><span>months</span></div>
-          <div class="rule"><span>{cap(byMonths(Math.min(...top5.map((f) => f.month_list[0]))))}</span><i></i><span>{cap(byMonths(Math.max(...top5.flatMap((f) => f.month_list))))}</span></div>
+          <div class="dimrow">
+            <span>
+              your replies, theirs
+              <br />
+              back
+            </span>
+            <span>
+              months we
+              <br />
+              talked
+            </span>
+          </div>
+          <div class="pair">
+            <span>Ranked by</span>
+            <span>months</span>
+          </div>
+          <div class="rule">
+            <span>
+              {cap(byMonths(Math.min(...top5.map((f) => f.month_list[0]))))}
+            </span>
+            <i></i>
+            <span>
+              {cap(byMonths(Math.max(...top5.flatMap((f) => f.month_list))))}
+            </span>
+          </div>
           <div class="list">
             {top5.map((f) => (
               <div class="li">
                 <img src={avatar(f.username)} alt="" />
-                <span>{f.username}, {f.months} months <small>{f.replies_out} / {f.mentions_back}</small></span>
+                <span>
+                  {f.username}, {f.months} months{' '}
+                  <small>
+                    {f.replies_out} / {f.mentions_back}
+                  </small>
+                </span>
               </div>
             ))}
           </div>
@@ -114,22 +281,64 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
 
     <!-- 03 ride or die -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--pink)">
-        <h2>{byMonths(firstMonth)} to {byMonths(lastMonth)},<br />never left</h2>
-        <div class="sub"><span>ride or die</span><span>{n(3)}</span></div>
-        <div class="body" style={`gap:calc(18 * var(--u));justify-content:flex-start;padding-top:calc(70 * var(--u))`}>
-          <img class="circle ring" style="--s:268" src={avatar(first.username)} alt={`@${first.username}`} />
+      <div class="card dark" style="--bg: var(--pink)">
+        <h2>
+          {byMonths(firstMonth)} to {byMonths(lastMonth)},<br />
+          never left
+        </h2>
+        <div class="sub">
+          <span>ride or die</span>
+          <span>{n(3)}</span>
+        </div>
+        <div
+          class="body"
+          style={`gap:calc(18 * var(--u));justify-content:flex-start;padding-top:calc(70 * var(--u))`}
+        >
+          <img
+            class="circle ring"
+            style="--s: 268"
+            src={avatar(first.username)}
+            alt={`@${first.username}`}
+          />
           <div class="chips">
-            {monthNames.map((m, i) => <div class:list={['chip', first.month_list.includes(i + 1) ? 'on' : 'off']}>{m}</div>)}
+            {monthNames.map((m, i) => (
+              <div
+                class:list={[
+                  'chip',
+                  first.month_list.includes(i + 1) ? 'on' : 'off',
+                ]}
+              >
+                {m}
+              </div>
+            ))}
           </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>first reply in {byMonths(firstMonth)}</span><span>last one in {byMonths(lastMonth)}</span></div>
-          <div class="pair"><span>Talked</span><span>{first.months} months</span></div>
-          <div class="rule"><span>{first.first}</span><i></i><span>{first.last}</span></div>
+          <div class="dimrow">
+            <span>first reply in {byMonths(firstMonth)}</span>
+            <span>last one in {byMonths(lastMonth)}</span>
+          </div>
+          <div class="pair">
+            <span>Talked</span>
+            <span>{first.months} months</span>
+          </div>
+          <div class="rule">
+            <span>{first.first}</span>
+            <i></i>
+            <span>{first.last}</span>
+          </div>
           <div class="list">
-            <div class="li"><img src={avatar(first.username)} alt="" /><span>{first.username}</span></div>
-            <div>“Thanks, same for you, brother!”<br />“Thank god I am not the only one😂”<br />“True, best form of a vibe coder”</div>
+            <div class="li">
+              <img src={avatar(first.username)} alt="" />
+              <span>{first.username}</span>
+            </div>
+            <div>
+              “Thanks, same for you, brother!”
+              <br />
+              “Thank god I am not the only one😂”
+              <br />
+              “True, best form of a vibe coder”
+            </div>
           </div>
         </div>
       </div>
@@ -137,42 +346,148 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
 
     <!-- 04 top reply -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--mist)">
-        <h2>the reply<br />that took off</h2>
-        <div class="sub"><span>top reply</span><span>{n(4)}</span></div>
-        <div class="body" style="justify-content:flex-start;padding-top:calc(48 * var(--u));align-items:stretch;gap:calc(12 * var(--u))">
+      <div class="card dark" style="--bg: var(--mist)">
+        <h2>
+          the reply
+          <br />
+          that took off
+        </h2>
+        <div class="sub">
+          <span>top reply</span>
+          <span>{n(4)}</span>
+        </div>
+        <div
+          class="body"
+          style="
+            justify-content: flex-start;
+            padding-top: calc(48 * var(--u));
+            align-items: stretch;
+            gap: calc(12 * var(--u));
+          "
+        >
           <div class="stack">
-            {top5.map((f) => <img class="circle" src={avatar(f.username)} alt="" />)}
+            {top5.map((f) => (
+              <img class="circle" src={avatar(f.username)} alt="" />
+            ))}
           </div>
-          <div class="bubble" style="background:#07B96C;color:#fff;font-size:calc(21 * var(--u))">{top_post.text.split('. ')[0]}.</div>
-          <div class="bubble" style="background:#DADADA;align-self:flex-start;width:88%;font-size:calc(21 * var(--u))">Yeah. People would prefere Blinkit or Zepto in India.</div>
+          <div
+            class="bubble"
+            style="
+              background: #07b96c;
+              color: #fff;
+              font-size: calc(21 * var(--u));
+            "
+          >
+            {top_post.text.split('. ')[0]}.
+          </div>
+          <div
+            class="bubble"
+            style="
+              background: #dadada;
+              align-self: flex-start;
+              width: 88%;
+              font-size: calc(21 * var(--u));
+            "
+          >
+            Yeah. People would prefere Blinkit or Zepto in India.
+          </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>{top_post.likes} likes, {kViews} views<br />on one reply</span><span>busiest month<br />{busiestMonth}</span></div>
-          <div class="pair"><span>Most liked</span><span>@{first.username}</span></div>
-          <div class="rule"><span>{top_post.date}</span><i></i><span>{top_post.likes} likes</span></div>
-          <div class="list">busiest hour: {busiestHour} {wrap.window.tz}<br />busiest day: {busiest.day}, {busiest.day_posts} posts<br />{busiestMonth}: {busiest.month_posts} posts</div>
+          <div class="dimrow">
+            <span>
+              {top_post.likes} likes, {kViews} views
+              <br />
+              on one reply
+            </span>
+            <span>
+              busiest month
+              <br />
+              {busiestMonth}
+            </span>
+          </div>
+          <div class="pair">
+            <span>Most liked</span>
+            <span>@{first.username}</span>
+          </div>
+          <div class="rule">
+            <span>{top_post.date}</span>
+            <i></i>
+            <span>{top_post.likes} likes</span>
+          </div>
+          <div class="list">
+            busiest hour: {busiestHour} {wrap.window.tz}
+            <br />
+            busiest day: {busiest.day}, {busiest.day_posts} posts
+            <br />
+            {busiestMonth}: {busiest.month_posts} posts
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 05 theo -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--slate)">
-        <h2>{theo.replies} replies<br />to theo,<br />{theo.back} back</h2>
-        <div class="sub"><span>one-way street</span><span>{n(5)}</span></div>
-        <div class="body" style="justify-content:flex-start;padding-top:calc(26 * var(--u));align-items:flex-end;gap:calc(12 * var(--u))">
+      <div class="card dark" style="--bg: var(--slate)">
+        <h2>
+          {theo.replies} replies
+          <br />
+          to theo,
+          <br />
+          {theo.back} back
+        </h2>
+        <div class="sub">
+          <span>one-way street</span>
+          <span>{n(5)}</span>
+        </div>
+        <div
+          class="body"
+          style="
+            justify-content: flex-start;
+            padding-top: calc(26 * var(--u));
+            align-items: flex-end;
+            gap: calc(12 * var(--u));
+          "
+        >
           <div class="bubble v small">Never this problem on mac</div>
-          <div class="bubble v small">People are confused t3code with t3chat</div>
+          <div class="bubble v small">
+            People are confused t3code with t3chat
+          </div>
           <div class="bubble v big">I will say t3 code has goated ui/ux.</div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>replied to, no replies<br />in your mentions</span><span>t3 code is the<br />whole language</span></div>
-          <div class="pair"><span>Replies</span><span>public ones</span></div>
-          <div class="rule"><span>Apr 30</span><i></i><span>Dec 3</span></div>
+          <div class="dimrow">
+            <span>
+              replied to, no replies
+              <br />
+              in your mentions
+            </span>
+            <span>
+              t3 code is the
+              <br />
+              whole language
+            </span>
+          </div>
+          <div class="pair">
+            <span>Replies</span>
+            <span>public ones</span>
+          </div>
+          <div class="rule">
+            <span>Apr 30</span>
+            <i></i>
+            <span>Dec 3</span>
+          </div>
           <div class="list">
-            <div class="li"><img src="/images/wrap/theo.jpg" alt="" /><span>theo</span></div>
-            <div>“Never this problem on mac”<br />“People are confused t3code with t3chat”<br />“Settle js like merge button on GitHub”</div>
+            <div class="li">
+              <img src="/images/wrap/theo.jpg" alt="" />
+              <span>theo</span>
+            </div>
+            <div>
+              “Never this problem on mac”
+              <br />
+              “People are confused t3code with t3chat”
+              <br />
+              “Settle js like merge button on GitHub”
+            </div>
           </div>
         </div>
       </div>
@@ -180,22 +495,55 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
 
     <!-- 06 word cloud -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--orange)">
-        <h2>the try-it-<br />first guy</h2>
-        <div class="sub"><span>personality type</span><span>{n(6)}</span></div>
-        <div class="body" style="gap:calc(11 * var(--u));align-items:stretch">
+      <div class="card dark" style="--bg: var(--orange)">
+        <h2>
+          the try-it-
+          <br />
+          first guy
+        </h2>
+        <div class="sub">
+          <span>personality type</span>
+          <span>{n(6)}</span>
+        </div>
+        <div
+          class="body"
+          style="gap: calc(11 * var(--u)); align-items: stretch"
+        >
           {pills.map((row) => (
             <div class="row">
-              {row.map((p) => <span class:list={['pill', p.size, p.light ? 'w' : 'd']}>{p.word}</span>)}
+              {row.map((p) => (
+                <span class:list={['pill', p.size, p.light ? 'w' : 'd']}>
+                  {p.word}
+                </span>
+              ))}
             </div>
           ))}
         </div>
         <div class="foot">
-          <div class="dimrow"><span>{topWords.slice(0, 3).map(([w]) => w).join(', ')}</span><span>on repeat</span></div>
-          <div class="pair"><span>Words counted</span><span>posts &amp; replies</span></div>
-          <div class="rule"><span>Apr</span><i></i><span>Dec</span></div>
-          <div class="list" style="line-height:1.45">
-            {[topWords.slice(0, 3), topWords.slice(3, 6), topWords.slice(6)].map((line) => (
+          <div class="dimrow">
+            <span>
+              {topWords
+                .slice(0, 3)
+                .map(([w]) => w)
+                .join(', ')}
+            </span>
+            <span>on repeat</span>
+          </div>
+          <div class="pair">
+            <span>Words counted</span>
+            <span>posts &amp; replies</span>
+          </div>
+          <div class="rule">
+            <span>Apr</span>
+            <i></i>
+            <span>Dec</span>
+          </div>
+          <div class="list" style="line-height: 1.45">
+            {[
+              topWords.slice(0, 3),
+              topWords.slice(3, 6),
+              topWords.slice(6),
+            ].map((line) => (
               <div>{line.map(([w, c]) => `${w} ${c}`).join('  ·  ')}</div>
             ))}
           </div>
@@ -205,37 +553,94 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
 
     <!-- 07 catchphrase -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--pink)">
+      <div class="card dark" style="--bg: var(--pink)">
         <h2>{catchphrase.word}.</h2>
-        <div class="sub"><span>your catchphrase</span><span>{n(7)}</span></div>
-        <div class="body" style="align-items:flex-start">
-          <div class="catch">{catchphrase.word}.<span>*cool</span></div>
+        <div class="sub">
+          <span>your catchphrase</span>
+          <span>{n(7)}</span>
+        </div>
+        <div class="body" style="align-items: flex-start">
+          <div class="catch">
+            {catchphrase.word}.<span>*cool</span>
+          </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>runner-ups: cool {catchphrase.cool}</span><span>tbh {catchphrase.tbh}</span></div>
-          <div class="pair"><span>In posts</span><span>{catchphrase.posts} times</span></div>
-          <div class="rule"><span>Apr</span><i></i><span>Nov</span></div>
-          <div class="list">“Damm cool one”<br />“damm that's cool”<br />“Damm Deepseek cost very low”<br />“damm speed of shiping”</div>
+          <div class="dimrow">
+            <span>runner-ups: cool {catchphrase.cool}</span>
+            <span>tbh {catchphrase.tbh}</span>
+          </div>
+          <div class="pair">
+            <span>In posts</span>
+            <span>{catchphrase.posts} times</span>
+          </div>
+          <div class="rule">
+            <span>Apr</span>
+            <i></i>
+            <span>Nov</span>
+          </div>
+          <div class="list">
+            “Damm cool one”
+            <br />
+            “damm that's cool”
+            <br />
+            “Damm Deepseek cost very low”
+            <br />
+            “damm speed of shiping”
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 08 chapters -->
     <section class="slide">
-      <div class="card light" style="--bg:var(--violet)">
-        <h2>twelve<br />months, six<br />side quests</h2>
-        <div class="sub"><span>what you were into</span><span>{n(8)}</span></div>
-        <div class="body" style="justify-content:flex-start;padding-top:calc(44 * var(--u));align-items:stretch">
+      <div class="card light" style="--bg: var(--violet)">
+        <h2>
+          twelve
+          <br />
+          months, six
+          <br />
+          side quests
+        </h2>
+        <div class="sub">
+          <span>what you were into</span>
+          <span>{n(8)}</span>
+        </div>
+        <div
+          class="body"
+          style="
+            justify-content: flex-start;
+            padding-top: calc(44 * var(--u));
+            align-items: stretch;
+          "
+        >
           <div class="tiles">
-            {monthNames.map((m, i) => <div class="tile" style={`background:${monthColor(i + 1)}`}>{m}</div>)}
+            {monthNames.map((m, i) => (
+              <div class="tile" style={`background:${monthColor(i + 1)}`}>
+                {m}
+              </div>
+            ))}
           </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>quiet start to agents</span><span>six chapters</span></div>
-          <div class="pair"><span>Chapters</span><span>six</span></div>
-          <div class="rule"><span>Jan</span><i></i><span>Dec</span></div>
+          <div class="dimrow">
+            <span>quiet start to agents</span>
+            <span>six chapters</span>
+          </div>
+          <div class="pair">
+            <span>Chapters</span>
+            <span>six</span>
+          </div>
+          <div class="rule">
+            <span>Jan</span>
+            <i></i>
+            <span>Dec</span>
+          </div>
           <div class="list">
-            {chapters.map((c, i) => <div>{c.label}: {shortTopics[i]}</div>)}
+            {chapters.map((c, i) => (
+              <div>
+                {c.label}: {shortTopics[i]}
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -243,43 +648,118 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
 
     <!-- 09 builds -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--yellow)">
-        <h2>a framework,<br />a crm, a<br />benchmark</h2>
-        <div class="sub"><span>biggest builds</span><span>{n(9)}</span></div>
-        <div class="body" style="align-items:stretch;gap:calc(12 * var(--u))">
-          <div class="item"><div class="sq" style="background:var(--pink)">B</div><b>Brick-TS</b></div>
-          <div class="item"><div class="sq" style="background:var(--blue);color:#fff">P</div><b>Pixelwand CRM</b></div>
-          <div class="item"><div class="sq" style="background:var(--pink)">R</div><b>Rust vs Go vs TS</b></div>
+      <div class="card dark" style="--bg: var(--yellow)">
+        <h2>
+          a framework,
+          <br />a crm, a<br />
+          benchmark
+        </h2>
+        <div class="sub">
+          <span>biggest builds</span>
+          <span>{n(9)}</span>
+        </div>
+        <div
+          class="body"
+          style="align-items: stretch; gap: calc(12 * var(--u))"
+        >
+          <div class="item">
+            <div class="sq" style="background: var(--pink)">
+              B
+            </div>
+            <b>Brick-TS</b>
+          </div>
+          <div class="item">
+            <div class="sq" style="background: var(--blue); color: #fff">
+              P
+            </div>
+            <b>Pixelwand CRM</b>
+          </div>
+          <div class="item">
+            <div class="sq" style="background: var(--pink)">
+              R
+            </div>
+            <b>Rust vs Go vs TS</b>
+          </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>brick-ts, pixelwand</span><span>rust vs go vs ts</span></div>
-          <div class="pair"><span>Wrote up</span><span>three builds</span></div>
-          <div class="rule"><span>Oct 14</span><i></i><span>Nov 4</span></div>
-          <div class="list">Brick-TS, october<br />Pixelwand CRM, october<br />Rust vs Go vs TS, november<br />“70 working days, and a job that<br />changed from writing code to reviewing it”</div>
+          <div class="dimrow">
+            <span>brick-ts, pixelwand</span>
+            <span>rust vs go vs ts</span>
+          </div>
+          <div class="pair">
+            <span>Wrote up</span>
+            <span>three builds</span>
+          </div>
+          <div class="rule">
+            <span>Oct 14</span>
+            <i></i>
+            <span>Nov 4</span>
+          </div>
+          <div class="list">
+            Brick-TS, october
+            <br />
+            Pixelwand CRM, october
+            <br />
+            Rust vs Go vs TS, november
+            <br />
+            “70 working days, and a job that
+            <br />
+            changed from writing code to reviewing it”
+          </div>
         </div>
       </div>
     </section>
 
     <!-- 10 then and now -->
     <section class="slide">
-      <div class="card dark" style="--bg:var(--green)">
-        <h2>from react advice<br />to crm agents</h2>
-        <div class="sub"><span>who you became</span><span>{n(10)}</span></div>
-        <div class="body" style="align-items:stretch">
+      <div class="card dark" style="--bg: var(--green)">
+        <h2>
+          from react advice
+          <br />
+          to crm agents
+        </h2>
+        <div class="sub">
+          <span>who you became</span>
+          <span>{n(10)}</span>
+        </div>
+        <div class="body" style="align-items: stretch">
           <div class="cards">
-            <div class="mini" style="background:#E9ECEE;color:var(--ink)">
-              <div>{counts.first_post.toLowerCase()}</div><div class="q">“React code will be good option”</div><div class="h">@{wrap.handle}</div>
+            <div class="mini" style="background: #e9ecee; color: var(--ink)">
+              <div>{counts.first_post.toLowerCase()}</div>
+              <div class="q">“React code will be good option”</div>
+              <div class="h">@{wrap.handle}</div>
             </div>
-            <div class="mini" style="background:#000;color:#fff">
-              <div>dec 3</div><div class="q" style="font-size:calc(22 * var(--u))">“working on ai agent in @PixelwandHQ, that will replace the dashboards”</div><div class="h">@{wrap.handle}</div>
+            <div class="mini" style="background: #000; color: #fff">
+              <div>dec 3</div>
+              <div class="q" style="font-size: calc(22 * var(--u))">
+                “working on ai agent in @PixelwandHQ, that will replace the
+                dashboards”
+              </div>
+              <div class="h">@{wrap.handle}</div>
             </div>
           </div>
         </div>
         <div class="foot">
-          <div class="dimrow"><span>january gave react advice</span><span>december built agents</span></div>
-          <div class="pair"><span>Then</span><span>Now</span></div>
-          <div class="rule"><span>{counts.first_post}</span><i></i><span>Dec 3</span></div>
-          <div class="list">“React code will be good option”<br />“working on ai agent in @PixelwandHQ”<br /><small>elregaldo.com</small></div>
+          <div class="dimrow">
+            <span>january gave react advice</span>
+            <span>december built agents</span>
+          </div>
+          <div class="pair">
+            <span>Then</span>
+            <span>Now</span>
+          </div>
+          <div class="rule">
+            <span>{counts.first_post}</span>
+            <i></i>
+            <span>Dec 3</span>
+          </div>
+          <div class="list">
+            “React code will be good option”
+            <br />
+            “working on ai agent in @PixelwandHQ”
+            <br />
+            <small>elregaldo.com</small>
+          </div>
         </div>
       </div>
     </section>
@@ -290,17 +770,27 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
   // The site uses client-side navigation, so wire the buttons on every page load, not once.
   document.addEventListener('astro:page-load', () => {
     const track = document.querySelector<HTMLElement>('.track');
-    const buttons = document.querySelectorAll<HTMLButtonElement>('[data-wrap-scroll]');
+    const buttons =
+      document.querySelectorAll<HTMLButtonElement>('[data-wrap-scroll]');
     if (!track) return;
     const update = () => {
       const max = track.scrollWidth - track.clientWidth - 1;
-      for (const b of buttons) b.disabled = Number(b.dataset.wrapScroll) < 0 ? track.scrollLeft <= 0 : track.scrollLeft >= max;
+      for (const b of buttons)
+        b.disabled =
+          Number(b.dataset.wrapScroll) < 0
+            ? track.scrollLeft <= 0
+            : track.scrollLeft >= max;
     };
     for (const b of buttons) {
       b.addEventListener('click', () => {
         const slide = track.querySelector<HTMLElement>('.slide');
-        const step = slide ? slide.offsetWidth + parseFloat(getComputedStyle(track).columnGap) : track.clientWidth;
-        track.scrollBy({ left: Number(b.dataset.wrapScroll) * step, behavior: 'smooth' });
+        const step = slide
+          ? slide.offsetWidth + parseFloat(getComputedStyle(track).columnGap)
+          : track.clientWidth;
+        track.scrollBy({
+          left: Number(b.dataset.wrapScroll) * step,
+          behavior: 'smooth',
+        });
       });
     }
     track.addEventListener('scroll', update, { passive: true });
@@ -362,61 +852,296 @@ const shortTopics = ['quiet start, first takes', 'launchers, zen, macOS', 'kafka
     font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
   }
-  .dark { --fg: var(--ink); --dim: rgba(18, 22, 28, 0.58); }
-  .light { --fg: #fff; --dim: rgba(255, 255, 255, 0.62); }
-  .card h2 { font-family: inherit; font-size: calc(46 * var(--u)); line-height: 1; font-weight: 430; letter-spacing: -0.028em; }
-  .sub { display: flex; justify-content: space-between; font-size: calc(17 * var(--u)); color: var(--dim); margin-top: calc(14 * var(--u)); }
-  .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; }
-  .foot { margin-top: auto; }
-  .dimrow { display: flex; justify-content: space-between; font-size: calc(17 * var(--u)); line-height: 1.25; color: var(--dim); margin-bottom: calc(26 * var(--u)); }
-  .dimrow span:last-child { text-align: right; }
-  .pair { display: flex; justify-content: space-between; font-size: calc(17 * var(--u)); line-height: 1.3; font-weight: 450; }
-  .rule { display: flex; align-items: center; gap: calc(12 * var(--u)); font-size: calc(17 * var(--u)); font-weight: 450; line-height: 1.3; }
-  .rule i { flex: 1; height: 1px; background: currentColor; opacity: 0.9; }
-  .list { margin-top: calc(26 * var(--u)); font-size: calc(17 * var(--u)); line-height: 1.32; font-weight: 450; }
-  .list .li { display: flex; align-items: center; gap: calc(9 * var(--u)); margin-bottom: calc(5 * var(--u)); }
-  .list .li img { width: calc(26 * var(--u)); height: calc(26 * var(--u)); border-radius: 50%; object-fit: cover; flex: none; }
-  .list small { opacity: 0.6; font-size: calc(14 * var(--u)); font-weight: 400; }
-  .circle { width: calc(var(--s) * var(--u)); height: calc(var(--s) * var(--u)); border-radius: 50%; object-fit: cover; display: block; }
-  .avrow { display: flex; gap: calc(22 * var(--u)); }
-  .bubble { padding: calc(15 * var(--u)) calc(20 * var(--u)); border-radius: calc(20 * var(--u)); font-size: calc(23 * var(--u)); line-height: 1.18; font-weight: 450; max-width: 100%; }
+  .dark {
+    --fg: var(--ink);
+    --dim: rgba(18, 22, 28, 0.58);
+  }
+  .light {
+    --fg: #fff;
+    --dim: rgba(255, 255, 255, 0.62);
+  }
+  .card h2 {
+    font-family: inherit;
+    font-size: calc(46 * var(--u));
+    line-height: 1;
+    font-weight: 430;
+    letter-spacing: -0.028em;
+  }
+  .sub {
+    display: flex;
+    justify-content: space-between;
+    font-size: calc(17 * var(--u));
+    color: var(--dim);
+    margin-top: calc(14 * var(--u));
+  }
+  .body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .foot {
+    margin-top: auto;
+  }
+  .dimrow {
+    display: flex;
+    justify-content: space-between;
+    font-size: calc(17 * var(--u));
+    line-height: 1.25;
+    color: var(--dim);
+    margin-bottom: calc(26 * var(--u));
+  }
+  .dimrow span:last-child {
+    text-align: right;
+  }
+  .pair {
+    display: flex;
+    justify-content: space-between;
+    font-size: calc(17 * var(--u));
+    line-height: 1.3;
+    font-weight: 450;
+  }
+  .rule {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    font-size: calc(17 * var(--u));
+    font-weight: 450;
+    line-height: 1.3;
+  }
+  .rule i {
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.9;
+  }
+  .list {
+    margin-top: calc(26 * var(--u));
+    font-size: calc(17 * var(--u));
+    line-height: 1.32;
+    font-weight: 450;
+  }
+  .list .li {
+    display: flex;
+    align-items: center;
+    gap: calc(9 * var(--u));
+    margin-bottom: calc(5 * var(--u));
+  }
+  .list .li img {
+    width: calc(26 * var(--u));
+    height: calc(26 * var(--u));
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+  }
+  .list small {
+    opacity: 0.6;
+    font-size: calc(14 * var(--u));
+    font-weight: 400;
+  }
+  .circle {
+    width: calc(var(--s) * var(--u));
+    height: calc(var(--s) * var(--u));
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+  }
+  .avrow {
+    display: flex;
+    gap: calc(22 * var(--u));
+  }
+  .bubble {
+    padding: calc(15 * var(--u)) calc(20 * var(--u));
+    border-radius: calc(20 * var(--u));
+    font-size: calc(23 * var(--u));
+    line-height: 1.18;
+    font-weight: 450;
+    max-width: 100%;
+  }
 
-  .handle { font-size: calc(70 * var(--u)); line-height: 0.98; font-weight: 500; letter-spacing: -0.04em; }
-  .bar { display: inline-block; width: calc(42 * var(--u)); height: calc(7 * var(--u)); background: #fff; margin-left: calc(8 * var(--u)); position: relative; top: 0.12em; }
+  .handle {
+    font-size: calc(70 * var(--u));
+    line-height: 0.98;
+    font-weight: 500;
+    letter-spacing: -0.04em;
+  }
+  .bar {
+    display: inline-block;
+    width: calc(42 * var(--u));
+    height: calc(7 * var(--u));
+    background: #fff;
+    margin-left: calc(8 * var(--u));
+    position: relative;
+    top: 0.12em;
+  }
 
-  .ring { border: calc(5 * var(--u)) solid #e3e8ec; }
-  .chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(7 * var(--u)); width: 100%; margin-top: calc(6 * var(--u)); }
-  .chip { height: calc(42 * var(--u)); border-radius: calc(7 * var(--u)); display: flex; align-items: center; justify-content: center; font-size: calc(15 * var(--u)); font-weight: 450; }
-  .chip.on { background: #e8edf0; color: var(--ink); }
-  .chip.off { background: rgba(18, 22, 28, 0.12); color: rgba(18, 22, 28, 0.42); }
+  .ring {
+    border: calc(5 * var(--u)) solid #e3e8ec;
+  }
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: calc(7 * var(--u));
+    width: 100%;
+    margin-top: calc(6 * var(--u));
+  }
+  .chip {
+    height: calc(42 * var(--u));
+    border-radius: calc(7 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(15 * var(--u));
+    font-weight: 450;
+  }
+  .chip.on {
+    background: #e8edf0;
+    color: var(--ink);
+  }
+  .chip.off {
+    background: rgba(18, 22, 28, 0.12);
+    color: rgba(18, 22, 28, 0.42);
+  }
 
-  .stack { display: flex; justify-content: center; margin-bottom: calc(14 * var(--u)); padding-left: calc(6 * var(--u)); }
-  .stack img { --s: 62; margin-left: calc(-6 * var(--u)); border: 2px solid var(--mist); }
+  .stack {
+    display: flex;
+    justify-content: center;
+    margin-bottom: calc(14 * var(--u));
+    padding-left: calc(6 * var(--u));
+  }
+  .stack img {
+    --s: 62;
+    margin-left: calc(-6 * var(--u));
+    border: 2px solid var(--mist);
+  }
 
-  .v { background: var(--violet); color: #fff; }
-  .bubble.small { font-size: calc(19 * var(--u)); padding: calc(11 * var(--u)) calc(20 * var(--u)); }
-  .bubble.big { font-size: calc(36 * var(--u)); line-height: 1.1; padding: calc(20 * var(--u)) calc(24 * var(--u)); width: 100%; }
+  .v {
+    background: var(--violet);
+    color: #fff;
+  }
+  .bubble.small {
+    font-size: calc(19 * var(--u));
+    padding: calc(11 * var(--u)) calc(20 * var(--u));
+  }
+  .bubble.big {
+    font-size: calc(36 * var(--u));
+    line-height: 1.1;
+    padding: calc(20 * var(--u)) calc(24 * var(--u));
+    width: 100%;
+  }
 
-  .row { display: flex; gap: calc(11 * var(--u)); justify-content: center; }
-  .pill { border-radius: calc(40 * var(--u)); padding: calc(12 * var(--u)) calc(26 * var(--u)); font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
-  .pill.w { background: #f3f7f5; color: var(--ink); }
-  .pill.d { background: rgba(120, 50, 0, 0.22); color: var(--ink); }
-  .pill.xl { font-size: calc(56 * var(--u)); padding: calc(22 * var(--u)) calc(40 * var(--u)); line-height: 1.05; flex: 1; text-align: center; }
-  .pill.l { font-size: calc(34 * var(--u)); }
-  .pill.m { font-size: calc(32 * var(--u)); }
+  .row {
+    display: flex;
+    gap: calc(11 * var(--u));
+    justify-content: center;
+  }
+  .pill {
+    border-radius: calc(40 * var(--u));
+    padding: calc(12 * var(--u)) calc(26 * var(--u));
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .pill.w {
+    background: #f3f7f5;
+    color: var(--ink);
+  }
+  .pill.d {
+    background: rgba(120, 50, 0, 0.22);
+    color: var(--ink);
+  }
+  .pill.xl {
+    font-size: calc(56 * var(--u));
+    padding: calc(22 * var(--u)) calc(40 * var(--u));
+    line-height: 1.05;
+    flex: 1;
+    text-align: center;
+  }
+  .pill.l {
+    font-size: calc(34 * var(--u));
+  }
+  .pill.m {
+    font-size: calc(32 * var(--u));
+  }
 
-  .catch { font-size: calc(84 * var(--u)); font-weight: 500; letter-spacing: -0.04em; position: relative; line-height: 1; }
-  .catch span { position: absolute; left: 100%; top: calc(-4 * var(--u)); margin-left: calc(6 * var(--u)); font-size: calc(21 * var(--u)); font-weight: 400; letter-spacing: 0; }
+  .catch {
+    font-size: calc(84 * var(--u));
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    position: relative;
+    line-height: 1;
+  }
+  .catch span {
+    position: absolute;
+    left: 100%;
+    top: calc(-4 * var(--u));
+    margin-left: calc(6 * var(--u));
+    font-size: calc(21 * var(--u));
+    font-weight: 400;
+    letter-spacing: 0;
+  }
 
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(11 * var(--u)); }
-  .tile { height: calc(98 * var(--u)); border-radius: calc(12 * var(--u)); padding: calc(10 * var(--u)) calc(12 * var(--u)); color: var(--ink); font-size: calc(17 * var(--u)); font-weight: 450; }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(11 * var(--u));
+  }
+  .tile {
+    height: calc(98 * var(--u));
+    border-radius: calc(12 * var(--u));
+    padding: calc(10 * var(--u)) calc(12 * var(--u));
+    color: var(--ink);
+    font-size: calc(17 * var(--u));
+    font-weight: 450;
+  }
 
-  .item { display: flex; align-items: center; gap: calc(20 * var(--u)); }
-  .sq { width: calc(118 * var(--u)); height: calc(118 * var(--u)); border-radius: calc(28 * var(--u)); display: flex; align-items: center; justify-content: center; font-size: calc(48 * var(--u)); font-weight: 500; flex: none; color: var(--ink); }
-  .item b { font-size: calc(24 * var(--u)); font-weight: 600; letter-spacing: -0.02em; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: calc(20 * var(--u));
+  }
+  .sq {
+    width: calc(118 * var(--u));
+    height: calc(118 * var(--u));
+    border-radius: calc(28 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(48 * var(--u));
+    font-weight: 500;
+    flex: none;
+    color: var(--ink);
+  }
+  .item b {
+    font-size: calc(24 * var(--u));
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
 
-  .cards { display: flex; gap: calc(12 * var(--u)); }
-  .mini { flex: 1; height: calc(370 * var(--u)); border-radius: calc(18 * var(--u)); padding: calc(16 * var(--u)); display: flex; flex-direction: column; justify-content: space-between; font-size: calc(16 * var(--u)); }
-  .mini .q { font-size: calc(26 * var(--u)); line-height: 1.12; font-weight: 450; letter-spacing: -0.01em; }
-  .mini .h { font-size: calc(15 * var(--u)); font-weight: 500; }
+  .cards {
+    display: flex;
+    gap: calc(12 * var(--u));
+  }
+  .mini {
+    flex: 1;
+    height: calc(370 * var(--u));
+    border-radius: calc(18 * var(--u));
+    padding: calc(16 * var(--u));
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: calc(16 * var(--u));
+  }
+  .mini .q {
+    font-size: calc(26 * var(--u));
+    line-height: 1.12;
+    font-weight: 450;
+    letter-spacing: -0.01em;
+  }
+  .mini .h {
+    font-size: calc(15 * var(--u));
+    font-weight: 500;
+  }
 </style>

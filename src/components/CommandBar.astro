@@ -2,7 +2,9 @@
   <div cmdk-overlay></div>
   <div cmdk-dialog>
     <div cmdk-root tabindex="-1">
-      <label cmdk-label for="cmdk-input" id="cmdk-label" class="sr-only">Command search</label>
+      <label cmdk-label for="cmdk-input" id="cmdk-label" class="sr-only">
+        Command search
+      </label>
       <input
         cmdk-input
         id="cmdk-input"
@@ -18,18 +20,47 @@
         aria-controls="cmdk-list"
         aria-labelledby="cmdk-label"
       />
-      <div data-reply hidden class="border-b border-border px-4 py-2.5 font-mono text-xs text-foreground">
-        <span class="text-green-600 dark:text-green-400">→ </span><span data-reply-text></span>
+      <div
+        data-reply
+        hidden
+        class="border-b border-border px-4 py-2.5 font-mono text-xs text-foreground"
+      >
+        <span class="text-green-600 dark:text-green-400">→ </span>
+        <span data-reply-text></span>
       </div>
-      <div data-filter style="display:none" class="flex items-center gap-2 border-b border-border px-4 py-2 font-mono text-[11px] text-muted-foreground">
+      <div
+        data-filter
+        style="display: none"
+        class="flex items-center gap-2 border-b border-border px-4 py-2 font-mono text-[11px] text-muted-foreground"
+      >
         <span data-filter-label></span>
-        <button data-clear class="ml-auto text-muted-foreground hover:text-foreground" aria-label="Clear filter">clear</button>
+        <button
+          data-clear
+          class="ml-auto text-muted-foreground hover:text-foreground"
+          aria-label="Clear filter"
+        >
+          clear
+        </button>
       </div>
-      <div cmdk-list id="cmdk-list" role="listbox" tabindex="-1" aria-label="Suggestions"><div cmdk-list-sizer></div></div>
+      <div
+        cmdk-list
+        id="cmdk-list"
+        role="listbox"
+        tabindex="-1"
+        aria-label="Suggestions"
+      >
+        <div cmdk-list-sizer></div>
+      </div>
       <div class="cmdk-hints" aria-hidden="true">
-        <span><kbd>↑↓</kbd>move</span>
-        <span><kbd>↵</kbd>open</span>
-        <span class="ml-auto"><kbd>esc</kbd>close</span>
+        <span>
+          <kbd>↑↓</kbd>move
+        </span>
+        <span>
+          <kbd>↵</kbd>open
+        </span>
+        <span class="ml-auto">
+          <kbd>esc</kbd>close
+        </span>
       </div>
     </div>
   </div>
@@ -76,7 +107,9 @@
     border: 1px solid hsl(var(--border));
     border-radius: 1rem;
     background: hsl(var(--popover));
-    box-shadow: 0 24px 64px -16px hsl(0 0% 0% / 0.45), 0 2px 6px hsl(0 0% 0% / 0.08);
+    box-shadow:
+      0 24px 64px -16px hsl(0 0% 0% / 0.45),
+      0 2px 6px hsl(0 0% 0% / 0.08);
     outline: none;
     transform-origin: top center;
   }
@@ -191,8 +224,11 @@
     image?: string;
     href: string;
   }
-  type Umami = { umami?: { track: (event: string, data?: Record<string, string>) => void } };
-  const track = (event: string, data?: Record<string, string>) => (window as Window & Umami).umami?.track(event, data);
+  type Umami = {
+    umami?: { track: (event: string, data?: Record<string, string>) => void };
+  };
+  const track = (event: string, data?: Record<string, string>) =>
+    (window as Window & Umami).umami?.track(event, data);
 
   const GROUPS: Record<string, string> = {
     page: 'Pages',
@@ -204,8 +240,15 @@
 
   // Easter eggs: typed in full, they answer instead of searching.
   const EGGS: { cmd: string; reply: string; href?: string }[] = [
-    { cmd: 'sudo hire me', reply: 'permission granted. opening contact…', href: '/contact' },
-    { cmd: 'rm -rf /', reply: 'nice try. this site is static, there is nothing to delete.' },
+    {
+      cmd: 'sudo hire me',
+      reply: 'permission granted. opening contact…',
+      href: '/contact',
+    },
+    {
+      cmd: 'rm -rf /',
+      reply: 'nice try. this site is static, there is nothing to delete.',
+    },
     { cmd: 'coffee', reply: "418: i'm a teapot." },
     { cmd: 'whoami', reply: 'a visitor. hi.' },
     { cmd: 'ls', reply: 'writing  projects  frames  uses  agents' },
@@ -220,10 +263,15 @@
   let selected: string | undefined;
   let eggTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const dialog = () => document.getElementById('command-bar') as HTMLDialogElement | null;
+  const dialog = () =>
+    document.getElementById('command-bar') as HTMLDialogElement | null;
   const isOpen = () => !!dialog()?.open;
 
-  function h(tag: string, attrs: Record<string, string>, ...children: (Node | string)[]) {
+  function h(
+    tag: string,
+    attrs: Record<string, string>,
+    ...children: (Node | string)[]
+  ) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
     el.append(...children);
@@ -241,20 +289,38 @@
     }
   }
 
-  const options = () => [...(dialog()?.querySelectorAll<HTMLElement>('[cmdk-item]') ?? [])];
+  const options = () => [
+    ...(dialog()?.querySelectorAll<HTMLElement>('[cmdk-item]') ?? []),
+  ];
 
   function group(heading: string, value: string, children: HTMLElement[]) {
     const id = `cmdk-group-${value}`;
     return h(
       'div',
       { 'cmdk-group': '', role: 'presentation', 'data-value': value },
-      h('div', { 'cmdk-group-heading': '', 'aria-hidden': 'true', id }, heading),
-      h('div', { 'cmdk-group-items': '', role: 'group', 'aria-labelledby': id }, ...children),
+      h(
+        'div',
+        { 'cmdk-group-heading': '', 'aria-hidden': 'true', id },
+        heading,
+      ),
+      h(
+        'div',
+        { 'cmdk-group-items': '', role: 'group', 'aria-labelledby': id },
+        ...children,
+      ),
     );
   }
 
-  function itemEl(value: string, attrs: Record<string, string>, ...children: (Node | string)[]) {
-    return h('div', { 'cmdk-item': '', role: 'option', 'data-value': value, ...attrs }, ...children);
+  function itemEl(
+    value: string,
+    attrs: Record<string, string>,
+    ...children: (Node | string)[]
+  ) {
+    return h(
+      'div',
+      { 'cmdk-item': '', role: 'option', 'data-value': value, ...attrs },
+      ...children,
+    );
   }
 
   // Re-render the list. `reselect` picks the first option, like cmdk does after every keystroke.
@@ -262,7 +328,9 @@
     const root = dialog();
     if (!root) return;
     const input = root.querySelector<HTMLInputElement>('[cmdk-input]')!;
-    input.placeholder = filter ? `search ${GROUPS[filter]?.toLowerCase() ?? filter}...` : 'search...';
+    input.placeholder = filter
+      ? `search ${GROUPS[filter]?.toLowerCase() ?? filter}...`
+      : 'search...';
     if (input.value !== search) input.value = search;
 
     const replyBox = root.querySelector<HTMLElement>('[data-reply]')!;
@@ -270,21 +338,40 @@
     replyBox.querySelector('[data-reply-text]')!.textContent = reply ?? '';
     const filterBar = root.querySelector<HTMLElement>('[data-filter]')!;
     filterBar.style.display = filter ? '' : 'none';
-    filterBar.querySelector('[data-filter-label]')!.textContent = filter ? `filtered: ${GROUPS[filter] ?? filter}` : '';
+    filterBar.querySelector('[data-filter-label]')!.textContent = filter
+      ? `filtered: ${GROUPS[filter] ?? filter}`
+      : '';
 
     const egg = EGGS.find((e) => e.cmd === search.trim().toLowerCase());
-    const scored = (filter ? items.filter((item) => item.type === filter) : items)
+    const scored = (
+      filter ? items.filter((item) => item.type === filter) : items
+    )
       .map((item) => {
-        const value = `${item.title} ${item.description ?? ''} ${item.categories?.join(' ') ?? ''}`.trim();
+        const value =
+          `${item.title} ${item.description ?? ''} ${item.categories?.join(' ') ?? ''}`.trim();
         return { item, value, score: search ? commandScore(value, search) : 1 };
       })
       .filter((s) => s.score > 0);
 
     const nodes: HTMLElement[] = [];
     if (egg) {
-      nodes.push(group('Command', 'Command', [itemEl(`egg ${egg.cmd}`, { 'data-egg': egg.cmd }, h('span', {}, `run \`${egg.cmd}\``))]));
+      nodes.push(
+        group('Command', 'Command', [
+          itemEl(
+            `egg ${egg.cmd}`,
+            { 'data-egg': egg.cmd },
+            h('span', {}, `run \`${egg.cmd}\``),
+          ),
+        ]),
+      );
     } else if (scored.length === 0) {
-      nodes.push(h('div', { 'cmdk-empty': '', role: 'presentation' }, 'nothing matches that.'));
+      nodes.push(
+        h(
+          'div',
+          { 'cmdk-empty': '', role: 'presentation' },
+          'nothing matches that.',
+        ),
+      );
     }
     const groups = GROUP_KEYS.map((type) => {
       const members = scored.filter((s) => s.item.type === type);
@@ -304,11 +391,23 @@
               return itemEl(
                 value,
                 attrs,
-                h('div', { class: 'flex items-center gap-3' }, h('img', { src: item.image, alt: '', class: 'frame-thumb' }), h('span', { class: 'item-description' }, item.description ?? '')),
+                h(
+                  'div',
+                  { class: 'flex items-center gap-3' },
+                  h('img', { src: item.image, alt: '', class: 'frame-thumb' }),
+                  h(
+                    'span',
+                    { class: 'item-description' },
+                    item.description ?? '',
+                  ),
+                ),
               );
             }
             const children: HTMLElement[] = [h('span', {}, item.title)];
-            if (item.description) children.push(h('span', { class: 'item-description' }, item.description));
+            if (item.description)
+              children.push(
+                h('span', { class: 'item-description' }, item.description),
+              );
             return itemEl(value, attrs, ...children);
           }),
         ),
@@ -318,7 +417,8 @@
 
     const all = options();
     all.forEach((el, i) => (el.id = `cmdk-item-${i}`));
-    if (reselect || !all.some((el) => el.dataset.value === selected)) selected = all[0]?.dataset.value;
+    if (reselect || !all.some((el) => el.dataset.value === selected))
+      selected = all[0]?.dataset.value;
     paintSelection(scroll);
   }
 
@@ -338,7 +438,10 @@
     }
     if (scroll && current) {
       if (current.parentElement?.firstElementChild === current) {
-        current.closest('[cmdk-group]')?.querySelector('[cmdk-group-heading]')?.scrollIntoView({ block: 'nearest' });
+        current
+          .closest('[cmdk-group]')
+          ?.querySelector('[cmdk-group-heading]')
+          ?.scrollIntoView({ block: 'nearest' });
       }
       current.scrollIntoView({ block: 'nearest' });
     }
@@ -362,8 +465,13 @@
     let g = current?.closest<HTMLElement>('[cmdk-group]') ?? null;
     let target: HTMLElement | undefined;
     while (g && !target) {
-      g = (delta > 0 ? g.nextElementSibling : g.previousElementSibling) as HTMLElement | null;
-      while (g && !g.matches('[cmdk-group]')) g = (delta > 0 ? g.nextElementSibling : g.previousElementSibling) as HTMLElement | null;
+      g = (
+        delta > 0 ? g.nextElementSibling : g.previousElementSibling
+      ) as HTMLElement | null;
+      while (g && !g.matches('[cmdk-group]'))
+        g = (
+          delta > 0 ? g.nextElementSibling : g.previousElementSibling
+        ) as HTMLElement | null;
       target = g?.querySelector<HTMLElement>('[cmdk-item]') ?? undefined;
     }
     if (target) select(target);
@@ -420,7 +528,8 @@
     reply = egg.reply;
     track('command-egg', { cmd: egg.cmd });
     clearTimeout(eggTimer);
-    if (egg.href) eggTimer = setTimeout(() => window.location.assign(egg.href!), 700);
+    if (egg.href)
+      eggTimer = setTimeout(() => window.location.assign(egg.href!), 700);
     render();
   }
 
@@ -434,7 +543,8 @@
     }
     if (!isOpen() || e.key !== 'Tab') return;
     e.preventDefault();
-    const itemType = options().find((el) => el.dataset.value === selected)?.dataset.value;
+    const itemType = options().find((el) => el.dataset.value === selected)
+      ?.dataset.value;
     if (itemType && GROUP_KEYS.includes(itemType)) {
       filter = filter === itemType ? null : itemType;
       search = '';
@@ -460,8 +570,14 @@
     root.addEventListener('keydown', (e) => {
       escapeHandled = false;
       if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return;
-      const down = () => (e.preventDefault(), e.metaKey ? select(options().at(-1)) : e.altKey ? moveGroup(1) : move(1));
-      const up = () => (e.preventDefault(), e.metaKey ? select(options()[0]) : e.altKey ? moveGroup(-1) : move(-1));
+      const down = () => (
+        e.preventDefault(),
+        e.metaKey ? select(options().at(-1)) : e.altKey ? moveGroup(1) : move(1)
+      );
+      const up = () => (
+        e.preventDefault(),
+        e.metaKey ? select(options()[0]) : e.altKey ? moveGroup(-1) : move(-1)
+      );
       switch (e.key) {
         case 'n':
         case 'j':
@@ -512,7 +628,9 @@
       reply = null;
     });
 
-    root.querySelector('[cmdk-overlay]')!.addEventListener('pointerdown', requestClose);
+    root
+      .querySelector('[cmdk-overlay]')!
+      .addEventListener('pointerdown', requestClose);
     root.querySelector('[data-clear]')!.addEventListener('click', () => {
       filter = null;
       render();
@@ -522,6 +640,10 @@
       const el = (e.target as Element).closest<HTMLElement>('[cmdk-item]');
       if (el && el.dataset.value !== selected) select(el, false);
     });
-    list.addEventListener('click', (e) => activate((e.target as Element).closest<HTMLElement>('[cmdk-item]') ?? undefined));
+    list.addEventListener('click', (e) =>
+      activate(
+        (e.target as Element).closest<HTMLElement>('[cmdk-item]') ?? undefined,
+      ),
+    );
   });
 </script>

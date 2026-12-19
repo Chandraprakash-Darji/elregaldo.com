@@ -29,7 +29,8 @@
     /* Shared easing for UI motion (menus, overlays, press feedback). */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --font-pixel: 'Press Start 2P', monospace;
-    --font-body: 'Noto Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-body:
+      'Noto Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   }
 
   /* Dark: the same blue-tinted neutrals, toggled from the top button */
@@ -83,7 +84,8 @@
     --radius: 2px;
     --success: 95.7 60.2% 48.2%;
     --font-pixel: 'Press Start 2P', monospace;
-    --font-body: 'Noto Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-body:
+      'Noto Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   }
 }
 
@@ -213,7 +215,6 @@
   .min-h-main {
     @apply min-h-[calc(100vh-56px)];
   }
-
 }
 
 @layer utilities {
@@ -378,12 +379,14 @@ html.theme-vt::view-transition-new(root) {
   width: 1.1rem;
   height: 0.7rem;
   background: currentColor;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3C15 1 8 3 3 11'/%3E%3Cpath d='M2.5 6.5 3 11l4.5-1'/%3E%3C/svg%3E") no-repeat center / contain;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 14' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 3C15 1 8 3 3 11'/%3E%3Cpath d='M2.5 6.5 3 11l4.5-1'/%3E%3C/svg%3E")
+    no-repeat center / contain;
 }
 
 /* Press feedback for buttons: a slight shrink while held, plus the usual color/opacity fades. */
 .press {
-  transition-property: color, background-color, border-color, opacity, transform;
+  transition-property:
+    color, background-color, border-color, opacity, transform;
   transition-duration: 160ms;
   transition-timing-function: var(--ease-out);
 }

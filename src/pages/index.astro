@@ -15,20 +15,62 @@ import { formatPostDate } from '../lib/utils';
 const slug = (id: string) => id.replace(/\.mdx$/, '');
 const posts = (await getCollection('blog'))
   .filter((p) => p.data.published !== false)
-  .toSorted((a, b) => (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''))
+  .toSorted((a, b) =>
+    (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''),
+  )
   .slice(0, 5);
 
 const resources = [
-  { href: '/agents', title: 'Agent setup kit', meta: '4 files', event: 'agent-kit', logo: 'claude' },
-  { href: '/learn/javascript', title: 'JS Recap, an interactive JavaScript guide', meta: '28 chapters', event: 'learn-javascript', logo: 'javascript' },
-] satisfies { href: string; title: string; meta: string; event: string; logo: LogoName }[];
+  {
+    href: '/agents',
+    title: 'Agent setup kit',
+    meta: '4 files',
+    event: 'agent-kit',
+    logo: 'claude',
+  },
+  {
+    href: '/learn/javascript',
+    title: 'JS Recap, an interactive JavaScript guide',
+    meta: '28 chapters',
+    event: 'learn-javascript',
+    logo: 'javascript',
+  },
+] satisfies {
+  href: string;
+  title: string;
+  meta: string;
+  event: string;
+  logo: LogoName;
+}[];
 
 const stack: LogoName[] = [
-  'typescript', 'bun', 'go', 'effect', 'react', 'nodedotjs', 'postgresql', 'redis', 'drizzle', 'docker',
-  'kubernetes', 'terraform', 'cloudflare', 'vercel', 'opentelemetry', 'grafana', 'astro', 'tailwindcss', 'neovim', 'claude',
+  'typescript',
+  'bun',
+  'go',
+  'effect',
+  'react',
+  'nodedotjs',
+  'postgresql',
+  'redis',
+  'drizzle',
+  'docker',
+  'kubernetes',
+  'terraform',
+  'cloudflare',
+  'vercel',
+  'opentelemetry',
+  'grafana',
+  'astro',
+  'tailwindcss',
+  'neovim',
+  'claude',
 ];
 
-const ist = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+const ist = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Kolkata',
+  hour: 'numeric',
+  minute: '2-digit',
+});
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
@@ -59,20 +101,31 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
               data-umami-event="social-click"
               data-umami-event-name={s.name.toLowerCase()}
             >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={s.path} /></svg>
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d={s.path} />
+              </svg>
             </a>
           ))}
         </div>
       </div>
 
       <div class="mt-5 space-y-1.5">
-        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Chandraprakash Darji</h1>
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
+          Chandraprakash Darji
+        </h1>
         <p class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
           <span>software engineer</span>
           <span aria-hidden="true">·</span>
           <span>india</span>
           <span aria-hidden="true">·</span>
-          <span><time data-ist>{ist.format(new Date()).toLowerCase()}</time> ist</span>
+          <span>
+            <time data-ist>{ist.format(new Date()).toLowerCase()}</time> ist
+          </span>
           {siteConfig.availableForWork && (
             <>
               <span aria-hidden="true">·</span>
@@ -90,17 +143,22 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
       <div class="mt-6 space-y-4 leading-relaxed text-muted-foreground">
         <p class="text-foreground">
-          i'm chandra. i build backends that hold under load and pick the tool that fits the actual scale, not the one
-          everyone's writing about.
+          i'm chandra. i build backends that hold under load and pick the tool
+          that fits the actual scale, not the one everyone's writing about.
         </p>
         <p>
-          most days that's <LogoChip name="typescript" /> on <LogoChip name="bun" />, with <LogoChip name="postgresql" label="postgres" />
-          and <LogoChip name="redis" /> underneath, shipped in <LogoChip name="docker" /> and wired up with <LogoChip name="terraform" />.
-          lately a lot of <LogoChip name="effect" /> too.
+          most days that's <LogoChip name="typescript" /> on{' '}
+          <LogoChip name="bun" />, with{' '}
+          <LogoChip name="postgresql" label="postgres" />
+          and <LogoChip name="redis" /> underneath, shipped in{' '}
+          <LogoChip name="docker" /> and wired up with{' '}
+          <LogoChip name="terraform" />. lately a lot of{' '}
+          <LogoChip name="effect" /> too.
         </p>
         <p>
-          i write about the decisions that don't make it into the readme: the architecture calls, the cost mistakes, the
-          things you only figure out by shipping.
+          i write about the decisions that don't make it into the readme: the
+          architecture calls, the cost mistakes, the things you only figure out
+          by shipping.
         </p>
       </div>
 
@@ -133,7 +191,14 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
           <h2 class="text-base font-medium md:text-base">work</h2>
           <span class="hand-note">things i actually shipped</span>
         </div>
-        <a href="/projects" class="text-sm text-muted-foreground hover:text-foreground" data-umami-event="nav-click" data-umami-event-link="all projects">all projects →</a>
+        <a
+          href="/projects"
+          class="text-sm text-muted-foreground hover:text-foreground"
+          data-umami-event="nav-click"
+          data-umami-event-link="all projects"
+        >
+          all projects →
+        </a>
       </header>
       <ProjectRows />
     </section>
@@ -147,21 +212,57 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
         {experience.map((r, i) => (
           <li class="relative flex gap-4 pb-6 last:pb-0">
             {i < experience.length - 1 && (
-              <span class="absolute bottom-1 left-5 top-12 border-l-2 border-dotted border-border" aria-hidden="true" />
+              <span
+                class="absolute bottom-1 left-5 top-12 border-l-2 border-dotted border-border"
+                aria-hidden="true"
+              />
             )}
-            <a href={r.href} {...ext} class="shrink-0" aria-label={r.company} data-umami-event="experience-click" data-umami-event-name={r.company}>
-              <img src={r.logo} alt="" width="40" height="40" loading="lazy" class="h-10 w-10 rounded-xl border border-border bg-white object-cover transition-transform hover:-rotate-6" />
+            <a
+              href={r.href}
+              {...ext}
+              class="shrink-0"
+              aria-label={r.company}
+              data-umami-event="experience-click"
+              data-umami-event-name={r.company}
+            >
+              <img
+                src={r.logo}
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                class="h-10 w-10 rounded-xl border border-border bg-white object-cover transition-transform hover:-rotate-6"
+              />
             </a>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-baseline justify-between gap-x-3">
                 <p class="font-medium">
-                  <a href={r.href} {...ext} class="hover:underline hover:underline-offset-4" data-umami-event="experience-click" data-umami-event-name={r.company}>{r.company}</a>
-                  {r.note && <span class="ml-2 rounded-full border border-border px-1.5 align-middle font-mono text-[10px] font-normal text-muted-foreground">{r.note}</span>}
+                  <a
+                    href={r.href}
+                    {...ext}
+                    class="hover:underline hover:underline-offset-4"
+                    data-umami-event="experience-click"
+                    data-umami-event-name={r.company}
+                  >
+                    {r.company}
+                  </a>
+                  {r.note && (
+                    <span class="ml-2 rounded-full border border-border px-1.5 align-middle font-mono text-[10px] font-normal text-muted-foreground">
+                      {r.note}
+                    </span>
+                  )}
                 </p>
-                <span class="font-mono text-xs text-muted-foreground/70">{tenure(r)}</span>
+                <span class="font-mono text-xs text-muted-foreground/70">
+                  {tenure(r)}
+                </span>
               </div>
-              <p class="text-sm text-muted-foreground">{r.title} · {r.type}</p>
-              <p class="mt-0.5 font-mono text-xs text-muted-foreground/70">{formatMonth(r.start)} – {r.end ? formatMonth(r.end) : 'present'}</p>
+              <p class="text-sm text-muted-foreground">
+                {r.title} · {r.type}
+              </p>
+              <p class="mt-0.5 font-mono text-xs text-muted-foreground/70">
+                {formatMonth(r.start)} –{' '}
+                {r.end ? formatMonth(r.end) : 'present'}
+              </p>
             </div>
           </li>
         ))}
@@ -174,7 +275,14 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
           <h2 class="text-base font-medium md:text-base">writing</h2>
           <span class="hand-note">what doesn't fit in a readme</span>
         </div>
-        <a href="/writing" class="text-sm text-muted-foreground hover:text-foreground" data-umami-event="nav-click" data-umami-event-link="all posts">all posts →</a>
+        <a
+          href="/writing"
+          class="text-sm text-muted-foreground hover:text-foreground"
+          data-umami-event="nav-click"
+          data-umami-event-link="all posts"
+        >
+          all posts →
+        </a>
       </header>
       <ul class="-mx-3">
         {posts.map((p) => (
@@ -184,8 +292,12 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
               class="group flex items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50"
               onclick={`window.umami?.track('card-click',{collection:'blog',slug:'${slug(p.id)}'})`}
             >
-              <span class="min-w-0 truncate text-foreground">{p.data.title}</span>
-              <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">{formatPostDate(p.data.publishedAt)}</span>
+              <span class="min-w-0 truncate text-foreground">
+                {p.data.title}
+              </span>
+              <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">
+                {formatPostDate(p.data.publishedAt)}
+              </span>
             </a>
           </li>
         ))}
@@ -209,7 +321,9 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
             </span>
             <span class="min-w-0">
               <span class="block truncate text-sm font-medium">{r.title}</span>
-              <span class="block font-mono text-xs text-muted-foreground">{r.meta}</span>
+              <span class="block font-mono text-xs text-muted-foreground">
+                {r.meta}
+              </span>
             </span>
           </a>
         ))}
@@ -223,17 +337,28 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
       </header>
       <ul class="flex flex-wrap gap-2">
         {stack.map((name) => (
-          <li><LogoChip name={name} class="px-2 py-0.5 text-[13px] transition-colors hover:bg-muted" /></li>
+          <li>
+            <LogoChip
+              name={name}
+              class="px-2 py-0.5 text-[13px] transition-colors hover:bg-muted"
+            />
+          </li>
         ))}
       </ul>
     </section>
   </div>
 </BaseLayout>
 
-
 <script>
-  const ist = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
-  const tick = () => document.querySelectorAll('[data-ist]').forEach((t) => (t.textContent = ist.format(new Date()).toLowerCase()));
+  const ist = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  const tick = () =>
+    document
+      .querySelectorAll('[data-ist]')
+      .forEach((t) => (t.textContent = ist.format(new Date()).toLowerCase()));
   document.addEventListener('astro:page-load', tick);
   setInterval(tick, 30_000);
 </script>

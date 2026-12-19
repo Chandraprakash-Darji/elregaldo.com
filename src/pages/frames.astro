@@ -14,7 +14,11 @@ const images = await getBlobImages();
   ogImage="frames"
 >
   <div class="layout space-y-8 py-16">
-    <PageHeader title="Frames" note={`no recompression, ${images.length} frame${images.length !== 1 ? 's' : ''}`} description="photos i capture, at full quality.">
+    <PageHeader
+      title="Frames"
+      note={`no recompression, ${images.length} frame${images.length !== 1 ? 's' : ''}`}
+      description="photos i capture, at full quality."
+    >
       <div class="mt-5 flex items-center gap-2 font-mono text-xs text-muted-foreground">
         {images.length > 1 && (
           <button
@@ -30,11 +34,12 @@ const images = await getBlobImages();
     </PageHeader>
 
     {images.length === 0 ? (
-      <p class="font-mono text-sm text-muted-foreground">
-        no frames yet.
-      </p>
+      <p class="font-mono text-sm text-muted-foreground">no frames yet.</p>
     ) : (
-      <div data-frames-grid class="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>button]:mb-4 [&>button]:block">
+      <div
+        data-frames-grid
+        class="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>button]:mb-4 [&>button]:block"
+      >
         {images.map((img, i) => (
           <button
             class="break-inside-avoid w-full overflow-hidden rounded-xl border border-border text-left transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-foreground/30 bg-no-repeat bg-cover bg-center"
@@ -52,8 +57,8 @@ const images = await getBlobImages();
               loading="lazy"
               decoding="async"
               class="w-full h-auto block transition-opacity duration-300"
-              onload="this.style.opacity='1'"
-              style="opacity:0"
+              onload="this.style.opacity = '1'"
+              style="opacity: 0"
             />
           </button>
         ))}
@@ -84,7 +89,9 @@ const images = await getBlobImages();
       const items = [...grid.children] as HTMLElement[];
       // Measure where each frame is on screen right now, mid-animation included, then drop the old
       // animations so a second click starts from what the eye sees instead of jumping.
-      const before = new Map(items.map((el) => [el, el.getBoundingClientRect()]));
+      const before = new Map(
+        items.map((el) => [el, el.getBoundingClientRect()]),
+      );
       items.forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
       for (let i = items.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -98,12 +105,15 @@ const images = await getBlobImages();
         const dx = a.left - b.left;
         const dy = a.top - b.top;
         if (!dx && !dy) return;
-        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], {
-          duration: 550,
-          delay: i * 20,
-          easing: 'cubic-bezier(0.2, 0, 0, 1)',
-          fill: 'backwards',
-        });
+        el.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+          {
+            duration: 550,
+            delay: i * 20,
+            easing: 'cubic-bezier(0.2, 0, 0, 1)',
+            fill: 'backwards',
+          },
+        );
       });
     });
   });

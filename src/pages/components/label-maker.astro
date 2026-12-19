@@ -5,10 +5,23 @@ import LabelMaker from '../../components/fun/LabelMaker.astro';
 import ComponentDocs from '../../components/ComponentDocs.astro';
 ---
 
-<BaseLayout title="Label maker" description="A tag input built as an embossing label maker.">
+<BaseLayout
+  title="Label maker"
+  description="A tag input built as an embossing label maker."
+>
   <div class="layout space-y-10 py-16">
-    <PageHeader title="Label maker" back={{ href: '/components', label: 'components' }} description="A tag input. Click the machine and type: each letter is punched into the tape. Enter, or the red lever, cuts the label off. Click a label to peel it off." />
-    <LabelMaker tags={[{ text: 'DESIGN' }, { text: 'TYPESCRIPT', color: 'black' }, { text: 'BUN', color: 'blue' }]} />
+    <PageHeader
+      title="Label maker"
+      back={{ href: '/components', label: 'components' }}
+      description="A tag input. Click the machine and type: each letter is punched into the tape. Enter, or the red lever, cuts the label off. Click a label to peel it off."
+    />
+    <LabelMaker
+      tags={[
+        { text: 'DESIGN' },
+        { text: 'TYPESCRIPT', color: 'black' },
+        { text: 'BUN', color: 'blue' },
+      ]}
+    />
     <ComponentDocs slug="label-maker" />
   </div>
 </BaseLayout>

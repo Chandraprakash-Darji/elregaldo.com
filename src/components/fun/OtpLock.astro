@@ -14,7 +14,8 @@ const { code } = Astro.props;
 <script>
   import { setupOtpLock } from './otp-lock';
 
-  const init = () => document.querySelectorAll<HTMLElement>('.ol').forEach(setupOtpLock);
+  const init = () =>
+    document.querySelectorAll<HTMLElement>('.ol').forEach(setupOtpLock);
   init();
   document.addEventListener('astro:page-load', init);
 </script>

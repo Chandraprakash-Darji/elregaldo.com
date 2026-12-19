@@ -18,16 +18,37 @@ interface Props {
   next?: Neighbor | null;
 }
 
-const { markdownUrl, postUrl, postTitle, backHref, backLabel, previous, next } = Astro.props;
+const { markdownUrl, postUrl, postTitle, backHref, backLabel, previous, next } =
+  Astro.props;
 
 const q = `Read ${markdownUrl}, I want to ask questions about it.`;
 const viewOptions = [
   { title: 'View as Markdown', href: markdownUrl, icon: 'markdown' },
-  { title: 'Open in ChatGPT', href: `https://chatgpt.com/?${new URLSearchParams({ hints: 'search', q })}`, icon: 'openai' },
-  { title: 'Open in Claude', href: `https://claude.ai/new?${new URLSearchParams({ q })}`, icon: 'claude' },
-  { title: 'Open in Cursor', href: `https://cursor.com/link/prompt?${new URLSearchParams({ text: q })}`, icon: 'cursor' },
-  { title: 'Open in Grok', href: `https://grok.com/?${new URLSearchParams({ q })}`, icon: 'grok' },
-  { title: 'Open in Scira AI', href: `https://scira.ai/?${new URLSearchParams({ q })}`, icon: 'scira' },
+  {
+    title: 'Open in ChatGPT',
+    href: `https://chatgpt.com/?${new URLSearchParams({ hints: 'search', q })}`,
+    icon: 'openai',
+  },
+  {
+    title: 'Open in Claude',
+    href: `https://claude.ai/new?${new URLSearchParams({ q })}`,
+    icon: 'claude',
+  },
+  {
+    title: 'Open in Cursor',
+    href: `https://cursor.com/link/prompt?${new URLSearchParams({ text: q })}`,
+    icon: 'cursor',
+  },
+  {
+    title: 'Open in Grok',
+    href: `https://grok.com/?${new URLSearchParams({ q })}`,
+    icon: 'grok',
+  },
+  {
+    title: 'Open in Scira AI',
+    href: `https://scira.ai/?${new URLSearchParams({ q })}`,
+    icon: 'scira',
+  },
 ] as const;
 const urlEncoded = encodeURIComponent(postUrl);
 
@@ -42,18 +63,32 @@ const backClass = `${base} underline-offset-4 rounded-md h-7 gap-1.5 border-none
 const navClass = `${base.replace('whitespace-nowrap', 'whitespace-nowrap text-sm')} bg-secondary text-secondary-foreground hover:bg-secondary/80 size-7 rounded-lg border-none active:scale-none`;
 const itemClass =
   'flex items-center gap-2 px-3 py-1.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition-colors whitespace-nowrap';
-const menuPanel = 'absolute right-0 z-50 mt-1 w-fit rounded-lg border border-border bg-popover py-1 shadow-lg';
+const menuPanel =
+  'absolute right-0 z-50 mt-1 w-fit rounded-lg border border-border bg-popover py-1 shadow-lg';
 const tooltip =
   'pointer-events-none absolute -bottom-8 left-1/2 -translate-x-1/2 hidden group-hover:flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-popover px-2 py-1 text-[10px] text-muted-foreground shadow-lg z-50';
 ---
 
-<div data-post-header class="flex items-center justify-between border-b border-border py-2 pl-1">
-  <a href={backHref} data-umami-event="post-nav" data-umami-event-direction="back" class={backClass}>
-    <Icon name="arrow-left" class="size-3.5" />{backLabel}
+<div
+  data-post-header
+  class="flex items-center justify-between border-b border-border py-2 pl-1"
+>
+  <a
+    href={backHref}
+    data-umami-event="post-nav"
+    data-umami-event-direction="back"
+    class={backClass}
+  >
+    <Icon name="arrow-left" class="size-3.5" />
+    {backLabel}
   </a>
 
   <div class="flex items-center gap-2">
-    <div role="group" data-slot="button-group" class="flex w-fit items-stretch [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*+*]:-ml-px">
+    <div
+      role="group"
+      data-slot="button-group"
+      class="flex w-fit items-stretch [&>*:not(:first-child)]:rounded-l-none [&>*:not(:last-child)]:rounded-r-none [&>*+*]:-ml-px"
+    >
       <button class={copyClass} data-copy-page={markdownUrl} data-state="idle">
         <Icon name="copy" class="size-3.5" data-when="idle loading" />
         <Icon name="check" class="size-3.5" data-when="done" hidden />
@@ -62,7 +97,11 @@ const tooltip =
       </button>
       <div class="relative" data-menu>
         <!-- The group's corner rule hits this wrapper div, so the button squares its own joined side. -->
-        <button class={`${menuClass} rounded-l-none`} aria-label="View Options" aria-expanded="false">
+        <button
+          class={`${menuClass} rounded-l-none`}
+          aria-label="View Options"
+          aria-expanded="false"
+        >
           <Icon name="chevron-down" class="mt-0.5 size-4" />
         </button>
         <div data-menu-backdrop hidden class="fixed inset-0 z-40"></div>
@@ -76,7 +115,8 @@ const tooltip =
               data-umami-event="post-view-option"
               data-umami-event-name={title.split(' ')[0]}
             >
-              <Icon name={icon} class="size-3.5" />{title}
+              <Icon name={icon} class="size-3.5" />
+              {title}
             </a>
           ))}
         </div>
@@ -115,7 +155,12 @@ const tooltip =
           <Icon name="linkedin" class="size-3.5" />
           Share on LinkedIn
         </a>
-        <button style="display:none" class={`w-full ${itemClass}`} data-native-share={postTitle} data-url={postUrl}>
+        <button
+          style="display: none"
+          class={`w-full ${itemClass}`}
+          data-native-share={postTitle}
+          data-url={postUrl}
+        >
           <Icon name="ellipsis" class="size-3.5" />
           Other app
         </button>
@@ -124,7 +169,13 @@ const tooltip =
 
     {previous && (
       <div class="relative group">
-        <a href={`/writing/${previous.slug}`} aria-label="Previous Post" data-umami-event="post-nav" data-umami-event-direction="prev" class={navClass}>
+        <a
+          href={`/writing/${previous.slug}`}
+          aria-label="Previous Post"
+          data-umami-event="post-nav"
+          data-umami-event-direction="prev"
+          class={navClass}
+        >
           <Icon name="arrow-left" class="size-3.5" />
         </a>
         <div class={tooltip}>Previous Post</div>
@@ -133,7 +184,13 @@ const tooltip =
 
     {next && (
       <div class="relative group">
-        <a href={`/writing/${next.slug}`} aria-label="Next Post" data-umami-event="post-nav" data-umami-event-direction="next" class={navClass}>
+        <a
+          href={`/writing/${next.slug}`}
+          aria-label="Next Post"
+          data-umami-event="post-nav"
+          data-umami-event-direction="next"
+          class={navClass}
+        >
           <Icon name="arrow-right" class="size-3.5" />
         </a>
         <div class={tooltip}>Next Post</div>
@@ -143,8 +200,11 @@ const tooltip =
 </div>
 
 <script>
-  type Umami = { umami?: { track: (event: string, data?: Record<string, string>) => void } };
-  const track = (event: string, data?: Record<string, string>) => (window as Window & Umami).umami?.track(event, data);
+  type Umami = {
+    umami?: { track: (event: string, data?: Record<string, string>) => void };
+  };
+  const track = (event: string, data?: Record<string, string>) =>
+    (window as Window & Umami).umami?.track(event, data);
   const cache = new Map<string, string>();
 
   document.addEventListener('astro:page-load', () => {
@@ -157,7 +217,10 @@ const tooltip =
       copy.dataset.state = state;
       copy.disabled = state === 'loading';
       copy.querySelectorAll<SVGElement>('[data-when]').forEach((icon) => {
-        icon.toggleAttribute('hidden', !icon.dataset.when!.split(' ').includes(state));
+        icon.toggleAttribute(
+          'hidden',
+          !icon.dataset.when!.split(' ').includes(state),
+        );
       });
     };
     copy.addEventListener('click', async () => {
@@ -189,7 +252,9 @@ const tooltip =
         backdrop.hidden = panel.hidden = !open;
         trigger.setAttribute('aria-expanded', String(open));
       };
-      trigger.addEventListener('click', () => setOpen(panel.hasAttribute('hidden')));
+      trigger.addEventListener('click', () =>
+        setOpen(panel.hasAttribute('hidden')),
+      );
       backdrop.addEventListener('click', () => setOpen(false));
       panel.addEventListener('click', (e) => {
         if ((e.target as Element).closest('a')) setOpen(false);
@@ -206,10 +271,15 @@ const tooltip =
     const copyLink = header.querySelector<HTMLElement>('[data-copy-link]');
     let copyTimer: ReturnType<typeof setTimeout> | undefined;
     // Reopening the menu cancels the pending auto-close so it cannot shut the new session.
-    if (copyLink) copyLink.closest('[data-menu]')?.querySelector(':scope > button')?.addEventListener('click', () => {
-      clearTimeout(copyTimer);
-      copyLink.querySelector('[data-copy-label]')!.textContent = 'Copy link';
-    });
+    if (copyLink)
+      copyLink
+        .closest('[data-menu]')
+        ?.querySelector(':scope > button')
+        ?.addEventListener('click', () => {
+          clearTimeout(copyTimer);
+          copyLink.querySelector('[data-copy-label]')!.textContent =
+            'Copy link';
+        });
     copyLink?.addEventListener('click', async () => {
       const label = copyLink.querySelector<HTMLElement>('[data-copy-label]')!;
       clearTimeout(copyTimer);
@@ -222,17 +292,24 @@ const tooltip =
       }
       copyTimer = setTimeout(() => {
         label.textContent = 'Copy link';
-        copyLink.closest('[data-menu]')?.querySelector<HTMLElement>('[data-menu-backdrop]')?.click();
+        copyLink
+          .closest('[data-menu]')
+          ?.querySelector<HTMLElement>('[data-menu-backdrop]')
+          ?.click();
       }, 1200);
     });
 
-    const native = header.querySelector<HTMLButtonElement>('[data-native-share]')!;
+    const native = header.querySelector<HTMLButtonElement>(
+      '[data-native-share]',
+    )!;
     // style, not the hidden attribute: the flex utility would override [hidden].
     if ('share' in navigator) native.style.display = '';
     native.addEventListener('click', (e) => {
       e.preventDefault();
       track('post-share', { method: 'native' });
-      navigator.share({ title: native.dataset.nativeShare, url: native.dataset.url }).catch(() => {});
+      navigator
+        .share({ title: native.dataset.nativeShare, url: native.dataset.url })
+        .catch(() => {});
     });
   });
 </script>
@@ -241,7 +318,9 @@ const tooltip =
   /* Menus grow out of their button's corner; closing is instant. */
   [data-menu-panel] {
     transform-origin: top right;
-    transition: opacity 150ms var(--ease-out), scale 150ms var(--ease-out);
+    transition:
+      opacity 150ms var(--ease-out),
+      scale 150ms var(--ease-out);
   }
   @starting-style {
     [data-menu-panel] {

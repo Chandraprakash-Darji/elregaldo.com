@@ -17,4 +17,8 @@ const { className, class: cls, ...rest } = Astro.props;
     className,
     cls,
   )}
-><span class="bg-gradient-to-tr from-primary/60 to-primary bg-clip-text text-transparent"><slot /></span></UnstyledLink>
+>
+  <span class="bg-gradient-to-tr from-primary/60 to-primary bg-clip-text text-transparent">
+    <slot />
+  </span>
+</UnstyledLink>

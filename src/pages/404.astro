@@ -4,24 +4,58 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 <BaseLayout title="Page not found" noindex>
   <div class="layout py-24">
-    <div id="term" class="mx-auto max-w-xl overflow-hidden rounded-xl border border-border bg-muted/20 font-mono text-xs">
+    <div
+      id="term"
+      class="mx-auto max-w-xl overflow-hidden rounded-xl border border-border bg-muted/20 font-mono text-xs"
+    >
       <div class="flex items-center gap-1.5 border-b border-border px-3 py-2 text-muted-foreground">
         <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span>
         <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></span>
         <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
         <span class="ml-2">404: page not found</span>
       </div>
-      <div id="term-out" class="max-h-[50vh] space-y-1 overflow-y-auto p-3 text-muted-foreground" aria-live="polite">
-        <p><span class="text-red-500">cd: no such file or directory:</span> <span id="term-path"></span></p>
-        <p>try <span class="text-foreground">ls</span>, <span class="text-foreground">cd writing</span> or <span class="text-foreground">help</span>.</p>
+      <div
+        id="term-out"
+        class="max-h-[50vh] space-y-1 overflow-y-auto p-3 text-muted-foreground"
+        aria-live="polite"
+      >
+        <p>
+          <span class="text-red-500">cd: no such file or directory:</span>{' '}
+          <span id="term-path"></span>
+        </p>
+        <p>
+          try <span class="text-foreground">ls</span>,{' '}
+          <span class="text-foreground">cd writing</span> or{' '}
+          <span class="text-foreground">help</span>.
+        </p>
       </div>
-      <form id="term-form" class="flex items-center gap-2 border-t border-border px-3 py-2">
-        <label for="term-in" class="shrink-0 text-green-600 dark:text-green-400">visitor@elregaldo:~$</label>
-        <input id="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus class="min-w-0 flex-1 bg-transparent text-foreground outline-none" />
+      <form
+        id="term-form"
+        class="flex items-center gap-2 border-t border-border px-3 py-2"
+      >
+        <label
+          for="term-in"
+          class="shrink-0 text-green-600 dark:text-green-400"
+        >
+          visitor@elregaldo:~$
+        </label>
+        <input
+          id="term-in"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          autofocus
+          class="min-w-0 flex-1 bg-transparent text-foreground outline-none"
+        />
       </form>
     </div>
     <p class="mt-6 text-center">
-      <a href="/" class="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground">&larr; or just go home</a>
+      <a
+        href="/"
+        class="font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        &larr; or just go home
+      </a>
     </p>
   </div>
 </BaseLayout>
@@ -41,7 +75,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       .then((items: Item[]) => (pages = items.filter((i) => i.type === 'page')))
       .catch(() => {});
 
-    const dirs = () => pages.map((p) => p.href.replace(/^\//, '') || '~').filter((d) => d !== '~');
+    const dirs = () =>
+      pages
+        .map((p) => p.href.replace(/^\//, '') || '~')
+        .filter((d) => d !== '~');
     const print = (text: string, cls = '') => {
       const p = document.createElement('p');
       p.textContent = text;
@@ -59,7 +96,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         if (dirs().includes(target)) return void location.assign(`/${target}`);
         print(`cd: no such file or directory: ${arg}`, 'text-red-500');
       },
-      cat: (arg) => print(arg === '404' ? 'the page you wanted is not here. it might never have been.' : `cat: ${arg || '?'}: no such file`),
+      cat: (arg) =>
+        print(
+          arg === '404'
+            ? 'the page you wanted is not here. it might never have been.'
+            : `cat: ${arg || '?'}: no such file`,
+        ),
       whoami: () => print('visitor. welcome.'),
       clear: () => out.replaceChildren(),
       home: () => location.assign('/'),
@@ -73,7 +115,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       if (!line) return;
       print(`$ ${line}`, 'text-foreground');
       const [cmd, ...rest] = line.split(/\s+/);
-      (commands[cmd] ?? (() => print(`command not found: ${cmd}. try help`)))(rest.join(' '));
+      (commands[cmd] ?? (() => print(`command not found: ${cmd}. try help`)))(
+        rest.join(' '),
+      );
     });
   });
 </script>

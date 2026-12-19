@@ -21,9 +21,7 @@ export async function getStaticPaths() {
 
 const { slug } = Astro.params;
 const projects = await getCollection('projects');
-const entry = projects.find(
-  (p) => p.id.replace(/\.mdx$/, '') === slug
-);
+const entry = projects.find((p) => p.id.replace(/\.mdx$/, '') === slug);
 
 if (!entry) {
   return Astro.redirect('/404');
@@ -31,10 +29,27 @@ if (!entry) {
 
 const { Content } = await render(entry);
 
-const { title, description, year, status, stack = [], repo, live, npm, cover, seoTitle, postSlugs } = entry.data;
-const [stars, downloads] = await Promise.all([repoStars(repo), npmDownloads(npm)]);
+const {
+  title,
+  description,
+  year,
+  status,
+  stack = [],
+  repo,
+  live,
+  npm,
+  cover,
+  seoTitle,
+  postSlugs,
+} = entry.data;
+const [stars, downloads] = await Promise.all([
+  repoStars(repo),
+  npmDownloads(npm),
+]);
 const blogPosts = await getCollection('blog');
-const posts = postSlugs.flatMap((s) => blogPosts.filter((p) => p.id === s && p.data.published !== false));
+const posts = postSlugs.flatMap((s) =>
+  blogPosts.filter((p) => p.id === s && p.data.published !== false),
+);
 const ogRoute = `projects/${slug}`;
 ---
 
@@ -48,7 +63,13 @@ const ogRoute = `projects/${slug}`;
       href="/projects"
       class="mb-8 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
     >
-      <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg
+        class="h-3 w-3"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+      >
         <path d="M19 12H5m7-7-7 7 7 7" />
       </svg>
       projects
@@ -59,23 +80,47 @@ const ogRoute = `projects/${slug}`;
         <span>{year}</span>
         <span aria-hidden="true">·</span>
         <span class="inline-flex items-center gap-1.5">
-          <span class:list={['h-1.5 w-1.5 rounded-full', status === 'active' ? 'bg-[hsl(var(--success))]' : status === 'building' ? 'bg-amber-500' : 'bg-muted-foreground']} />
+          <span
+            class:list={[
+              'h-1.5 w-1.5 rounded-full',
+              status === 'active'
+                ? 'bg-[hsl(var(--success))]'
+                : status === 'building'
+                  ? 'bg-amber-500'
+                  : 'bg-muted-foreground',
+            ]}
+          />
           {status}
         </span>
         {stars && (
           <>
             <span aria-hidden="true">·</span>
-            <a href={repo} class="flex items-center gap-1 hover:text-foreground" aria-label={`${stars.stars} GitHub stars`}><DuotoneIcon name="star" />{stars.stars.toLocaleString('en-US')}</a>
+            <a
+              href={repo}
+              class="flex items-center gap-1 hover:text-foreground"
+              aria-label={`${stars.stars} GitHub stars`}
+            >
+              <DuotoneIcon name="star" />
+              {stars.stars.toLocaleString('en-US')}
+            </a>
           </>
         )}
         {downloads != null && (
           <>
             <span aria-hidden="true">·</span>
-            <a href={`https://www.npmjs.com/package/${npm}`} class="flex items-center gap-1 hover:text-foreground"><DuotoneIcon name="download" />{downloads.toLocaleString('en-US')} / month</a>
+            <a
+              href={`https://www.npmjs.com/package/${npm}`}
+              class="flex items-center gap-1 hover:text-foreground"
+            >
+              <DuotoneIcon name="download" />
+              {downloads.toLocaleString('en-US')} / month
+            </a>
           </>
         )}
       </div>
-      <h1 class="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{title}</h1>
+      <h1 class="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+        {title}
+      </h1>
       {description && <p class="mt-3 text-muted-foreground">{description}</p>}
 
       {(repo || live) && (
@@ -103,7 +148,14 @@ const ogRoute = `projects/${slug}`;
               data-umami-event-type="repo"
               data-umami-event-project={slug}
             >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={social[0].path} /></svg>
+              <svg
+                class="h-3.5 w-3.5"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d={social[0].path} />
+              </svg>
               source
             </a>
           )}
@@ -112,7 +164,12 @@ const ogRoute = `projects/${slug}`;
 
       {cover && (
         <figure class="mt-8 overflow-hidden rounded-2xl border border-border bg-muted/30 p-1.5">
-          <img src={cover} alt={`${title}, screenshot`} class="aspect-[16/10] w-full rounded-xl object-cover object-top" loading="eager" />
+          <img
+            src={cover}
+            alt={`${title}, screenshot`}
+            class="aspect-[16/10] w-full rounded-xl object-cover object-top"
+            loading="eager"
+          />
         </figure>
       )}
 
@@ -125,9 +182,15 @@ const ogRoute = `projects/${slug}`;
               return (
                 <li>
                   {logo ? (
-                    <LogoChip name={logo} label={tech.toLowerCase()} class="px-2 py-0.5 text-[13px]" />
+                    <LogoChip
+                      name={logo}
+                      label={tech.toLowerCase()}
+                      class="px-2 py-0.5 text-[13px]"
+                    />
                   ) : (
-                    <span class="inline-flex rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[13px] leading-[1.6]">{tech.toLowerCase()}</span>
+                    <span class="inline-flex rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[13px] leading-[1.6]">
+                      {tech.toLowerCase()}
+                    </span>
                   )}
                 </li>
               );
@@ -143,19 +206,25 @@ const ogRoute = `projects/${slug}`;
 
     {posts.length > 0 && (
       <section class="mt-10">
-        <h2 class="text-base font-medium md:text-base">writing about {title}</h2>
+        <h2 class="text-base font-medium md:text-base">
+          writing about {title}
+        </h2>
         <ul class="-mx-3 mt-3">
           {posts.map((p) => (
             <li>
-              <a href={`/writing/${p.id}`} class="flex items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50">
+              <a
+                href={`/writing/${p.id}`}
+                class="flex items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50"
+              >
                 <span class="min-w-0 truncate">{p.data.title}</span>
-                <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">{formatPostDate(p.data.publishedAt)}</span>
+                <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">
+                  {formatPostDate(p.data.publishedAt)}
+                </span>
               </a>
             </li>
           ))}
         </ul>
       </section>
     )}
-
   </div>
 </BaseLayout>

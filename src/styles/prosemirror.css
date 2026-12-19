@@ -282,7 +282,9 @@ div[data-youtube-video] > iframe {
   border: 1px solid hsl(var(--border));
   border-radius: var(--frame-radius);
   background: hsl(var(--muted) / 0.6);
-  box-shadow: 0 1px 2px hsl(0 0% 0% / 0.04), 0 8px 24px -12px hsl(0 0% 0% / 0.12);
+  box-shadow:
+    0 1px 2px hsl(0 0% 0% / 0.04),
+    0 8px 24px -12px hsl(0 0% 0% / 0.12);
 }
 .code-frame-bar {
   margin: 0;
@@ -309,9 +311,15 @@ div[data-youtube-video] > iframe {
 }
 /* Hovering the title bar lights the dots up like macOS traffic lights. */
 @media (hover: hover) and (pointer: fine) {
-  .code-frame-bar:hover .code-frame-dots i:nth-child(1) { background: #ff5f57; }
-  .code-frame-bar:hover .code-frame-dots i:nth-child(2) { background: #febc2e; }
-  .code-frame-bar:hover .code-frame-dots i:nth-child(3) { background: #28c840; }
+  .code-frame-bar:hover .code-frame-dots i:nth-child(1) {
+    background: #ff5f57;
+  }
+  .code-frame-bar:hover .code-frame-dots i:nth-child(2) {
+    background: #febc2e;
+  }
+  .code-frame-bar:hover .code-frame-dots i:nth-child(3) {
+    background: #28c840;
+  }
 }
 .code-frame-bar .code-actions {
   margin-left: auto;
@@ -321,7 +329,9 @@ div[data-youtube-video] > iframe {
 .code-frame-bar button {
   border-radius: 0.375rem;
   padding: 0.125rem 0.5rem;
-  transition: background-color 0.15s, color 0.15s;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .code-frame-bar button:hover {
   background: hsl(var(--background));
@@ -341,17 +351,38 @@ div[data-youtube-video] > iframe {
   overflow-wrap: anywhere;
 }
 /* Line numbers for real code; shell and plain text stay bare. */
-.code-frame:not([data-lang='bash'], [data-lang='sh'], [data-lang='shell'], [data-lang='plaintext'], [data-lang='text']) code {
+.code-frame:not(
+    [data-lang='bash'],
+    [data-lang='sh'],
+    [data-lang='shell'],
+    [data-lang='plaintext'],
+    [data-lang='text']
+  )
+  code {
   counter-reset: line;
 }
 /* Each line is a full-width box with a hanging indent, so a wrapped line continues past the number. */
-.code-frame:not([data-lang='bash'], [data-lang='sh'], [data-lang='shell'], [data-lang='plaintext'], [data-lang='text']) .line {
+.code-frame:not(
+    [data-lang='bash'],
+    [data-lang='sh'],
+    [data-lang='shell'],
+    [data-lang='plaintext'],
+    [data-lang='text']
+  )
+  .line {
   display: inline-block;
   width: 100%;
   padding-left: 2.625rem;
   text-indent: -2.625rem;
 }
-.code-frame:not([data-lang='bash'], [data-lang='sh'], [data-lang='shell'], [data-lang='plaintext'], [data-lang='text']) .line::before {
+.code-frame:not(
+    [data-lang='bash'],
+    [data-lang='sh'],
+    [data-lang='shell'],
+    [data-lang='plaintext'],
+    [data-lang='text']
+  )
+  .line::before {
   counter-increment: line;
   content: counter(line);
   display: inline-block;

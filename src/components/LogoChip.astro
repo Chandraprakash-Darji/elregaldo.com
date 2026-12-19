@@ -2,10 +2,24 @@
 import Logo from './Logo.astro';
 import { logos, type LogoName } from '../constant/logos';
 
-interface Props { name: LogoName; label?: string; class?: string }
-const { name, label = logos[name].title.toLowerCase(), class: className } = Astro.props;
+interface Props {
+  name: LogoName;
+  label?: string;
+  class?: string;
+}
+const {
+  name,
+  label = logos[name].title.toLowerCase(),
+  class: className,
+} = Astro.props;
 ---
 
-<span class:list={['inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-border bg-muted/40 px-1.5 align-[-0.15em] text-[0.85em] leading-[1.6] text-foreground', className]}>
-  <Logo name={name} class="h-[1em] w-[1em] shrink-0" />{label}
+<span
+  class:list={[
+    'inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-border bg-muted/40 px-1.5 align-[-0.15em] text-[0.85em] leading-[1.6] text-foreground',
+    className,
+  ]}
+>
+  <Logo name={name} class="h-[1em] w-[1em] shrink-0" />
+  {label}
 </span>
