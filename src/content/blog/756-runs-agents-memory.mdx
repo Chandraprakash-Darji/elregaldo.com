@@ -1,0 +1,157 @@
+---
+title: 'do agents need memory?'
+description: '14 questions, opus, sonnet and haiku, no memory vs a memory tool vs notes in the prompt. 756 of 756 found the exact code. memory as a tool cost 19% more, notes in the prompt 30% less.'
+publishedAt: '2026-12-20'
+updatedAt: '2026-12-20'
+type: 'BLOG'
+published: true
+categories:
+  - name: 'Engineering'
+    slug: 'engineering'
+  - name: 'Brick'
+    slug: 'brick'
+---
+
+on december 8 i [posted](https://x.com/chandra_7852/status/2130417056784990548) that agents dont need shared memory anymore. opus found the exact api for a feature in 3 tool calls, with no project context.
+
+one run is a vibe, not proof. so i ran it 756 times.
+
+756 runs. 756 right answers. memory didnt change that. it only changed the bill.
+
+![cost of 252 runs per setup: no memory $8.38, memory as a tool $9.97, notes in the prompt $5.87, all 252 of 252 correct](/writing/756-runs-agents-memory/arms.svg)
+
+| setup | correct | avg tool calls | avg time | cost |
+| --- | --- | --- | --- | --- |
+| no memory | 252/252 | 3.4 | 8.1 s | $8.38 |
+| memory as a tool | 252/252 | 3.8 | 7.8 s | $9.97 |
+| notes in the prompt | 252/252 | 2.7 | 6.7 s | $5.87 |
+
+everything is public: [get-brickkit/evals](https://github.com/get-brickkit/evals). every question, every answer, the grader. rerun it and tell me im wrong.
+
+## the setup
+
+the repo is [brick](https://github.com/get-brickkit/brick), my backend framework, at v0.17.1. 960 files: the core, the cli, a dashboard and ten example apps.
+
+i deleted everything written for agents. `CLAUDE.md`, `AGENTS.md`, the `skills/` folder. gone.
+
+every run is a fresh headless claude code session:
+
+```sh
+claude -p "$question Do not edit anything." \
+  --model haiku --effort medium \
+  --safe-mode \
+  --tools "Read,Grep,Glob" \
+  --no-session-persistence --output-format stream-json --verbose
+```
+
+safe mode turns off memory, mcp servers, hooks, plugins and every CLAUDE.md. no bash either, so it cant `cat` its way into my home folder. read, grep, glob. thats all it gets.
+
+the grader checks the start of every session: which tools it saw, which mcp servers, any memory path. all 756 runs came out clean.
+
+## 14 questions, asked like a ticket
+
+no file names in the questions. i wrote them the way a request comes in, then found every answer by hand before the first run.
+
+1. a host cancels a booking, another guest must get the slot. what makes that work? → the clash check in `book.action.ts` and a partial unique index
+2. where is chat retention set? → `CHAT_RETENTION_DAYS` in `secrets.ts`, default 30
+3. who sends the "your payment failed" email? → `send-dunning-email.listener.ts`, on `paymentFailed`
+4. what counts the ip for rate limits, and how does it group ipv6? → `clientAddress`, by /64
+5. which lint rule flags a public action with no rate limit? → `public-rate-limit`
+6. what builds the 413 for a body thats too large? → `payloadTooLarge`
+7. how does a chat message reach the room in real time? → `broadcast-message.listener.ts`, on `messagePosted`
+8. what replaces secrets in a log line? → `redactText`, with `[REDACTED]`
+9. what checks a stripe signature, and how old can it be? → `stripeSignature`, 5 minutes
+10. how late can a scheduled run be before it counts as missed? → 60 seconds, in `scheduler.ts`
+11. what states can an outbox row be in? → pending, claimed, delivered, dead
+12. when does the booking reminder go out, and how does it skip cancelled ones? → a day before, it checks the status first
+13. what log tools does the dashboard give agents over mcp? → `search_logs` and `list_reloads`
+14. what is the chat history page size? → 20 by default, 100 max
+
+3 models (opus, sonnet, haiku) × 2 efforts (medium, high) × 14 questions × 3 runs. 252 runs per setup, 3 setups.
+
+a regex graded each answer on the file and the symbol. then i read the answers to the hard ones myself, because a regex can pass a wrong answer that happens to name the right file. none did.
+
+## no memory
+
+| model / effort | correct | median tool calls (max) | median time | cost per run |
+| --- | --- | --- | --- | --- |
+| opus medium | 42/42 | 3.5 (7) | 8.8 s | $0.068 |
+| opus high | 42/42 | 3 (7) | 9.7 s | $0.071 |
+| sonnet medium | 42/42 | 3 (5) | 6.5 s | $0.026 |
+| sonnet high | 42/42 | 3 (6) | 7.6 s | $0.031 |
+| haiku medium | 42/42 | 3 (6) | 5.6 s | $0.0022 |
+| haiku high | 42/42 | 3 (15) | 6.5 s | $0.0026 |
+
+every config got all 42. the difference is time and money.
+
+haiku did it for a quarter of a cent a run. opus cost 30x that for the same answers.
+
+high effort bought nothing. same correct count, a bit slower, a bit more expensive.
+
+![median tool calls per question with no memory: chat realtime push 6 and cancelled booking 5 are the hardest, stripe signature and 413 response 2 the easiest](/writing/756-runs-agents-memory/tasks.svg)
+
+the stripe signature took 1 or 2 calls. grep the name, read the file, done.
+
+the chat push was the hardest, median 6, one haiku run took 15. the answer is spread over four files. the post action emits `messagePosted`, a listener catches it, the listener calls the socket. the model has to walk the whole chain.
+
+the cancelled booking was next. the question says cancel, the answer never does. the model opens the cancel action, sees it only flips a status, then goes to find who reads that status. two places do. the book action only counts confirmed rows as a clash. and the table has this:
+
+```ts
+uniqueIndex('booking_host_confirmed_start')
+  .on(table.hostId, table.startsAt)
+  .where(sql`${table.status} = 'confirmed'`),
+```
+
+a cancelled row drops out of the index, so the slot is free again.
+
+my own answer key first had only the index. a haiku run led with the clash check, and i had to read the code to see it was right. all 18 runs named both.
+
+## then i gave it memory
+
+the fair version of my claim needs a memory to lose against. so i used [basic-memory](https://github.com/basicmachines-co/basic-memory). open source, local, no api key.
+
+one sonnet session explored the repo and wrote notes for "a future you". the prompt never mentions the questions. 60 seconds, $0.27, 4 notes: what each package does, where each kind of file lives, the key files per example app.
+
+then the same 252 runs, two ways.
+
+### memory as a tool
+
+the agent gets the memory mcp server, read only, and a line in the prompt saying notes exist.
+
+it mostly ignored it. memory got touched in 61 of 252 runs. 54 of those calls listed projects, 15 searched, 0 read a note. sonnet high used it the most, 32 of 42 runs. haiku, 5 of 84.
+
+it still paid for it. the server adds 11 tool definitions to every prompt, so every run cost more. 19% more for the same answers.
+
+### notes in the prompt
+
+the same 4 notes, pasted into the system prompt. this is what memory plugins actually do, a hook pastes what it recalls before the agent starts.
+
+this one helped. 19% fewer tool calls, 17% faster, 30% cheaper. grep calls went from 465 to 302, the agent read the path from the notes and opened the file. sonnet went from 3.3 calls to 2.1.
+
+same accuracy though. 252 of 252, like the other two.
+
+## so was i right
+
+half.
+
+agents dont need memory to find code. 252 of 252 with nothing, every model, every effort.
+
+but "memory is useless" is wrong too. memory the agent has to go ask is useless here. memory pasted in up front saved 30%, for $0.27 of notes.
+
+and the reason it works without memory is the repo. of 854 tool calls in the no memory runs, 465 were grep and 348 were read. agents dont browse. they grep, then read the file that matched.
+
+in brick each kind of thing lives in a file with its suffix: `*.action.ts`, `*.listener.ts`, `*.table.ts`, `*.schedule.ts`. env vars only go through `secrets.ts`. and `brick lint` flags code that does it any other way. one way to do each thing means the file name is the index.
+
+## what this doesnt prove
+
+i'd rather say it than have you find it.
+
+these are lookup questions. finding the code is step one, not shipping the feature.
+
+the memory was one 60 second session. memory built over months of real work could know more than that.
+
+i didnt test hosted memory like supermemory. it needs an account and keeps your memory on its servers.
+
+and brick is my repo, built to be rigid. a 10 year old monolith with 4 ways to send an email is a different test. the [evals repo](https://github.com/get-brickkit/evals) takes your repo and your questions, so go run that one.
+
+thats it.
