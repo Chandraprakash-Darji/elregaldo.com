@@ -1,10 +1,10 @@
 ---
-title: 'i learned terraform by destroying everything'
+title: 'learn terraform by building an EKS cluster (and destroying it)'
 description: 'five layers of infrastructure, built and destroyed, until a full EKS cluster ran from .tf files'
 image: '/writing/learning-terraform/hero.webp'
 imageBlurhash: ''
 publishedAt: '2026-05-28'
-updatedAt: '2026-05-28'
+updatedAt: '2026-12-24'
 type: 'BLOG'
 published: true
 categories:
@@ -30,7 +30,7 @@ the final project structure:
 ├── variables.tf       # cluster_name, AZs, instance_type, node count
 ├── vpc.tf             # VPC, 2 public + 2 private subnets, IGW, 2 NAT GWs, route tables
 ├── iam.tf             # cluster role + node role + 4 managed policy attachments
-├── eks.tf             # EKS cluster v1.32, managed node group, OIDC provider
+├── eks.tf             # EKS cluster, managed node group, OIDC provider
 └── outputs.tf         # cluster endpoint, kubeconfig command
 ```
 
@@ -59,7 +59,7 @@ there's no "terraform server" running. no agent watching your infrastructure. it
 
 one thing that would have saved me confusion: all `.tf` files in a directory merge into one config. `main.tf`, `vpc.tf`, `iam.tf` is just a convention for humans. terraform sees them as one. a resource defined in `vpc.tf` is automatically visible in `main.tf`. no imports needed.
 
-the rest is syntax. provider blocks configure which cloud you're talking to. resource blocks declare what you want. data source blocks look up things that already exist. state is a json file mapping your hcl names to real aws resource ids. never commit state to git. it has sensitive data and belongs in s3 with dynamodb locking when you're working with a team. for solo learning, local state is fine.
+the rest is syntax. provider blocks configure which cloud you're talking to. resource blocks declare what you want. data source blocks look up things that already exist. state is a json file mapping your hcl names to real aws resource ids. never commit state to git. it has sensitive data and belongs in s3 with locking on (`use_lockfile = true`) when you're working with a team. for solo learning, local state is fine.
 
 ## an ec2 instance, but from a text file
 
@@ -81,21 +81,34 @@ provider "aws" { region = "us-east-1" }
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"] # canonical's aws account
-  filter { name = "name"; values = ["ubuntu/images/*-22.04-amd64-server-*"] }
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/*-22.04-amd64-server-*"]
+  }
 }
 
 resource "aws_security_group" "ssh" {
   name        = "terraform-ssh"
   description = "Allow SSH from my IP"
-  ingress { from_port = 22; to_port = 22; protocol = "tcp"; cidr_blocks = ["0.0.0.0/0"] }
-  egress  { from_port = 0;  to_port = 0;  protocol = "-1"; cidr_blocks = ["0.0.0.0/0"] }
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["203.0.113.10/32"] # replace with your own ip
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
 }
 
 resource "aws_instance" "web" {
-  ami           = data.aws_ami.ubuntu.id
-  instance_type = "t3.micro"
+  ami                    = data.aws_ami.ubuntu.id
+  instance_type          = "t3.micro"
   vpc_security_group_ids = [aws_security_group.ssh.id]
-  tags = { Name = "terraform-first-instance" }
+  tags                   = { Name = "terraform-first-instance" }
 }
 ```
 
@@ -244,19 +257,25 @@ three aws managed policies. if you miss one, the node group sits in CREATING sta
 resource "aws_eks_cluster" "main" {
   name     = "hono-cluster"
   role_arn = aws_iam_role.eks_cluster.arn
-  version  = "1.32"
+  version  = "1.35"
 
   vpc_config { subnet_ids = concat(aws_subnet.public[*].id, aws_subnet.private[*].id) }
 }
 
 resource "aws_eks_node_group" "main" {
-  cluster_name    = aws_eks_cluster.main.name
-  node_role_arn   = aws_iam_role.eks_node.arn
-  subnet_ids      = aws_subnet.private[*].id # nodes only in private subnets
-  instance_types  = ["t3.medium"]
-  scaling_config { desired_size = 2; min_size = 1; max_size = 3 }
+  cluster_name   = aws_eks_cluster.main.name
+  node_role_arn  = aws_iam_role.eks_node.arn
+  subnet_ids     = aws_subnet.private[*].id # nodes only in private subnets
+  instance_types = ["t3.medium"]
+  scaling_config {
+    desired_size = 2
+    min_size     = 1
+    max_size     = 3
+  }
 }
 ```
+
+i ran this on 1.32. that version left standard support in march 2026 and its control plane now costs $0.60 an hour instead of $0.10, so the config above uses 1.35.
 
 nodes in private subnets only. the control plane is aws-managed. `concat()` merges public and private subnet ids for the cluster so it spans both. the control plane needs to place network interfaces everywhere.
 
@@ -303,7 +322,7 @@ the ConfigMap approach turned out to be better than docker anyway. no registry n
 
 ### three things
 
-use ecr from the start. the ConfigMap workaround worked but it's not how real deployments work. set up remote state earlier: s3 + dynamodb locking. local state is fine solo but the moment you collaborate, you need locking. and never leave nat gateways running overnight.
+use ecr from the start. the ConfigMap workaround worked but it's not how real deployments work. set up remote state earlier: s3 with `use_lockfile = true`. dynamodb locking, the older way, is deprecated. local state is fine solo but the moment you collaborate, you need locking. and never leave nat gateways running overnight.
 
 simplicity is prerequisite for reliability. that dijkstra quote on my about page isn't decoration. terraform forces simplicity. you can't have a complex manual setup process when everything is declared in `.tf` files. if your infrastructure is too complex to write in hcl, it's too complex to operate reliably.
 
