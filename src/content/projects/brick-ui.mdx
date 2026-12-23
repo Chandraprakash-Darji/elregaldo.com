@@ -23,7 +23,11 @@ brick ui is that page, in parts. the first set is for looking at an api's reques
 - **trace waterfall**: where the time in one request went.
 - **request details** and a **metric card**.
 
-the second set is an api explorer: a list of endpoints, a form that builds the request from your openapi document, code samples, and a viewer for the answer.
+there are three more sets:
+
+- **api explorer**: a list of endpoints, a form that builds the request from your openapi document, code samples in ten languages, and a viewer for the answer. it copies the type of a request or an answer for typescript, zod, effect schema or typebox.
+- **logs**: lines as they come in, which hold still while you read, and a chart of how many each level has.
+- **uptime**: services with their last 90 days, response times, and what happened in an outage, step by step.
 
 ![the brick ui home page: a dithered traffic chart with a red block of server errors, above a live request log and its filters](/projects/brick-ui/home.webp)
 
@@ -31,7 +35,7 @@ the first set came out of the dev dashboard in [brick](/projects/brick), my back
 
 ## a whole screen at once
 
-a [kit](https://ui.brickkit.dev/kits) is a set of components that already work together. the first two are requests and the api explorer. take the whole screen with one command, or only the parts you need.
+a [kit](https://ui.brickkit.dev/kits) is a set of components that already work together. each of the four sets has one: [requests](https://ui.brickkit.dev/kits/requests), [logs](https://ui.brickkit.dev/kits/logs), [api explorer](https://ui.brickkit.dev/kits/api) and [uptime](https://ui.brickkit.dev/kits/uptime). take the whole screen with one command, or only the parts you need.
 
 ## the code is yours
 
@@ -58,4 +62,3 @@ the dither comes from [dithercn](https://dithercn.dev).
 
 - it needs react 19 and tailwind 4.
 - it is built on [ui sdk](https://ui-sdk.dev), which is in beta, so it asks for one exact version of it.
-- the set is still small. more kits are coming.
