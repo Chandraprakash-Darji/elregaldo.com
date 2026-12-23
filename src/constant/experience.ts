@@ -4,7 +4,7 @@ export type Role = {
   href: string;
   logo: string;
   title: string;
-  type: 'full-time' | 'part-time';
+  type: 'full-time' | 'part-time' | 'open source';
   start: [year: number, month: number];
   end?: [year: number, month: number];
   note?: string;
@@ -26,6 +26,15 @@ export const experience: Role[] = [
     title: 'software engineer',
     type: 'full-time',
     start: [2021, 1],
+  },
+  {
+    company: 'Brick',
+    href: 'https://www.brickkit.dev',
+    logo: '/experience/brick.webp',
+    title: 'creator',
+    type: 'open source',
+    // The first commit in github.com/get-brickkit, 4 March 2026.
+    start: [2026, 3],
   },
   {
     company: 'ValueMetrix',
