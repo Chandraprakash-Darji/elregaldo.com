@@ -39,6 +39,7 @@ const {
   live,
   npm,
   cover,
+  video,
   seoTitle,
   postSlugs,
 } = entry.data;
@@ -162,7 +163,21 @@ const ogRoute = `projects/${slug}`;
         </div>
       )}
 
-      {cover && (
+      {video && (
+        <figure class="mt-8 overflow-hidden rounded-2xl border border-border bg-muted/30 p-1.5">
+          <video
+            src={`/projects/${slug}.mp4`}
+            poster={`/projects/${slug}/launch.webp`}
+            aria-label={`${title}, launch video`}
+            class="aspect-video w-full rounded-xl"
+            controls
+            playsinline
+            preload="none"
+          />
+        </figure>
+      )}
+
+      {cover && !video && (
         <figure class="mt-8 overflow-hidden rounded-2xl border border-border bg-muted/30 p-1.5">
           <img
             src={cover}

@@ -39,6 +39,8 @@ const projects = defineCollection({
     npm: z.string().optional(),
     // Screenshot under /public, shown atop the case study and on posts about it. Optional.
     cover: z.string().optional(),
+    // Shows public/projects/{slug}/launch.mp4 in place of the cover, with launch.webp before it plays.
+    video: z.boolean().default(false),
     featured: z.boolean().default(false),
     published: z.boolean().default(true),
     seoTitle: z.string().optional(),
