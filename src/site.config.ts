@@ -7,6 +7,6 @@ export const siteConfig = {
     twitterUrl: 'https://twitter.com/chandra_7852',
   },
   // Flip to false to hide the "available for work" badge and CTA.
-  availableForWork: true,
+  availableForWork: false,
   calLink: 'https://cal.com/chandra-prakash/15min',
 };
