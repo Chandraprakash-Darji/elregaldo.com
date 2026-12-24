@@ -24,6 +24,10 @@ export const CLOUDFLARE_REDIRECTS = [
   '/snippet/ /writing 308',
   '/snippet/:slug /writing/:slug 308',
   '/snippet/:slug/ /writing/:slug 308',
+  '/projects/uptime-kit /projects/wakebird 308',
+  '/projects/uptime-kit/ /projects/wakebird 308',
+  '/projects/uptime-kit.mp4 /projects/wakebird.mp4 308',
+  '/projects/uptime-kit/* /projects/wakebird/:splat 308',
   '/*/ /:splat 308',
   '',
 ].join('\n');
