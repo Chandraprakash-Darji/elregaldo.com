@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSky from '../components/hero/HeroSky.astro';
 import SnowRoof from '../components/hero/SnowRoof.astro';
+import ChristmasDrops from '../components/drops/ChristmasDrops.astro';
 import ProjectRows from '../components/ProjectRows.astro';
 import Logo from '../components/Logo.astro';
 import LogoChip from '../components/LogoChip.astro';
@@ -11,6 +12,7 @@ import type { LogoName } from '../constant/logos';
 import { social } from '../constant/social';
 import { experience, formatMonth, tenure } from '../constant/experience';
 import { siteConfig } from '../site.config';
+import { DROPS_END } from '../data/drops';
 import { isSnowSeason } from '../lib/snow';
 import { formatPostDate } from '../lib/utils';
 
@@ -73,7 +75,8 @@ const ist = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: '2-digit',
 });
-const snowing = isSnowSeason(new Date());
+const now = new Date();
+const snowing = isSnowSeason(now);
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
@@ -353,6 +356,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
       </ul>
     </section>
   </div>
+  {now.getTime() < DROPS_END && <ChristmasDrops now={now.getTime()} />}
 </BaseLayout>
 
 <script>

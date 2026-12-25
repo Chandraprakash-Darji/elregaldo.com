@@ -1,0 +1,265 @@
+---
+// A gift in the corner that opens a five-door calendar. /#drops opens it directly.
+// Names of locked gifts stay out of the HTML: the home page is rendered per request.
+import { drops, timeLeft } from '../../data/drops';
+import Gift from './Gift.astro';
+
+interface Props {
+  now: number;
+}
+const { now } = Astro.props;
+
+const unlocked = drops.filter((d) => d.opensAt <= now).length;
+const next = drops[unlocked];
+const wood = '#7c86a3'; // plain paper for gifts that are still locked
+---
+
+<button
+  type="button"
+  id="drops-trigger"
+  class="group fixed bottom-4 right-4 z-30 flex items-end gap-3 sm:bottom-6 sm:right-6"
+  aria-haspopup="dialog"
+  data-umami-event="drops-open"
+>
+  <span class="mb-1 rounded-lg border border-border bg-background/90 px-2.5 py-1.5 text-left font-mono text-[11px] leading-tight text-muted-foreground transition-colors group-hover:text-foreground">
+    <span class="block text-foreground">christmas drops</span>
+    {next ? (
+      <>
+        day {unlocked + 1} in{' '}
+        <span class="tabular-nums" data-drop-at={next.opensAt}>
+          {timeLeft(next.opensAt - now)}
+        </span>
+      </>
+    ) : (
+      'all gifts are open'
+    )}
+  </span>
+  <Gift color="#d9363e" class="rattle h-14 w-16" />
+</button>
+
+<dialog
+  id="drops"
+  aria-labelledby="drops-title"
+  class="m-auto max-h-[92dvh] w-[calc(100%-1.5rem)] max-w-3xl overflow-y-auto rounded-2xl border border-border bg-background p-0 text-foreground"
+>
+  <header class="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
+    <div>
+      <p class="font-mono text-xs text-muted-foreground">
+        december 25 to 29, 8:30 pm ist
+      </p>
+      <h2 id="drops-title" class="mt-1.5 text-2xl font-semibold tracking-tight">
+        christmas drops
+      </h2>
+      <p class="mt-1 text-sm text-muted-foreground">
+        five days, five things i've been building.
+      </p>
+    </div>
+    <form method="dialog">
+      <button
+        class="grid h-8 w-8 place-items-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        aria-label="Close"
+      >
+        <svg
+          class="h-4 w-4"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </form>
+  </header>
+
+  <ol class="grid grid-cols-2 gap-1.5 p-1.5 pt-0 sm:grid-cols-4">
+    <li class="col-span-2 flex min-h-28 flex-col justify-end rounded-xl bg-muted/40 p-4 sm:min-h-44">
+      {next ? (
+        <>
+          <span class="text-sm text-muted-foreground">
+            day {unlocked + 1} opens in
+          </span>
+          <span
+            class="text-3xl font-semibold tabular-nums tracking-tight"
+            data-drop-at={next.opensAt}
+          >
+            {timeLeft(next.opensAt - now)}
+          </span>
+        </>
+      ) : (
+        <>
+          <span class="text-sm text-muted-foreground">all gifts are open</span>
+          <span class="text-3xl font-semibold tracking-tight">
+            merry christmas
+          </span>
+        </>
+      )}
+    </li>
+    {drops.map((d, i) => {
+      const day = i + 1;
+      const last = day === drops.length;
+      const size = ['min-h-44', last && 'col-span-2'];
+      if (i >= unlocked)
+        return (
+          <li
+            class:list={[
+              'flex flex-col justify-between rounded-xl border border-dashed border-border p-4',
+              size,
+            ]}
+          >
+            <span class="text-xl font-medium text-muted-foreground">
+              {24 + day}
+            </span>
+            <Gift
+              color={wood}
+              class:list={[
+                'self-center opacity-60',
+                last ? 'h-20 w-24' : 'h-12 w-14',
+                i === unlocked && 'rattle',
+              ]}
+            />
+            <span class="font-mono text-[11px] text-muted-foreground">
+              {i === unlocked ? 'opens next' : 'locked'}
+            </span>
+          </li>
+        );
+      const external = d.href.startsWith('http');
+      return (
+        <li class:list={['door rounded-xl bg-muted/40', size]} data-day={day}>
+          <button
+            type="button"
+            class="wrapped flex h-full w-full flex-col justify-between rounded-xl p-4 text-left transition-colors hover:bg-muted"
+          >
+            <span class="text-xl font-medium">{24 + day}</span>
+            <Gift
+              color={d.color}
+              class:list={[
+                'rattle self-center',
+                last ? 'h-20 w-24' : 'h-12 w-14',
+              ]}
+            />
+            <span class="font-mono text-[11px]">unwrap day {day}</span>
+          </button>
+          <a
+            href={d.href}
+            {...(external
+              ? { target: '_blank', rel: 'noopener noreferrer' }
+              : {})}
+            class="inside h-full flex-col justify-between gap-3 rounded-xl p-4 transition-colors hover:bg-muted"
+            data-umami-event="drop-click"
+            data-umami-event-name={d.name}
+          >
+            <span class="flex items-start justify-between">
+              <span class="text-xl font-medium text-muted-foreground">
+                {24 + day}
+              </span>
+              <span
+                class="h-2.5 w-2.5"
+                style={`background:${d.color}`}
+                aria-hidden="true"
+              />
+            </span>
+            <span>
+              <span class="block font-medium">{d.name}</span>
+              <span class="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                {d.blurb}
+              </span>
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+</dialog>
+
+<style>
+  dialog::backdrop {
+    background: rgb(4 6 14 / 0.7);
+    backdrop-filter: blur(6px);
+  }
+  .inside {
+    display: none;
+  }
+  .door.is-open .wrapped {
+    display: none;
+  }
+  .door.is-open .inside {
+    display: flex;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+      animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .door.just-opened .inside {
+      animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+</style>
+
+<script>
+  import { timeLeft } from '../../data/drops';
+
+  const KEY = 'drops-2026'; // days this visitor has unwrapped
+  const unwrapped = (): number[] => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const tick = () =>
+    document.querySelectorAll<HTMLElement>('[data-drop-at]').forEach((el) => {
+      const left = Number(el.dataset.dropAt) - Date.now();
+      // No automatic reload: a fast clock would reload over and over before the server agrees.
+      el.textContent = left > 0 ? timeLeft(left) : 'now, refresh';
+    });
+
+  document.addEventListener('astro:page-load', () => {
+    tick();
+    const dialog = document.querySelector<HTMLDialogElement>('#drops');
+    if (!dialog || dialog.dataset.bound) return;
+    dialog.dataset.bound = 'true';
+
+    document
+      .querySelector('#drops-trigger')
+      ?.addEventListener('click', () => dialog.showModal());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close(); // the backdrop
+    });
+
+    const seen = unwrapped();
+    dialog.querySelectorAll<HTMLElement>('.door').forEach((door) => {
+      const day = Number(door.dataset.day);
+      if (seen.includes(day)) door.classList.add('is-open');
+      door.querySelector('.wrapped')?.addEventListener('click', () => {
+        if (door.classList.contains('unwrapping')) return;
+        door.classList.add('unwrapping');
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        setTimeout(
+          () => {
+            door.classList.remove('unwrapping');
+            door.classList.add('is-open', 'just-opened');
+            door.querySelector<HTMLElement>('.inside')?.focus();
+          },
+          still ? 0 : 550,
+        );
+        try {
+          localStorage.setItem(KEY, JSON.stringify([...unwrapped(), day]));
+        } catch {}
+      });
+    });
+
+    if (location.hash === '#drops') dialog.showModal();
+  });
+  setInterval(tick, 1000);
+</script>

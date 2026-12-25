@@ -7,8 +7,9 @@ describe('isSnowSeason', () => {
     ['2026-11-30T18:00:00Z', false],
     ['2026-11-30T19:00:00Z', true], // already December 1 in India
     ['2026-12-25T12:00:00Z', true],
-    ['2027-01-06T12:00:00Z', true],
-    ['2027-01-06T19:00:00Z', false],
+    ['2026-12-29T18:29:00Z', true],
+    ['2026-12-29T18:30:00Z', false],
+    ['2027-01-03T12:00:00Z', false],
     ['2027-07-01T00:00:00Z', false],
   ])('%s -> %s', (date, expected) => {
     expect(isSnowSeason(new Date(date))).toBe(expected);

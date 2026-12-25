@@ -1,8 +1,7 @@
-/** December 1 to January 6, India time. */
+/** December 1 to 29, India time. */
 export function isSnowSeason(now: Date): boolean {
   const ist = new Date(now.getTime() + 5.5 * 3_600_000);
-  const month = ist.getUTCMonth();
-  return month === 11 || (month === 0 && ist.getUTCDate() <= 6);
+  return ist.getUTCMonth() === 11 && ist.getUTCDate() <= 29;
 }
 
 /** One pass of snow sliding off steep spots into the lower neighbour. Changes `depth`, keeps its total. */
