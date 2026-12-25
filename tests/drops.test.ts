@@ -13,8 +13,8 @@ describe('christmas drops', () => {
     );
   });
 
-  it('ends together with the snow, at midnight after the last drop', () => {
-    expect(india(DROPS_END)).toBe('30/12/2026, 00:00:00');
+  it('ends together with the snow, at new year', () => {
+    expect(india(DROPS_END)).toBe('01/01/2027, 00:00:00');
     expect(isSnowSeason(new Date(DROPS_END - 1))).toBe(true);
     expect(isSnowSeason(new Date(DROPS_END))).toBe(false);
   });

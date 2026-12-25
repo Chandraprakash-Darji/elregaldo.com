@@ -47,8 +47,8 @@ export const drops = [
   },
 ];
 
-/** Midnight in India after the last drop's day. */
-export const DROPS_END = Date.UTC(2026, 11, 29, 18, 30);
+/** Midnight in India at new year. The last drop opens on the 29th, then all five stay up as winter drops. */
+export const DROPS_END = Date.UTC(2026, 11, 31, 18, 30);
 
 /** "3h 05m 09s" */
 export function timeLeft(ms: number): string {
