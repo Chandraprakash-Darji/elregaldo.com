@@ -3,8 +3,6 @@ export const prerender = false;
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSky from '../components/hero/HeroSky.astro';
-import SnowRoof from '../components/hero/SnowRoof.astro';
-import ChristmasDrops from '../components/drops/ChristmasDrops.astro';
 import ProjectRows from '../components/ProjectRows.astro';
 import Logo from '../components/Logo.astro';
 import LogoChip from '../components/LogoChip.astro';
@@ -12,8 +10,6 @@ import type { LogoName } from '../constant/logos';
 import { social } from '../constant/social';
 import { experience, formatMonth, tenure } from '../constant/experience';
 import { siteConfig } from '../site.config';
-import { DROPS_END } from '../data/drops';
-import { isSnowSeason } from '../lib/snow';
 import { formatPostDate } from '../lib/utils';
 
 const slug = (id: string) => id.replace(/\.mdx$/, '');
@@ -75,8 +71,6 @@ const ist = new Intl.DateTimeFormat('en-US', {
   hour: 'numeric',
   minute: '2-digit',
 });
-const now = new Date();
-const snowing = isSnowSeason(now);
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 ---
 
@@ -85,12 +79,9 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
   description="chandraprakash (chandra prakash) darji, software engineer in india. typescript, react and go, backends and devops. projects, writing, and js recap, a free javascript guide."
   ogImage="home"
 >
-  <div class:list={['layout space-y-16 pb-8', snowing ? 'pt-14' : 'pt-6']}>
+  <div class="layout space-y-16 pb-8 pt-6">
     <section>
-      <div class="relative">
-        <HeroSky />
-        {snowing && <SnowRoof />}
-      </div>
+      <HeroSky />
       <div class="flex items-end justify-between gap-4 px-1 sm:px-5">
         <img
           src="https://github.com/Chandraprakash-Darji.png?size=192"
@@ -356,7 +347,6 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
       </ul>
     </section>
   </div>
-  {now.getTime() < DROPS_END && <ChristmasDrops now={now.getTime()} />}
 </BaseLayout>
 
 <script>
