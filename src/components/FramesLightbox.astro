@@ -173,9 +173,7 @@ const button =
   }
 
   // The grid buttons call this from their onclick attribute, and the page opens ?photoId= through it.
-  (
-    window as Window & { __openFramesLightbox?: (i: number) => void }
-  ).__openFramesLightbox = (i: number) => {
+  window.__openFramesLightbox = (i: number) => {
     index = i;
     open = true;
     box()

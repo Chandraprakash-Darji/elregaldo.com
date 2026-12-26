@@ -80,7 +80,6 @@ for (const lesson of lessons) {
 }
 
 export const { getStaticPaths, GET } = await OGImageRoute({
-  param: 'route',
   pages,
   getImageOptions: (_path, page) => ({
     format: 'WEBP',
