@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import ProjectRows from '../components/ProjectRows.astro';
+import SponsorCards from '../components/SponsorCards.astro';
+import { SPONSOR_URL, tiers } from '../constant/sponsors';
+---
+
+<BaseLayout
+  title="Sponsor Chandraprakash Darji's open source work"
+  description="sponsor brickkit and my other open source developer tools through github sponsors, from $5 a month."
+  ogImage="sponsor"
+>
+  <div class="layout space-y-12 py-16">
+    <PageHeader
+      title="Sponsor"
+      note="thank you"
+      description="i build open source developer tools. sponsorship pays for my time on them: fixing bugs, answering issues, writing docs and shipping features."
+    >
+      <a
+        href={SPONSOR_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-6 inline-flex h-9 items-center rounded-lg bg-primary px-3.5 text-sm font-medium text-primary-foreground press hover:bg-primary/90"
+        data-umami-event="sponsor-click"
+        data-umami-event-name="header"
+      >
+        sponsor on github
+      </a>
+    </PageHeader>
+
+    <section>
+      <h2 class="mb-3 text-base font-medium md:text-base">sponsors</h2>
+      <SponsorCards />
+    </section>
+
+    <section>
+      <h2 class="mb-3 text-base font-medium md:text-base">monthly tiers</h2>
+      <ul class="divide-y divide-border overflow-hidden rounded-xl border border-border">
+        {tiers.map((t) => (
+          <li class="flex items-baseline gap-4 px-4 py-3 text-sm">
+            <span class="w-12 shrink-0 font-medium tabular-nums">
+              {t.price}
+            </span>
+            <span class="text-muted-foreground">{t.perk}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-3 text-sm text-muted-foreground">
+        payment and billing happen on github. you can cancel there any time.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="mb-3 text-base font-medium md:text-base">what it pays for</h2>
+      <ProjectRows />
+    </section>
+  </div>
+</BaseLayout>

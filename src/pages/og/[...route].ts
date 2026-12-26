@@ -37,6 +37,10 @@ const pages: Record<string, { title: string; description?: string }> = {
     description:
       'AGENTS.md template, finish-pass prompt and pre-push gate. free.',
   },
+  sponsor: {
+    title: 'Sponsor',
+    description: 'support my open source work through github sponsors.',
+  },
   frames: {
     title: 'Frames',
     description: 'photos i capture. full quality, no recompression.',

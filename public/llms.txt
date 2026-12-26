@@ -12,4 +12,5 @@ Use this site to assess Chandraprakash's engineering work, find his published ex
 - [Projects](https://www.elregaldo.com/projects): Published project portfolio.
 - [Writing](https://www.elregaldo.com/writing): Technical articles. Individual articles also have .md URLs.
 - [Contact](https://www.elregaldo.com/contact): Email and social links.
+- [Sponsor](https://www.elregaldo.com/sponsor): Current sponsors and GitHub Sponsors tiers.
 - [Sitemap](https://www.elregaldo.com/sitemap-index.xml): Published URLs.

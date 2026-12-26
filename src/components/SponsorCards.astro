@@ -1,0 +1,30 @@
+---
+import { sponsors } from '../constant/sponsors';
+---
+
+<ul class="grid gap-2 sm:grid-cols-2">
+  {sponsors.map((s) => (
+    <li>
+      <a
+        href={s.href}
+        target="_blank"
+        rel="sponsored noopener noreferrer"
+        class="group flex items-center gap-3 rounded-xl border border-border p-3 transition-colors hover:bg-muted/50"
+        data-umami-event="sponsor-visit"
+        data-umami-event-name={s.name}
+      >
+        <img
+          src={s.logo}
+          alt=""
+          width="40"
+          height="40"
+          class="h-10 w-10 shrink-0 rounded-xl border border-border bg-white object-cover transition-transform group-hover:-rotate-6"
+        />
+        <span class="min-w-0">
+          <span class="block text-sm font-medium">{s.name}</span>
+          <span class="block text-xs text-muted-foreground">{s.text}</span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
