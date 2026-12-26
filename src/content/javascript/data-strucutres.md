@@ -25,7 +25,7 @@
 - Use when you need ordered list of values (might contain duplicates)
 - Use when you need to manipulate data
 
-### Usess of Sets
+## Usess of Sets
 
 - ```js
     const = new Set(['eat', 'code', 'sleep', 'repeat']);
@@ -52,7 +52,7 @@
 - Use when you need to include functions (methods)
 - Use when working with JSON (can convert to map)
 
-### Usess of Maps
+## Usess of Maps
 
 - ```js
     const task = new Map([

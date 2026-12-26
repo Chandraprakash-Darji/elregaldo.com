@@ -55,12 +55,12 @@ export function labelMakerHtml({
   <div class="lm-machine">
     <div class="lm-nose"><span class="lm-slot"></span></div>
     <div class="lm-well"></div>
+    <div class="lm-swatches">${swatches}</div>
     <div class="lm-dial" aria-hidden="true">${dial}<span class="lm-hub"></span></div>
     <span class="lm-pointer" aria-hidden="true"></span>
     <span class="lm-grip" aria-hidden="true"></span>
     <span class="lm-led" aria-hidden="true"></span>
     <button class="lm-cut" type="button" aria-label="Cut label"></button>
-    <div class="lm-swatches">${swatches}</div>
   </div>
   <ul class="lm-list" aria-label="Tags">${labels}</ul>
 </div>
