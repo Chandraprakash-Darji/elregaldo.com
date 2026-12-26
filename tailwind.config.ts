@@ -18,7 +18,7 @@ export default {
         sans: ['var(--font-geist)', ...defaultTheme.fontFamily.sans],
         primary: ['var(--font-geist)', ...defaultTheme.fontFamily.sans],
         mono: ['var(--font-geist-mono)', ...defaultTheme.fontFamily.mono],
-        hand: ['Caveat', 'cursive'],
+        hand: ['var(--font-caveat)'],
       },
       colors: {
         border: 'hsl(var(--border))',

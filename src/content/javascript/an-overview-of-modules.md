@@ -4,7 +4,7 @@
 - 👉 Reusable piece of code that encapsulates implementation details;
 - 👉 Usually a standalone file, but it doesn’t have to be.
 
-### WHY MODULES?
+## WHY MODULES?
 
 - 👉 Compose software: Modules are small building blocks that we put together to build complex applications;
 - 👉 Isolate components: Modules can be developed in isolation without thinking about the entire codebase;
@@ -12,7 +12,7 @@
 - 👉 Organized code: Modules naturally lead to a more organized codebase;
 - 👉 Reuse code: Modules allow us to easily reuse the same code, even across multiple projects.
 
-### NATIVE JAVASCRIPT (ES6) MODULES
+## NATIVE JAVASCRIPT (ES6) MODULES
 
 **ES6 MODULES** Modules stored in files, exactly one module per file.
 
@@ -25,7 +25,7 @@
 |👉 HTML linking|`<script type="module">`| `<script>`|
 |👉 File downloading|Asynchronous|Synchronous|
 
-### HOW ES6 MODULES ARE IMPORTED
+## HOW ES6 MODULES ARE IMPORTED
 
 - 👉 Modules are imported synchronously
 - 👉 Possible thanks to top-level (“static”) imports, which make imports known before execution
@@ -48,7 +48,7 @@ This is the process of How the module file is processed.
 |Execution math.js  ⬇||⬇  Execution dom.js|
 ||Execution index.js||
 
-### Import and Export Modules
+## Import and Export Modules
 
 1. Named Import/Export
 

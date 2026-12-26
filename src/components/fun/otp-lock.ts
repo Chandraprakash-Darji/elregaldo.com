@@ -34,8 +34,7 @@ export function otpLockHtml() {
     (_, w) =>
       `<div class="ol-wheel unset" data-i="${w}"><div class="ol-drum">${faces}</div><span class="ol-shade"></span></div>`,
   ).join('');
-  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap" />
-<div class="ol-stage">
+  return `<div class="ol-stage">
   <input class="ol-input" aria-label="One-time code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" />
   <svg class="ol-shackle" width="300" height="${LONG_LEG}" viewBox="0 0 300 ${LONG_LEG}" aria-hidden="true">${strokes}</svg>
   <div class="ol-body">
@@ -50,10 +49,22 @@ const FACE = 34;
 const tick = (at = 0) => click({ freq: 6000, decay: 0.012, gain: 0.12, at });
 const digitOf = (a: number) => ((Math.round(a / DEG) % 10) + 10) % 10;
 
+// After the page has loaded, so the font never holds up the first paint.
+function loadFont() {
+  if (document.querySelector('link[href*="family=Oswald"]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href =
+    'https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap';
+  document.head.append(link);
+}
+
 export function setupOtpLock(root: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   if (root.dataset.bound) return;
   root.dataset.bound = '1';
+  if (document.readyState === 'complete') loadFont();
+  else addEventListener('load', loadFont, { once: true });
   const input = root.querySelector<HTMLInputElement>('.ol-input')!;
   const body = root.querySelector<HTMLElement>('.ol-body')!;
   const shackle = root.querySelector<SVGElement>('.ol-shackle')!;

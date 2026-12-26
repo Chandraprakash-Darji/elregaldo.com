@@ -49,19 +49,18 @@ export function labelMakerHtml({
       return `<li class="lm-label" style="--r:${(jitter(t.text, 7) * 7).toFixed(2)}deg"><button type="button" class="lm-tapebg" data-color="${t.color ?? 'red'}" aria-label="Remove tag ${esc(t.text)}">${letters}</button></li>`;
     })
     .join('');
-  return `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap" />
-<div class="lm-stage">
+  return `<div class="lm-stage">
   <input class="lm-input" aria-label="Type a tag, Enter to cut it" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" />
   <div class="lm-tape lm-tapebg" data-color="red" aria-hidden="true"><span class="lm-text"></span><span class="lm-caret"></span></div>
   <div class="lm-machine">
     <div class="lm-nose"><span class="lm-slot"></span></div>
     <div class="lm-well"></div>
+    <div class="lm-swatches">${swatches}</div>
     <div class="lm-dial" aria-hidden="true">${dial}<span class="lm-hub"></span></div>
     <span class="lm-pointer" aria-hidden="true"></span>
     <span class="lm-grip" aria-hidden="true"></span>
     <span class="lm-led" aria-hidden="true"></span>
     <button class="lm-cut" type="button" aria-label="Cut label"></button>
-    <div class="lm-swatches">${swatches}</div>
   </div>
   <ul class="lm-list" aria-label="Tags">${labels}</ul>
 </div>
@@ -77,10 +76,22 @@ function letter(ch: string, fresh = true) {
   return s;
 }
 
+// After the page has loaded, so the font never holds up the first paint.
+function loadFont() {
+  if (document.querySelector('link[href*="family=Oswald"]')) return;
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href =
+    'https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap';
+  document.head.append(link);
+}
+
 export function setupLabelMaker(root: HTMLElement) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   if (root.dataset.bound) return;
   root.dataset.bound = '1';
+  if (document.readyState === 'complete') loadFont();
+  else addEventListener('load', loadFont, { once: true });
   const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
   const input = $<HTMLInputElement>('.lm-input');
   const tape = $<HTMLElement>('.lm-tape');

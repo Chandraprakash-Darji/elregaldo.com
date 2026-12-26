@@ -654,12 +654,10 @@
   overflow-wrap: anywhere;
 }
 .js-guide .js-notes h2 {
-  font-size: 24px;
-  margin: 40px 0 18px;
-}
-.js-guide .js-notes h3 {
+  font-size: 18px;
   margin: 30px 0 14px;
 }
+.js-guide .js-notes h3,
 .js-guide .js-notes h4,
 .js-guide .js-notes h5,
 .js-guide .js-notes h6 {

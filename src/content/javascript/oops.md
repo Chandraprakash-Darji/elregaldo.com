@@ -9,7 +9,7 @@
 - 👉 Interactions happen through a public interface (API): methods that the code outside of the object can access and use to communicate with the object;
 - 👉 OOP was developed with the goal of organizing code, to make it more flexible and easier to maintain (avoid “spaghetti code”).
 
-### Class
+## Class
 
 Like a blueprint from which we can create new objects.
 
@@ -17,31 +17,31 @@ Suppose there is Class of User that contain peoperties of user like username, pa
 
 You can use the class to create new user Object on yhe bases of the class without write every time same code and method for each user. That Object is know as Instance. You can create as many.
 
-### THE 4 FUNDAMENTAL OOP PRINCIPLES
+## THE 4 FUNDAMENTAL OOP PRINCIPLES
 
-#### Abstraction
+### Abstraction
 
 Ignoring or hiding details that don’t matter, allowing us to get an overview perspective of the thing we’re implementing, instead of messing with details that don’t really matter to our implementation.
 
-#### Encapsulation
+### Encapsulation
 
 Keeping properties and methods private inside the class, so they are not accessible from outside the class. Some methods can be exposed as a public interface (API).
 
-#### Inheritance
+### Inheritance
 
 Making all properties and methods of a certain class available to a child class, forming a hierarchical relationship between classes. This allows us to reuse common logic and to model real-world relationships.
 
-#### Polymorphism
+### Polymorphism
 
 A child class can overwrite a method it inherited from a parent class [it’s more complex that that, but enough for our purposes].
 
-### Prototypal inheritance
+## Prototypal inheritance
 
 - 👉 Objects are linked to a prototype object;
 - 👉 Prototypal inheritance: The prototype contains methods (behavior) that are accessible to all objects linked to that prototype;
 - 👉 Behavior is delegated to the linked prototype object
 
-### 3 WAYS OF IMPLEMENTING PROTOTYPAL INHERITANCE IN JAVASCRIPT
+## 3 WAYS OF IMPLEMENTING PROTOTYPAL INHERITANCE IN JAVASCRIPT
 
 1. Constructor functions
 
@@ -60,7 +60,7 @@ A child class can overwrite a method it inherited from a parent class [it’s mo
 
 - 👉 The easiest and most straightforward way of linking an object to a prototype object.
 
-### Constructor Function
+## Constructor Function
 
 ```js
 const Person = function (firstName, birthyear) {
@@ -89,7 +89,7 @@ console.log(jonas); // Person {firstname: 'Jonas', birthyear: 1991}
 console.log(Chandraprakash instanceof Person); // true
 ```
 
-### Prototypes
+## Prototypes
 
 ```js
 Person.prototype.calcAge = function () {
@@ -116,7 +116,7 @@ console.log(jonas.hasOwnProperty('firstName')); // true -> Declared property is 
 console.log(jonas.hasOwnProperty('species')); // false -> Inherited properties are not there actial property
 ```
 
-#### THE PROTOTYPE CHAIN
+### THE PROTOTYPE CHAIN
 
 ```js
 const Person = function (firstName, birthyear) {
@@ -205,7 +205,7 @@ This is Whole Prototype Chain of h1 Element
 
 > h1 > HTMLHeadingElement > HTMLElement > Element > Node > EventTarget > Object > null
 
-### ES2015 Classes
+## ES2015 Classes
 
 ```js
 // 1. Class Expresion
@@ -236,7 +236,7 @@ const jessica = new Person('Jessica', 1996);
 // 3. Classes are executed in strict mode
 ```
 
-### Getters and Setters
+## Getters and Setters
 
 > Getter and Setter for Objects
 
@@ -308,7 +308,7 @@ console.log(jessica.fullName);
 const walter = new Person('walter', 1332);
 ```
 
-### Object.create()
+## Object.create()
 
 ```js
 // First declared Object of prototype methods
@@ -327,7 +327,7 @@ steven.calceAge(); // 35
 console.log(steven); // {name: 'Steven', birthYear: 2002}
 ```
 
-### InHertience between Classes
+## InHertience between Classes
 
 1. Using Function constructor
 
@@ -399,7 +399,7 @@ dave.introduce();
 console.log(dave.age);
 ```
 
-### Encapsulation
+## Encapsulation
 
 Encapsulation is make methods and properties protected
 
@@ -529,7 +529,7 @@ console.log(acc1.#aproveLoan(300));
 // Uncaught SyntaxError: Private field '#movements' must be declared in an enclosing class
 ```
 
-### Chaining in Class methods
+## Chaining in Class methods
 
 Return the this at end of every method the you can easily perform any task on it by chainning
 
@@ -570,9 +570,9 @@ acc1.deposit(300).deposit(200).withdraw(400).requestLoan(30).withdraw(4000);
 console.log(acc1.movements); // [300, 200, -400, 30, -4000]
 ```
 
-### Class in one Image
+## Class in one Image
 
-![Class in one Image](/learn/javascript/images/Class.png)
+![Class in one Image](/learn/javascript/images/Class.webp)
 
 > Image by [Jonas Schmedtmann](https://twitter.com/jonasschmedtman)
 

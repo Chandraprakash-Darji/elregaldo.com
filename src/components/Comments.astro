@@ -16,7 +16,7 @@ const { class: className } = Astro.props;
       const load = () => {
         const script = document.createElement('script');
         script.src = 'https://giscus.app/client.js';
-        script.setAttribute('data-repo', 'Chandraprakash-Darji/portfolio');
+        script.setAttribute('data-repo', 'Chandraprakash-Darji/elregaldo.com');
         script.setAttribute('data-repo-id', 'R_kgDOLTT4QA');
         script.setAttribute('data-category', 'General');
         script.setAttribute('data-category-id', 'DIC_kwDOLTT4QM4CdTNt');
@@ -47,7 +47,7 @@ const { class: className } = Astro.props;
               observer.disconnect();
               load();
             },
-            { rootMargin: '600px' },
+            { rootMargin: '0px' },
           ).observe(container);
         },
         { once: true },

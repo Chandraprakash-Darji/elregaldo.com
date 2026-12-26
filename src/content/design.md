@@ -77,8 +77,8 @@ Neutrals with a light blue tint (hue 216-225, the blue of the pixel night sky), 
 | --- | --- | --- |
 | UI / prose (`font-sans`, `font-primary`) | Geist (`--font-geist`) | Astro font provider (fontsource) in `astro.config.mjs` |
 | Code / mono (`font-mono`) | Geist Mono (`--font-geist-mono`) | Astro font provider (fontsource) in `astro.config.mjs` |
-| Pixel theme body | Noto Sans (`--font-body`) | Google Fonts link in `BaseLayout.astro` |
-| Pixel theme headings | Press Start 2P (`--font-pixel`) | Google Fonts link in `BaseLayout.astro` |
+| Pixel theme body | Noto Sans (`--font-body`) | self-hosted, `fonts` in `astro.config.mjs` |
+| Pixel theme headings | Press Start 2P (`--font-pixel`) | self-hosted, `fonts` in `astro.config.mjs` |
 
 Scale (`globals.css`, all Geist medium):
 

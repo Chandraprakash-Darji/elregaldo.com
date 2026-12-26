@@ -34,7 +34,7 @@ fetch(`https://restcountries.com/v2/name/${country}`)
     .then(datts => renderCountry(datts));
 ```
 
-### Fetch API
+## Fetch API
 
 ```js
 const getJSON = (url, errorMsg = 'Something went Wrong') => {
@@ -70,14 +70,14 @@ btn.addEventListener('click', () => getCountryData('usa'));
 
 Above code is for fetching the country data abd display on Screen.
 
-### THE PROMISE LIFECYCLE
+## THE PROMISE LIFECYCLE
 
 1. Pending - **Before** the future value is available
 2. Settled - **Asynchronous** task has **finished**
     - FULFILLED - **Success**! The value is now **available**
     - REJECTED - An **error** happened
 
-### Building the Promise
+## Building the Promise
 
 Simple lottery Promsie
 
@@ -109,7 +109,7 @@ Promise.resolve('ABC').catch(x => console.log(x));
 Promise.reject(new Error('Problem!')).catch(x => console.error(x));
 ```
 
-### Async Await Function
+## Async Await Function
 
 ```js
 const whereAmI = async function (country) {
@@ -130,7 +130,7 @@ First
 */
 ```
 
-### Promise Combinator
+## Promise Combinator
 
 ```js
 const getJSON = async (url, errorMsg = 'Something went Wrong') => {

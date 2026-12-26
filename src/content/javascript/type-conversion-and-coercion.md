@@ -4,7 +4,7 @@
 - [Type Conversion](/learn/javascript/type-conversion-and-coercion#type-conversion) Changing type of the Data explicitly.
 - [Type Coercion](/learn/javascript/type-conversion-and-coercion#type-coercion) Javascript changing type of the Data implicitly.
 
-### Type Conversion
+## Type Conversion
 
 ```js
 const inputYear = '1991';
@@ -18,7 +18,7 @@ console.log(Number('ChandraPrakash')); // NaN
 console.log(String(23)); // 23
 ```
 
-#### Falsy values
+### Falsy values
 
 [ 0 , "" , undefined , null , NaN , false ] are false if they are converted to Boolean
 
@@ -31,11 +31,11 @@ console.log(Boolean(undefined)); // false
 console.log(Boolean(null)); // false
 ```
 
-#### Truely Value
+### Truely Value
 
 All values are truely if it is not [ 0 , "" , undefined , null , NaN , false ]
 
-### Type Coercion
+## Type Coercion
 
 ```js
 // 23 Automatically converted to String while logging the String.

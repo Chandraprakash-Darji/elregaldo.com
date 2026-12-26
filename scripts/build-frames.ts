@@ -36,6 +36,7 @@ async function main() {
     process.stdout.write(`  ${file}... `);
 
     const thumbFile = `${name}.jpg`;
+    const gridFile = `${name}.avif`;
     await sharp(src)
       .resize(96, 72, { fit: 'cover' })
       .jpeg({ quality: 80 })
@@ -46,8 +47,8 @@ async function main() {
         fit: 'inside',
         withoutEnlargement: true,
       })
-      .jpeg({ quality: 85 })
-      .toFile(join(FRAMES_DIR, 'grid', thumbFile));
+      .avif({ quality: 55 })
+      .toFile(join(FRAMES_DIR, 'grid', gridFile));
 
     const meta = await sharp(src).metadata();
     const placeholder = await sharp(src)
@@ -59,7 +60,7 @@ async function main() {
       pathname: file,
       url: url(file),
       thumbUrl: url('thumb', thumbFile),
-      gridUrl: url('grid', thumbFile),
+      gridUrl: url('grid', gridFile),
       gridWidth: grid.width,
       gridHeight: grid.height,
       width: meta.width ?? 0,
