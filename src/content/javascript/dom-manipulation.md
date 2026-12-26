@@ -5,7 +5,7 @@
 
 DOM tree Structure
 
-![Dom Tree](/learn/javascript/images/DOM_tree.png)
+![Dom Tree](/learn/javascript/images/DOM_tree.webp)
 DOM is not Part of JavaScript ...
 Javscript interact with DOM by WEB API's that browser Implements ...
 
@@ -18,7 +18,7 @@ Javscript interact with DOM by WEB API's that browser Implements ...
 - [Updating Styles Using Dom](/learn/javascript/dom-manipulation#updating-styles-using-dom)
 - [Changing the Atributes](/learn/javascript/dom-manipulation#changing-the-atributes)
 
-### Accessing Dom Elements
+## Accessing Dom Elements
 
 ```js
 // Returns a reference to the element by its ID.
@@ -38,7 +38,7 @@ document.querySelector('.someclass');
 document.querySelectorAll('div.note, div.alert');
 ```
 
-### Dom traversing
+## Dom traversing
 
 ```javascript
 const h1 = document.querySelector('h1');
@@ -89,7 +89,7 @@ console.log(h1.nextSibling);
 console.log(h1.parentElement.children); // all siblings
 ```
 
-### Create New DOM Elements
+## Create New DOM Elements
 
 ```javascript
 // create new elments
@@ -107,7 +107,7 @@ newParagraph.appendChild(pText);
 // elements are now created and ready to be added to the DOM.
 ```
 
-### Add Elements to the DOM
+## Add Elements to the DOM
 
 ```javascript
 // grab element on page you want to add stuff to
@@ -168,7 +168,7 @@ header.prepend(message); // append as a first child
 header.append(message.cloneNode(true)); // .clonenode(true) give perms to duplicate the element
 ```
 
-### Remove Html Element
+## Remove Html Element
 
 .remove to remove the element
 
@@ -180,7 +180,7 @@ document.querySelector('.btn--close-cookie').addEventListener('click', () => {
 });
 ```
 
-### Add/Remove/Toggle/Check Classes
+## Add/Remove/Toggle/Check Classes
 
 ```javascript
 // grab element on page you want to use
@@ -206,7 +206,7 @@ firstHeading.classList.contains('foo');
 logo.className = 'Chandraprakash';
 ```
 
-### Updating Styles Using Dom
+## Updating Styles Using Dom
 
 Change Any Style
 
@@ -242,7 +242,7 @@ Change CSS variable
 document.documentElement.style.setProperty('--color-primary', 'orangered');
 ```
 
-### Changing the Atributes
+## Changing the Atributes
 
 Atributes - standard
 
@@ -282,7 +282,7 @@ Data Atributes
 console.log(logo.dataset.versionNumber); // 3.0
 ```
 
-### Events in DOM
+## Events in DOM
 
 Events are fired are Fired from user Interaction. These can arise from user interactions such as using a mouse or resizing a window, changes in the state of the underlying environment (e.g. low battery or media events from the operating system), and other causes.
 

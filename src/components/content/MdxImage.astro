@@ -1,0 +1,22 @@
+---
+// Markdown images: loaded near the viewport, with the file's own size so the text around them never jumps.
+import { existsSync } from 'node:fs';
+import type { HTMLAttributes } from 'astro/types';
+import sharp from 'sharp';
+
+type Props = HTMLAttributes<'img'>;
+const { src, alt = '', ...rest } = Astro.props;
+const file = `public${src}`;
+const { width, height } =
+  src?.startsWith('/') && existsSync(file) ? await sharp(file).metadata() : {};
+---
+
+<img
+  src={src}
+  alt={alt}
+  width={width}
+  height={height}
+  loading="lazy"
+  decoding="async"
+  {...rest}
+/>

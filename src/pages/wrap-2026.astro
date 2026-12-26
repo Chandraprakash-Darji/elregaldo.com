@@ -372,11 +372,7 @@ const shortTopics = [
           </div>
           <div
             class="bubble"
-            style="
-              background: #07b96c;
-              color: #fff;
-              font-size: calc(21 * var(--u));
-            "
+            style="background: #07b96c; font-size: calc(21 * var(--u))"
           >
             {top_post.text.split('. ')[0]}.
           </div>
@@ -854,11 +850,11 @@ const shortTopics = [
   }
   .dark {
     --fg: var(--ink);
-    --dim: rgba(18, 22, 28, 0.58);
+    --dim: rgba(18, 22, 28, 0.94);
   }
   .light {
     --fg: #fff;
-    --dim: rgba(255, 255, 255, 0.62);
+    --dim: #fff;
   }
   .card h2 {
     font-family: inherit;
@@ -937,7 +933,6 @@ const shortTopics = [
     flex: none;
   }
   .list small {
-    opacity: 0.6;
     font-size: calc(14 * var(--u));
     font-weight: 400;
   }
@@ -1001,8 +996,8 @@ const shortTopics = [
     color: var(--ink);
   }
   .chip.off {
-    background: rgba(18, 22, 28, 0.12);
-    color: rgba(18, 22, 28, 0.42);
+    box-shadow: inset 0 0 0 1px rgba(18, 22, 28, 0.35);
+    color: var(--ink);
   }
 
   .stack {

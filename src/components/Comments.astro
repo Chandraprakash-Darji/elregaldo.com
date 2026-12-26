@@ -47,7 +47,7 @@ const { class: className } = Astro.props;
               observer.disconnect();
               load();
             },
-            { rootMargin: '600px' },
+            { rootMargin: '0px' },
           ).observe(container);
         },
         { once: true },

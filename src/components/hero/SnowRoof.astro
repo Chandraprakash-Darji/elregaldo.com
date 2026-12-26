@@ -15,6 +15,10 @@
 ></canvas>
 
 <style>
+  /* No box until the script sizes it; moving a visible canvas counts as a layout shift. */
+  .snow-roof:not([style]) {
+    display: none;
+  }
   .sweep-zone {
     touch-action: pan-y; /* a sideways swipe sweeps snow, up and down still scrolls */
   }

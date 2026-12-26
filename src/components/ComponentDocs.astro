@@ -174,18 +174,28 @@ const methods = ['Command', 'Prompt', 'Manual'];
                     <span class="hidden group-open:inline">hide</span>
                     <button
                       type="button"
-                      data-copy={file.code}
+                      data-copy-source
                       class="rounded-md px-2 py-1 transition-colors hover:text-foreground"
                     >
                       copy
                     </button>
                   </summary>
-                  <div class="max-h-[28rem] overflow-auto border-t border-border text-xs">
-                    <Code
-                      code={file.code}
-                      lang={file.lang}
-                      theme="poimandres"
-                    />
+                  <div
+                    class="max-h-[28rem] overflow-auto border-t border-border text-xs"
+                    data-source={file.target}
+                  >
+                    {/* A file both frameworks use is sent once; the script below copies it here when needed. */}
+                    {!fws
+                      .slice(0, fi)
+                      .some((other) =>
+                        other.files.some((o) => o.target === file.target),
+                      ) && (
+                      <Code
+                        code={file.code}
+                        lang={file.lang}
+                        theme="poimandres"
+                      />
+                    )}
                   </div>
                 </details>
               ))}
@@ -255,12 +265,25 @@ const methods = ['Command', 'Prompt', 'Manual'];
         tab.dataset.tab!,
       );
 
+    const source = el
+      .closest('.cd details')
+      ?.querySelector<HTMLElement>('[data-source]');
+    if (source && !source.querySelector('pre')) {
+      const pre = document.querySelector(
+        `[data-source="${source.dataset.source}"] pre`,
+      );
+      if (pre) source.append(pre.cloneNode(true));
+    }
+
     const btn = el.closest<HTMLButtonElement>(
-      '.cd [data-copy], .cd [data-copy-panel]',
+      '.cd [data-copy], .cd [data-copy-panel], .cd [data-copy-source]',
     );
     if (!btn) return;
     const text =
       btn.dataset.copy ??
+      (btn.hasAttribute('data-copy-source')
+        ? btn.closest('details')?.querySelector('pre')?.textContent
+        : undefined) ??
       btn
         .closest('[data-tabs]')
         ?.querySelector(':scope > [role=tabpanel]:not([hidden])')

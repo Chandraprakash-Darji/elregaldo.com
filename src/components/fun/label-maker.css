@@ -394,16 +394,18 @@
 }
 .lm-swatches {
   position: absolute;
-  right: 12px;
-  bottom: 6px;
+  /* The stage shrinks by --s on phones; the tap targets stay 24px on screen. */
+  --hit: calc(24px / var(--s, 1));
+  right: calc(24px - var(--hit) / 2);
+  bottom: calc(18px - var(--hit) / 2);
   display: flex;
   gap: 2px;
 }
 .lm-swatch {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: var(--hit);
+  height: var(--hit);
   padding: 0;
   border: 0;
   background: none;

@@ -28,9 +28,8 @@
     --success: 114 58% 40%; /* Green */
     /* Shared easing for UI motion (menus, overlays, press feedback). */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --font-pixel: 'Press Start 2P', monospace;
-    --font-body:
-      'Noto Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-pixel: var(--font-press-start);
+    --font-body: var(--font-noto-sans);
   }
 
   /* Dark: the same blue-tinted neutrals, toggled from the top button */
@@ -83,9 +82,8 @@
     --ring: 95.7 60.2% 48.2%; /* #6DC531 grass */
     --radius: 2px;
     --success: 95.7 60.2% 48.2%;
-    --font-pixel: 'Press Start 2P', monospace;
-    --font-body:
-      'Noto Sans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-pixel: var(--font-press-start);
+    --font-body: var(--font-noto-sans);
   }
 }
 
@@ -365,7 +363,7 @@ html.theme-vt::view-transition-new(root) {
   position: relative;
   padding-bottom: 0.125rem;
   padding-left: 1.5rem;
-  font-family: Caveat, cursive;
+  font-family: var(--font-caveat);
   font-size: 1.125rem;
   line-height: 1;
   color: hsl(var(--muted-foreground));

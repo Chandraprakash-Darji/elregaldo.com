@@ -54,11 +54,12 @@ const images = await getBlobImages();
               alt={img.alt}
               width={img.gridWidth}
               height={img.gridHeight}
-              loading="lazy"
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
               decoding="async"
               class="w-full h-auto block transition-opacity duration-300"
               onload="this.style.opacity = '1'"
-              style="opacity: 0"
+              style={i === 0 ? undefined : 'opacity: 0'}
             />
           </button>
         ))}

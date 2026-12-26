@@ -8,11 +8,17 @@ import { defineConfig, fontProviders, sessionDrivers } from 'astro/config';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
+import githubDarkTheme from 'shiki/themes/github-dark.mjs';
 
 import { lastShipped } from './src/components/fun/github';
 import { canonicalRedirectsIntegration } from './src/lib/canonical-redirects';
 import { applyLastmod, contentLastmod } from './src/lib/sitemap-lastmod';
 import { siteConfig } from './src/site.config';
+
+// Comments in github-dark are too dim to read (WCAG AA needs 4.5:1), so lift that one grey.
+const githubDark = JSON.parse(
+  JSON.stringify(githubDarkTheme).replaceAll(/#6a737d/gi, '#8b949e'),
+);
 
 const lastmodByPath = contentLastmod();
 // Footer proof lines are baked in here so on-demand pages (the homepage) show the build, not the request.
@@ -21,6 +27,8 @@ const build = { shipped: await lastShipped() };
 export default defineConfig({
   site: siteConfig.url,
   trailingSlash: 'never',
+  // One 15 KB stylesheet, inlined: saves the first paint a round trip.
+  build: { inlineStylesheets: 'always' },
   redirects: {
     '/snippet': '/writing',
     '/snippet/[slug]': '/writing/[slug]',
@@ -28,6 +36,7 @@ export default defineConfig({
 
   // Astro 7's default processor (satteri) skips remark/rehype plugins, so the blog keeps unified.
   markdown: {
+    shikiConfig: { theme: githubDark },
     processor: unified({
       remarkPlugins: [remarkGfm],
       rehypePlugins: [
@@ -54,12 +63,40 @@ export default defineConfig({
       cssVariable: '--font-dm-sans',
       weights: ['100 1000'],
     },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Caveat',
+      cssVariable: '--font-caveat',
+      weights: [600],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['cursive'],
+    },
+    // The next two are only downloaded once the pixel theme is on.
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Press Start 2P',
+      cssVariable: '--font-press-start',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['monospace'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Noto Sans',
+      cssVariable: '--font-noto-sans',
+      weights: [400, 600, 700],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
   ],
 
   integrations: [
     mdx({
       shikiConfig: {
-        themes: { light: 'github-light', dark: 'github-dark' },
+        themes: { light: 'github-light', dark: githubDark },
         defaultColor: false,
       },
     }),

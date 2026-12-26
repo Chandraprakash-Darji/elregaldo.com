@@ -7,7 +7,7 @@
 - [Logical Operators](/learn/javascript/operators-in-js#logical-operators)
 - [Ternary Operators](/learn/javascript/operators-in-js#ternary-operators)
 
-### Arithmetic Operators
+## Arithmetic Operators
 
 ```js
 console.log(10 + 5); // Addition -> 15
@@ -33,7 +33,7 @@ x--; //post-decrement, x will be 7 here and 6 in the next line
 --x; //pre-decrement, x will be 5 here
 ```
 
-### Assignment Operators
+## Assignment Operators
 
 ```js
 let x = 10 + 5; // Assigns right operand value to the left operand. -> 15
@@ -46,7 +46,7 @@ x--; // 99
 console.log(x); // 99
 ```
 
-### Comparison Operators
+## Comparison Operators
 
 ```js
 console.log(40 == 8); // Compares the equality of two operands without considering type.
@@ -58,7 +58,7 @@ console.log(40 >= 8); // Greater Than equal to / return true if 40 >= 8
 console.log(40 <= 8); // Less Than equal to / return true if 40 <>= 8
 ```
 
-### Logical Operators
+## Logical Operators
 
 ```js
 let a = 5,
@@ -71,7 +71,7 @@ a < b || a == b; // returns true
 !(a > b); // returns true
 ```
 
-### Ternary Operators
+## Ternary Operators
 
 The second part (after ? and before :) will be executed if the condition turns out to be true. Suppose, the condition returns false, then the third part (after :) will be executed.
 
@@ -83,7 +83,7 @@ var c = a > b ? a : b; // value of c would be 10
 var d = a > b ? b : a; // value of d would be 5
 ```
 
-### Spread/Rest Operator
+## Spread/Rest Operator
 
 ```js
 //  Unpacking Array at Once by spread Operator

@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CustomLink from '../../components/links/CustomLink.astro';
 import Pre from '../../components/content/Pre.astro';
+import MdxImage from '../../components/content/MdxImage.astro';
 import { social } from '../../constant/social';
 import { formatPostDate } from '../../lib/utils';
 import { npmDownloads, repoStars } from '../../components/fun/github';
@@ -165,10 +166,18 @@ const ogRoute = `projects/${slug}`;
       )}
 
       {video && (
+        <link
+          rel="preload"
+          as="image"
+          href={`/projects/${slug}/launch.avif`}
+          fetchpriority="high"
+        />
+      )}
+      {video && (
         <figure class="mt-8 overflow-hidden rounded-2xl border border-border bg-muted/30 p-1.5">
           <video
             src={`/projects/${slug}.mp4`}
-            poster={`/projects/${slug}/launch.webp`}
+            poster={`/projects/${slug}/launch.avif`}
             aria-label={`${title}, launch video`}
             class="aspect-video w-full rounded-xl"
             controls
@@ -217,7 +226,7 @@ const ogRoute = `projects/${slug}`;
     </section>
 
     <article class="lg:prose-md prose dark:prose-invert relative mt-6 w-full max-w-none border-t border-border py-4 prose-a:no-underline">
-      <Content components={{ pre: Pre, a: CustomLink }} />
+      <Content components={{ pre: Pre, a: CustomLink, img: MdxImage }} />
     </article>
 
     {posts.length > 0 && (
@@ -233,7 +242,7 @@ const ogRoute = `projects/${slug}`;
                 class="flex items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50"
               >
                 <span class="min-w-0 truncate">{p.data.title}</span>
-                <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">
+                <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
                   {formatPostDate(p.data.publishedAt)}
                 </span>
               </a>

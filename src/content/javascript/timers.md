@@ -1,7 +1,7 @@
 ## Timers
 
 
-### SetTimeout
+## SetTimeout
 
 ```js
 const ingredient = ['olives', 'spinach'];
@@ -18,7 +18,7 @@ console.log('Waiting...');
 if (ingredient.includes('spinach')) clearTimeout(pizzaTower);
 ```
 
-### setInterval
+## setInterval
 
 ```js
 // Runs the call back fun() every given time

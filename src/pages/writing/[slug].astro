@@ -11,6 +11,7 @@ import Circle from '../../components/fun/Circle.astro';
 import Tweet from '../../components/content/Tweet.astro';
 import EndStamp from '../../components/fun/EndStamp.astro';
 import Pre from '../../components/content/Pre.astro';
+import MdxImage from '../../components/content/MdxImage.astro';
 import Comments from '../../components/Comments.astro';
 import { postTransitionName } from '../../lib/transition';
 import { formatPostDate } from '../../lib/utils';
@@ -206,6 +207,7 @@ const schema = {
       <img
         src={image}
         alt=""
+        fetchpriority="high"
         class="mt-6 aspect-video w-full rounded-2xl border border-border bg-white object-cover"
         transition:name={`post-image-${slug}`}
       />
@@ -214,7 +216,16 @@ const schema = {
     <TableOfContents headings={pageHeadings} />
 
     <article class="lg:prose-md prose dark:prose-invert relative w-full max-w-none py-4 prose-a:no-underline">
-      <Content components={{ pre: Pre, a: CustomLink, Note, Circle, Tweet }} />
+      <Content
+        components={{
+          pre: Pre,
+          a: CustomLink,
+          img: MdxImage,
+          Note,
+          Circle,
+          Tweet,
+        }}
+      />
     </article>
 
     <EndStamp />
@@ -281,7 +292,7 @@ const schema = {
                   class="flex items-baseline gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50"
                 >
                   <span class="min-w-0 truncate">{p.data.title}</span>
-                  <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">
+                  <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
                     {formatPostDate(p.data.publishedAt)}
                   </span>
                 </a>

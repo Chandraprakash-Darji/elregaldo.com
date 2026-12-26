@@ -28,7 +28,7 @@ const yearsUntilRetirment = (birthYear, firstName) => {
 console.log(yearsUntilRetirment(2002, 'Chandraprakash'));
 ```
 
-### Default Arguments
+## Default Arguments
 
 ```js
 const bookings = [];
@@ -53,7 +53,7 @@ createBooking('LH123', undefined, 50); // set any value to undefined to skip tha
 console.log(bookings); // Loging all the booking
 ```
 
-### How passing argument Works :: value vs. Refrence
+## How passing argument Works :: value vs. Refrence
 
 ```js
 const flight = 'LH123';
@@ -80,14 +80,14 @@ console.log(flight, jonas); // LH123 {name: 'Mr.Jonas Schmendtmann', passport: 6
 // when we change in the function it change the refrence and Orignal One Becuse  it is Saved in memorry Heap
 ```
 
-### First Class and Higher Order Function
+## First Class and Higher Order Function
 
 - First Class Function => JavaScript treats function as first-class Citizen =>
 - This means that functions are simply values =>
 - Functions are just another Object
 - Just a concept that a Programming Language as or not :::
 
-#### Some Properties of First-Class Functions
+### Some Properties of First-Class Functions
 
 - **Store Functions in Variables or Properties**
 
@@ -118,14 +118,14 @@ console.log(flight, jonas); // LH123 {name: 'Mr.Jonas Schmendtmann', passport: 6
     counter.inc.bind(someOtherObject);
     ```
 
-### Higher Order Functions
+## Higher Order Functions
 
 - A function that **receives** another function as an argument, that **return** a new function, or **both**
 - Is in practise when lang => Supports the **First class Function**
 
-#### Some Properties of Higher-Order Functions
+### Some Properties of Higher-Order Functions
 
-##### Function that recevies another function
+#### Function that recevies another function
 
     ```js
     const greet = () => console.log("Hey ChandrPrakash);
@@ -134,7 +134,7 @@ console.log(flight, jonas); // LH123 {name: 'Mr.Jonas Schmendtmann', passport: 6
     // greet is CallBack Function
     ```
 
-##### Function that returns a new function
+#### Function that returns a new function
 
 ```js
 function count() {
@@ -147,9 +147,9 @@ function count() {
 }
 ```
 
-#### Implimentation
+### Implimentation
 
-##### Function Accepting CallBacks
+#### Function Accepting CallBacks
 
 ```js
 const oneWord = function (str) {
@@ -190,7 +190,7 @@ document.body.addEventListener('click', high5);
 ['Jonas', 'Martha', 'Adam'].forEach(high5);
 ```
 
-##### Function Returninng the Function
+#### Function Returninng the Function
 
 ```js
 // Function Expression
@@ -211,7 +211,7 @@ const greetArr = greeting => name => console.log(`${greeting} ${name}`);
 greetArr('Hi')('Chandra Prakash');
 ```
 
-##### Call Method
+#### Call Method
 
 ```js
 const luthansa = {
@@ -247,7 +247,7 @@ book.call(eurowing, 543, 'Chandraprakash'); // Here we are settings that `this` 
 book.call(luthansa, 654, 'ChandrPrakash');
 ```
 
-##### Apply Method
+#### Apply Method
 
 Takes two argument 1. this keyword Point 2. array of argument should pass to book fun.
 
@@ -261,7 +261,7 @@ book.call(eurowing, ...bookingData); // Spread Opertaor Convert array to comma S
 console.log(eurowing);
 ```
 
-##### Bind Method
+#### Bind Method
 
 ```js
 
@@ -314,7 +314,7 @@ console.log(rate23(23));
 
 ```
 
-### Imediately Invoked Functions
+## Imediately Invoked Functions
 
 ```js
 (function () {

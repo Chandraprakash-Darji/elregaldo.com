@@ -1,14 +1,14 @@
 ## Data Strucutres
 
 
-### List of data Strucures
+## List of data Strucures
 
 - [Arrays](/learn/javascript/arrays#arrays)
 - [Objects](/learn/javascript/objects#objects)
 - [Sets](/learn/javascript/sets#sets)
 - [Maps](/learn/javascript/maps#maps)
 
-### Sources of Data
+## Sources of Data
 
 1. **From the Program itself:** Data written directly in source code (e.g. status messages)
 2. **From the UI:** Data input from user or the data written in DOM (e.g. tasks in todo app)
@@ -16,7 +16,7 @@
 
 **->** Collection of data **->** Data Structures **->** 1. Simple List [ ARRAYS or SETS] && 2. Key/Value Pairs [OBJECTS or MAPS] (keys allow us to decribe values )
 
-### Usess of Arrays
+## Usess of Arrays
 
 - ```js
     const task = ['eat', 'code', 'sleep', 'repeat'];
@@ -35,7 +35,7 @@
 - Use when high-performance is really important
 - Use to remove duplicates from arrays
 
-### Usess of Object
+## Usess of Object
 
 - ```js
     const task = {
@@ -69,9 +69,9 @@
 - Use when you simply need to map key to values
 - Use when you need keys that are not strings
 
-### Basic Data Structures
+## Basic Data Structures
 
-#### Numbers
+### Numbers
 
 ```js
 console.log(23 === 23.0); // true
@@ -159,7 +159,7 @@ console.log(5 % 2 === 0); // false
 console.log(4 % 2 === 0); // true
 ```
 
-#### BigInt
+### BigInt
 
 ```js
 // Largest Number In JS
@@ -199,7 +199,7 @@ console.log(11n / 3n); // 3n => Removes number after decimal
 console.log(11 / 3); // 3.6666666666666665
 ```
 
-#### Date
+### Date
 
 ```js
 // Create a Date
@@ -253,7 +253,7 @@ const days1 = calcDaysPassed(new Date(2037, 10, 14), new Date(2037, 10, 20));
 console.log(days1); // 6
 ```
 
-#### Intl NameSpace
+### Intl NameSpace
 
 Internationalization API - To convert your Data international like Dates, NUmbers, Plural Rules,etc Full read [MDN - Docs](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl)
 

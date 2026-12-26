@@ -1,7 +1,7 @@
 ## Developer Skills
 
 
-### HOW TO FAIL 🤦 AT LEARNING HOW TO CODE
+## HOW TO FAIL 🤦 AT LEARNING HOW TO CODE
 
 - 💥 He didn’t have a clear goal at the beginning of his journey.
 - 💥 He started by watching courses and reading tutorials, but he would just copy. the code without caring how it works. Sometimes he would just copy and paste code!
@@ -12,7 +12,7 @@
 - 💥 He was learning in isolation.
 - 💥 After finishing a couple of courses, he thought he now was a web developer and could start applying to jobs. But he couldn’t even build an app on his own!
 
-### HOW TO SUCCEED 🎉 AT LEARNING HOW TO CODE
+## HOW TO SUCCEED 🎉 AT LEARNING HOW TO CODE
 
 - 💥 He didn’t have a clear goal at the beginning of his journey.
 
@@ -63,9 +63,9 @@
   - 👌 The biggest misconception that people have!
   - 👌 Courses are an amazing starting point, but are only the beginning of your journey.
 
-![howtocodeprocess](/learn/javascript/images/Codingprocess.png)
+![howtocodeprocess](/learn/javascript/images/Codingprocess.webp)
 
-### HOW TO FAIL 🤦 AT SOLVING PROBLEMS
+## HOW TO FAIL 🤦 AT SOLVING PROBLEMS
 
 - **WHENEVER JOHN ENCOUNTERS A PROBLEM:**
 
@@ -80,20 +80,20 @@
   - 💥 Take a very logical and rational approach (programming is just logic, in the end…).
   - 💥 Use my 4-step framework to solve any problem.
 
-### 4 STEPS FRAMEWORK TO SOLVE ANY PROBLEM
+## 4 STEPS FRAMEWORK TO SOLVE ANY PROBLEM
 
 1. Make sure you 100% understand the problem. Ask the right questions to get a clear picture of the problem.
 2. Divide and conquer: Break a big problem into smaller sub-problems.
 3. Don't be afraid to do as much research as you have to.
 4. For bigger problems, write pseudo-code before writing the actual code.
 
-### WHAT IS A SOFTWARE BUG?
+## WHAT IS A SOFTWARE BUG?
 
 - 💥 Software bug: Defect or problem in a computer program. Basically, any unexpected or unintended behavior of a computer program is a software bug.
 - 💥 Bugs are completely normal in software development!
 - 💥 Debugging: Process of finding, fixing and preventing bugs.
 
-### THE DEBUGGING PROCESS
+## THE DEBUGGING PROCESS
 
 1. Identify
 

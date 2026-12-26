@@ -1,7 +1,7 @@
 ## Loops
 
 
-### For Loops
+## For Loops
 
 ```js
 for (let rep = 0; rep <= 10; rep++) {
@@ -41,7 +41,7 @@ for (let index = chandraPrakash.length - 1; index >= 0; index--) {
             ChandraPrakah */
 ```
 
-### For of loops
+## For of loops
 
 ```js
 // for of loop [ Looping The ARRAYS ]
@@ -66,7 +66,7 @@ console.log(...menu.entries()); // [0, 'Focaccia'] [1, 'Bruschetta'] [2, 'Gar
 // [4, 'Pizza'] [5, 'Pasta']0: 51: "Pasta"length: 2[[Prototype]]: Array(0) [6, 'Risotto']
 ```
 
-### ForEach loops
+## ForEach loops
 
 In ForEach callback function the the first argument is the element and second on is index of that element, third argument in callBack is arr that is forEach loop is runned.
 
@@ -106,7 +106,7 @@ const currenciesUnque = new Set(['USD', 'GBP', 'USD', 'EUR', 'EUR']);
 currenciesUnque.forEach((value, _, set) => console.log(value));
 ```
 
-### Nested Loops
+## Nested Loops
 
 ```js
 for (let i = 0; i < 5; i++) {
@@ -117,7 +117,7 @@ for (let i = 0; i < 5; i++) {
 }
 ```
 
-### While loop
+## While loop
 
 ```js
 // while loop -> Loop that doesn't require a counter
@@ -135,9 +135,9 @@ while (dice !== 6) {
 }
 ```
 
-### Loop Control Statments
+## Loop Control Statments
 
-#### Continue
+### Continue
 
 ```js
 // Continue -> When loop gets Continue the current itreation
@@ -151,7 +151,7 @@ for (let index = 0; index < chandraPrakash.length; index++) {
               Student*/
 ```
 
-#### Break
+### Break
 
 ```js
 // Break -> When loop gets Break the whole is breaked

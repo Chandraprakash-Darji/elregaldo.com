@@ -261,14 +261,14 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
                     </span>
                   )}
                 </p>
-                <span class="font-mono text-xs text-muted-foreground/70">
+                <span class="font-mono text-xs text-muted-foreground">
                   {tenure(r)}
                 </span>
               </div>
               <p class="text-sm text-muted-foreground">
                 {r.title} · {r.type}
               </p>
-              <p class="mt-0.5 font-mono text-xs text-muted-foreground/70">
+              <p class="mt-0.5 font-mono text-xs text-muted-foreground">
                 {formatMonth(r.start)} –{' '}
                 {r.end ? formatMonth(r.end) : 'present'}
               </p>
@@ -304,7 +304,7 @@ const ext = { target: '_blank', rel: 'noopener noreferrer' };
               <span class="min-w-0 truncate text-foreground">
                 {p.data.title}
               </span>
-              <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground/60">
+              <span class="ml-auto shrink-0 font-mono text-xs text-muted-foreground">
                 {formatPostDate(p.data.publishedAt)}
               </span>
             </a>
