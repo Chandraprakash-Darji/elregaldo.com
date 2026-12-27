@@ -1,5 +1,9 @@
 export const links = [
   {
+    name: 'now',
+    href: '/now',
+  },
+  {
     name: 'uses',
     href: '/uses',
   },

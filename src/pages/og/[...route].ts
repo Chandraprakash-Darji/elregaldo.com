@@ -28,6 +28,10 @@ const pages: Record<string, { title: string; description?: string }> = {
     description:
       'Software systems designer. Architecture, DevOps & distributed systems.',
   },
+  now: {
+    title: 'Now',
+    description: "what i'm working on right now.",
+  },
   uses: {
     title: 'Uses',
     description: 'the terminal, tmux and prompt configs i work in. copy-ready.',
