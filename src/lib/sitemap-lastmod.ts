@@ -44,6 +44,7 @@ function datePages(root: string, dates: Map<string, string>): void {
   const pages: [string, string][] = [
     ['src/pages/index.astro', '/'],
     ['src/pages/about.astro', '/about'],
+    ['src/pages/now.astro', '/now'],
     ['src/pages/contact.astro', '/contact'],
     ['src/pages/sponsor.astro', '/sponsor'],
     ['src/pages/frames.astro', '/frames'],
