@@ -127,10 +127,11 @@ classes are present.
   (`.logo-bright`). `logoFor()` maps free-form stack labels to a logo.
 - `ProjectRows.astro` — project rows with overlapping stack logos. A project's
   optional `cover` screenshot shows atop its case study.
-- `HeroSky.astro` / `FooterScene.astro` — seeded pixel scenes
-  (`src/lib/pixel-art.ts`), crisp SVG rects, colors from CSS variables per
+- `HeroSky.astro` / `FooterScene.astro` — seeded pixel scenes, drawn in
+  `src/lib/pixel-scenes.ts`: crisp SVG rects, colors from CSS variables per
   theme. Twinkling stars, drifting clouds, a flickering campfire, water
   shimmer and a shooting star at night; all motion stops under reduced motion.
+  `scripts/scene.ts` saves either scene as a PNG at any size.
 - Navbar — sticky, `background/75` with backdrop blur.
 - Command bar — rounded `popover` dialog over a blurred backdrop, rounded
   result rows, a key-hint footer.
@@ -177,7 +178,7 @@ classes are present.
 | Prose, blockquote/hr, anchors, code, kbd | `src/styles/prosemirror.css` |
 | Fonts, keyframes, animations, dark `class` mode | `tailwind.config.ts` |
 | Dark default, pre-paint theme script, font links | `src/layouts/BaseLayout.astro` |
-| Pixel artwork | `src/components/hero/HeroSky.astro`, `src/components/FooterScene.astro`, `src/lib/pixel-art.ts` |
+| Pixel artwork | `src/components/hero/HeroSky.astro`, `src/components/FooterScene.astro`, `src/lib/pixel-scenes.ts` |
 | Brand logos | `src/constant/logos.ts`, `Logo.astro`, `LogoChip.astro` |
 | MDX overrides (`pre`, links) | `Pre.astro` / `CustomLink.astro` |
 | Code highlighting theme | Shiki `github-light` / `github-dark` in `astro.config.mjs` |
