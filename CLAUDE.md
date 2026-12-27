@@ -19,7 +19,7 @@ bun run test         # vitest (not `bun test`, which is Bun's own runner)
 
 ## Architecture
 
-Astro SSG site deployed on Cloudflare Workers. There is no UI framework: every component is an `.astro` file rendered at build time, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
+Astro site deployed on Cloudflare Workers. Pages are prerendered at build time, except the home page and a few endpoints that set `prerender = false` and render on each request. There is no UI framework: every component is an `.astro` file, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
 
 ### Content layer
 
