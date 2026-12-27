@@ -28,7 +28,7 @@ The notes live in this repo now; edit them in `src/content/javascript/` and the 
 
 ## Stack
 
-- [Astro 6](https://astro.build), statically generated, deployed on Cloudflare Workers
+- [Astro](https://astro.build), statically generated, deployed on Cloudflare Workers
 - Astro components with small plain scripts for interactivity, Tailwind for styling
 - MDX with Shiki, `remark-gfm` and heading anchors
 - Umami analytics, RSS, sitemap and generated OG images
@@ -41,7 +41,7 @@ Requires [Bun](https://bun.sh).
 bun install
 bun run dev        # http://localhost:4321
 bun run build      # production build
-bun test           # vitest
+bun run test       # vitest
 bun run lint       # astro check + oxlint
 bun run typecheck
 ```

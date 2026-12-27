@@ -9,19 +9,19 @@ bun run dev          # Astro dev server with HMR
 bun run build        # Production build (Cloudflare adapter)
 bun run deploy       # Build, then wrangler deploy
 bun run preview      # Preview production build locally
-bun run typecheck    # tsc --noEmit
+bun run typecheck    # tsgo --noEmit
 bun run lint         # astro check + oxlint
 bun run lint:fix     # oxlint --fix + oxfmt
-bun run format       # oxfmt
-bun run format:check # oxfmt --check
-bun test             # vitest
+bun run format       # oxfmt --check (only checks)
+bun run format:fix   # oxfmt (writes)
+bun run test         # vitest (not `bun test`, which is Bun's own runner)
 ```
 
 ## Architecture
 
-Astro 6 SSG site deployed on Cloudflare Workers. There is no UI framework: every component is an `.astro` file rendered at build time, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
+Astro site deployed on Cloudflare Workers. Pages are prerendered at build time, except the home page and a few endpoints that set `prerender = false` and render on each request. There is no UI framework: every component is an `.astro` file, and interactive pieces add a plain `<script>` (bundled by Astro) with vanilla DOM code. The layout uses `<ClientRouter />`, so scripts that touch page elements run on `astro:page-load` (and bind once per element), while window-level listeners are registered once per session and look up the current page's elements when they fire.
 
-### Content layer (Astro 6)
+### Content layer
 
 Content collections are defined in `src/content.config.ts` using the content layer API — `glob` loaders for `blog`, `projects` and `javascript`. Posts live in `src/content/blog/*.mdx`.
 
@@ -41,7 +41,8 @@ Astro (.astro)       → layout shell, pages, nav/footer, everything else
   interactive (.astro + <script>):
                        CommandBar (⌘K search, every page), PostHeader, TableOfContents,
                        ReadingProgress, FramesLightbox, learn/Playground
-  MDX override:        Pre (code blocks), CustomLink (links, via UnstyledLink)
+  MDX override:        Pre (code blocks), CustomLink (links, via UnstyledLink),
+                       MdxImage (images)
   Icons:               Icon.astro + icons.ts (SVG data for the lucide/tabler/brand icons in use)
 ```
 
@@ -65,7 +66,7 @@ Blog post assets follow the pattern `/public/writing/{slug}/...`. Each post's SV
 
 ### MDX processing
 
-`astro.config.mjs` configures: `remark-gfm` (tables, strikethrough), `rehype-slug` + `rehype-autolink-headings` (heading IDs and anchors), and Shiki with `poimandres` theme for syntax highlighting. The `<Content />` component is rendered with custom overrides: `{ pre: Pre, a: CustomLink }`.
+`astro.config.mjs` configures: `remark-gfm` (tables, strikethrough), `rehype-slug` + `rehype-autolink-headings` (heading IDs and anchors), and Shiki with the `github-light` and `github-dark` themes for syntax highlighting. The `<Content />` component is rendered with custom overrides: `{ pre: Pre, a: CustomLink, img: MdxImage }`.
 
 ### Integrations
 
