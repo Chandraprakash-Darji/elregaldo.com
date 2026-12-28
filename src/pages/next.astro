@@ -1,0 +1,394 @@
+---
+// Preview of the redesigned home page. Not indexed and not in the sitemap.
+export const prerender = false;
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { experience, formatMonth, tenure } from '../constant/experience';
+import { sentenceCase } from '../lib/sentence-case';
+import { formatPostDate } from '../lib/utils';
+import '../styles/haldi.css';
+
+const slug = (id: string) => id.replace(/\.mdx$/, '');
+const commons = 'https://commons.wikimedia.org/wiki/File:';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.published !== false)
+  .toSorted((a, b) => Number(b.data.featured) - Number(a.data.featured))
+  .map((p) => {
+    // Titles read "name, what it is". wakebird has only a name.
+    const [name, ...rest] = p.data.title.split(', ');
+    return {
+      slug: slug(p.id),
+      name: sentenceCase(name),
+      line: sentenceCase(rest.join(', ') || p.data.description.split('. ')[0]),
+      video: p.data.video,
+    };
+  });
+
+const posts = (await getCollection('blog'))
+  .filter((p) => p.data.published !== false)
+  .toSorted((a, b) =>
+    (b.data.publishedAt ?? '').localeCompare(a.data.publishedAt ?? ''),
+  )
+  .slice(0, 5);
+
+// Every figure is from the linked post.
+const lighter = [
+  {
+    what: 'Monthly bill for a client’s message queue',
+    before: '$1,000 with Kafka',
+    after: '$180',
+    post: 'stop-reaching-for-kafka',
+  },
+  {
+    what: 'Python code in the CRM backend',
+    before: '167,894 lines',
+    after: 'None',
+    post: '76-prs-37-days-no-python-left',
+  },
+  {
+    what: 'SQL queries to load CRM notifications',
+    before: 'About 300',
+    after: '4',
+    post: '347-ms-to-3-ms',
+  },
+  {
+    what: 'TypeScript errors in the CRM',
+    before: 'About 3,500',
+    after: 'None',
+    post: '1006-commits-in-100-days-90-percent-agents',
+  },
+];
+
+// The timeline is to scale: one unit per month since the first role began.
+const now = new Date();
+const FIRST_YEAR = Math.min(...experience.map((r) => r.start[0]));
+const month = ([y, m]: [number, number]) => (y - FIRST_YEAR) * 12 + m - 1;
+const months = month([now.getFullYear(), now.getMonth() + 1]) + 1;
+const years = Array.from(
+  { length: now.getFullYear() - FIRST_YEAR + 1 },
+  (_, i) => FIRST_YEAR + i,
+);
+// A year is labeled once it takes a tenth of the scale, so the newest label never runs off a phone.
+const labels = years.filter(
+  (y) => months - (y - FIRST_YEAR) * 12 >= months / 10,
+);
+const pct = (n: number) => `${((n / months) * 100).toFixed(2)}%`;
+const roles = experience
+  .toSorted((a, b) => month(a.start) - month(b.start))
+  .map((r) => {
+    const from = month(r.start);
+    const to = r.end ? month(r.end) + 1 : months;
+    return { ...r, left: pct(from), width: pct(to - from) };
+  });
+
+const merged = __BUILD__.contributions;
+---
+
+<BaseLayout
+  title="Chandraprakash Darji, TypeScript and backend developer in India"
+  description="Chandraprakash Darji, software engineer in India. Backends that hold under load."
+  ogImage="home"
+  skin="haldi"
+  noindex
+  wideLayout
+>
+  <section class="hero">
+    <div class="cart" aria-hidden="true">
+      <i class="cloth"></i>
+      <i class="key"></i>
+    </div>
+    <div class="hero-copy">
+      <h1>Backends that hold under load</h1>
+      <p>
+        I’m Chandra, a software engineer in India. I pick tools that fit the
+        actual scale.
+      </p>
+      <div class="actions">
+        <a
+          class="btn"
+          href="#work"
+          data-umami-event="hero-link"
+          data-umami-event-name="work"
+        >
+          See what I built
+        </a>
+        <a
+          class="btn quiet"
+          href="mailto:me@elregaldo.com"
+          data-umami-event="hero-link"
+          data-umami-event-name="email"
+        >
+          me@elregaldo.com
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="race" data-race>
+    <div class="wrap">
+      <div class="race-copy">
+        <h2>One CRM, 20 requests, two backends</h2>
+        <p>
+          The button replays 20 requests, one after another, at each backend’s
+          median time. In September, 95% of requests finished within 1,134 ms.
+          In November, 95% finished within 69 ms.{' '}
+          <a href="/writing/347-ms-to-3-ms">Read how we made the CRM faster</a>.
+        </p>
+        <button class="btn" type="button" data-run>
+          Send 20 requests
+        </button>
+      </div>
+      <div class="lanes">
+        <div class="lane" data-lane="347">
+          <p class="figure">347 ms</p>
+          <div class="track">
+            <i></i>
+          </div>
+          <p class="note">
+            Python backend, September.{' '}
+            <span data-out>Median time per request.</span>
+          </p>
+        </div>
+        <div class="lane" data-lane="3.4">
+          <p class="figure">3.4 ms</p>
+          <div class="track">
+            <i></i>
+          </div>
+          <p class="note">
+            Brick backend, November.{' '}
+            <span data-out>Median time per request.</span>
+          </p>
+        </div>
+      </div>
+      <p class="sr-only" role="status" data-status></p>
+    </div>
+  </section>
+
+  <section class="work wrap" id="work">
+    <h2>What I built</h2>
+    <ul>
+      {projects.map((p, i) => (
+        <li>
+          {p.video && i === 0 && (
+            <video
+              controls
+              muted
+              playsinline
+              preload="none"
+              poster={`/projects/${p.slug}/launch.avif`}
+              src={`/projects/${p.slug}.mp4`}
+              aria-label={`${p.name} launch video`}
+            />
+          )}
+          <a
+            href={`/projects/${p.slug}`}
+            data-umami-event="project-open"
+            data-umami-event-slug={p.slug}
+          >
+            {p.video && i > 0 && (
+              <img
+                src={`/projects/${p.slug}/launch.avif`}
+                alt=""
+                width="640"
+                height="360"
+                loading="lazy"
+              />
+            )}
+            <div>
+              <h3>{p.name}</h3>
+              <p>{p.line}</p>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="lighter wrap">
+    <div class="madhukar" aria-hidden="true"></div>
+    <div>
+      <h2>What I cut</h2>
+      <ul>
+        {lighter.map((l) => (
+          <li>
+            <a href={`/writing/${l.post}`}>
+              <span class="what">{l.what}</span>
+              <span class="before">{l.before}</span>
+              <span class="after">
+                <span class="sr-only">now </span>
+                {l.after}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="hours">
+    <div class="wrap">
+      <h2>Where I have worked</h2>
+      <ol>
+        {roles.map((r) => (
+          <li>
+            <a
+              href={r.href}
+              {...ext}
+              data-umami-event="experience-click"
+              data-umami-event-name={r.company}
+            >
+              <span class="role">
+                <b>{r.company}</b>
+                {sentenceCase(r.title)}, {r.type}
+                {r.note && `, ${r.note}`}
+              </span>
+              <span class="rail" aria-hidden="true">
+                <i style={`left:${r.left};width:${r.width}`} />
+              </span>
+              <span class="span">
+                {tenure(r, now)}
+                <small>
+                  {sentenceCase(formatMonth(r.start))} to{' '}
+                  {r.end ? sentenceCase(formatMonth(r.end)) : 'now'}
+                </small>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div class="years" aria-hidden="true">
+        <div>
+          {labels.map((y) => (
+            <span style={`left:${pct((y - FIRST_YEAR) * 12)}`}>{y}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {merged.length > 0 && (
+    <section class="fixes wrap">
+      <h2>Fixes in other people’s code</h2>
+      <ul>
+        {merged.map((r) => (
+          <li>
+            <a
+              href={r.url}
+              {...ext}
+              data-umami-event="contribution-click"
+              data-umami-event-name={r.url}
+            >
+              <b>{sentenceCase(r.repo.split('/')[1])}</b>
+              <span>{sentenceCase(r.title)}</span>
+              <span class="count">
+                {r.merged} merged{' '}
+                {r.merged === 1 ? 'pull request' : 'pull requests'}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="writing wrap">
+    <h2>What I wrote recently</h2>
+    <ul>
+      {posts.map((p) => (
+        <li>
+          <a
+            href={`/writing/${slug(p.id)}`}
+            data-umami-event="card-click"
+            data-umami-event-slug={slug(p.id)}
+          >
+            <h3>{sentenceCase(p.data.title)}</h3>
+            <time datetime={p.data.publishedAt}>
+              {formatPostDate(p.data.publishedAt)}
+            </time>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="more">
+      <a href="/writing">Read all posts</a>
+      <a href="/agents">Copy my agent setup files</a>
+      <a href="/learn/javascript">Learn JavaScript in 28 free chapters</a>
+    </p>
+  </section>
+
+  <p slot="footer">
+    The paintings are{' '}
+    <a
+      href={`${commons}A_two-tiered_carriage_drawn_by_four_elephants.jpg`}
+      {...ext}
+    >
+      A Two-Tiered Carriage Drawn by Four Elephants
+    </a>{' '}
+    by Mazhar Ali Khan,{' '}
+    <a
+      href={`${commons}The_Royal_Elephant_Madhukar_by_Hashim,_Mughal.jpg`}
+      {...ext}
+    >
+      The Royal Elephant Madhukar
+    </a>{' '}
+    by Hashim, and{' '}
+    <a href={`${commons}The_ghats_at_Hardwar,_1814.jpg`} {...ext}>
+      The Ghats at Hardwar
+    </a>{' '}
+    by Seeta Ram. All three are in the public domain. I recolored them for this
+    page.
+  </p>
+</BaseLayout>
+
+<script>
+  const N = 20;
+  const seconds = (ms: number) =>
+    ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;
+
+  document.addEventListener('astro:page-load', () => {
+    const race = document.querySelector<HTMLElement>('[data-race]');
+    const run = race?.querySelector<HTMLButtonElement>('[data-run]');
+    if (!race || !run || run.dataset.bound) return;
+    run.dataset.bound = 'true';
+    const status = race.querySelector<HTMLElement>('[data-status]')!;
+    const lanes = [...race.querySelectorAll<HTMLElement>('[data-lane]')].map(
+      (el) => ({
+        each: Number(el.dataset.lane),
+        bar: el.querySelector<HTMLElement>('.track i')!,
+        out: el.querySelector<HTMLElement>('[data-out]')!,
+      }),
+    );
+    const longest = Math.max(...lanes.map((l) => l.each)) * N;
+
+    run.addEventListener('click', () => {
+      run.disabled = true;
+      status.textContent = '';
+      const w = window as Window & {
+        umami?: { track: (event: string) => void };
+      };
+      w.umami?.track('race-run');
+      const start = performance.now();
+      const frame = (t: number) => {
+        const elapsed = Math.max(0, t - start);
+        for (const l of lanes) {
+          const done = Math.min(N, Math.floor(elapsed / l.each));
+          l.bar.style.transform = `scaleX(${done / N})`;
+          l.out.textContent =
+            done === N
+              ? `All ${N} answered in ${seconds(l.each * N)}`
+              : `${done} of ${N} answered`;
+        }
+        if (elapsed < longest && race.isConnected)
+          return requestAnimationFrame(frame);
+        run.disabled = false;
+        run.textContent = 'Send 20 requests again';
+        status.textContent = lanes
+          .map((l) => `${l.each} ms median: ${l.out.textContent}`)
+          .join('. ');
+      };
+      requestAnimationFrame(frame);
+    });
+  });
+</script>

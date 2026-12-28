@@ -96,6 +96,16 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
     },
+    // Display face of the haldi skin (/next).
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Anek Latin',
+      cssVariable: '--font-anek',
+      weights: ['100 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
   ],
 
   integrations: [
@@ -106,7 +116,7 @@ export default defineConfig({
       },
     }),
     sitemap({
-      filter: (page) => !page.endsWith('.md'),
+      filter: (page) => !page.endsWith('.md') && !page.endsWith('/next'),
       serialize(item) {
         return applyLastmod(item, lastmodByPath);
       },
