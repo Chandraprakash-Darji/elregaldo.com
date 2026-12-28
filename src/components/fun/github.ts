@@ -1,3 +1,5 @@
+import type { Contribution } from '../../constant/contributions';
+
 // Latest public push on GitHub, read once per build. Push events carry only the head sha, so one more call reads its message.
 type PushEvent = {
   type: string;
@@ -42,6 +44,63 @@ async function load(): Promise<Shipped | null> {
 }
 
 export const lastShipped = load;
+
+export type SearchedPr = {
+  number: number;
+  title: string;
+  html_url: string;
+  repository_url: string;
+  closed_at: string;
+};
+export type ContributionRow = {
+  repo: string;
+  merged: number;
+  title: string;
+  url: string;
+};
+
+/** One row per listed repo that has a merged PR, most merged first. */
+export function contributionRows(
+  list: Contribution[],
+  prs: SearchedPr[],
+): ContributionRow[] {
+  return list
+    .flatMap(({ repo, highlight }) => {
+      const merged = prs
+        .filter((pr) =>
+          pr.repository_url
+            .toLowerCase()
+            .endsWith(`/repos/${repo}`.toLowerCase()),
+        )
+        .toSorted((a, b) => b.closed_at.localeCompare(a.closed_at));
+      const shown = merged.find((pr) => pr.number === highlight) ?? merged[0];
+      if (!shown) return [];
+      // "fix(restore): keep rows" reads as "keep rows".
+      const title = shown.title.replace(/^[a-z]+(\([^)]*\))?!?: /, '');
+      return [{ repo, merged: merged.length, title, url: shown.html_url }];
+    })
+    .toSorted((a, b) => b.merged - a.merged);
+}
+
+/** Merged PRs in the listed repos, read once per build. Empty when GitHub does not answer. */
+export async function loadContributions(
+  list: Contribution[],
+): Promise<ContributionRow[]> {
+  const q = [
+    'is:pr is:merged author:Chandraprakash-Darji',
+    ...list.map((c) => `repo:${c.repo}`),
+  ].join(' ');
+  try {
+    const res = await gh(
+      `/search/issues?per_page=100&q=${encodeURIComponent(q)}`,
+    );
+    if (res.ok) return contributionRows(list, (await res.json()).items);
+    console.warn(`open source section left out: GitHub said ${res.status}`);
+  } catch (error) {
+    console.warn('open source section left out:', error);
+  }
+  return [];
+}
 
 type Repo = { stars: number };
 const stars = new Map<string, Promise<Repo | null>>();
