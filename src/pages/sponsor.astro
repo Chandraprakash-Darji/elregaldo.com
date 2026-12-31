@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Contributions from '../components/Contributions.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ProjectRows from '../components/ProjectRows.astro';
 import SponsorCards from '../components/SponsorCards.astro';
@@ -55,5 +56,7 @@ import { SPONSOR_URL, tiers } from '../constant/sponsors';
       <h2 class="mb-3 text-base font-medium md:text-base">what it pays for</h2>
       <ProjectRows />
     </section>
+
+    <Contributions />
   </div>
 </BaseLayout>

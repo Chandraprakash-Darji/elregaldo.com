@@ -1,0 +1,704 @@
+---
+// Landing page concept for a company that does not exist. It shares the haldi skin with /next and has its own shell.
+import { Font } from 'astro:assets';
+import { siteConfig } from '../../site.config';
+import '../../styles/haldi.css';
+
+const title = 'Gajgaadi, a landing page concept for a job queue service';
+const description =
+  'A landing page design for an invented company, printed from Indian paintings in three colors.';
+const canonical = `${siteConfig.url}/templates/gajgaadi`;
+const image = `${siteConfig.url}/templates/gajgaadi.webp`;
+const commons = 'https://commons.wikimedia.org/wiki/File:';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+
+const throughput = [
+  34, 41, 38, 52, 47, 60, 58, 71, 66, 80, 74, 62, 69, 83, 91, 86, 78, 95, 88,
+  76, 82, 70, 64, 73, 79, 68, 57, 61, 54, 49,
+];
+const busiest = Math.max(...throughput);
+const queues = [
+  { name: 'send-email', fill: 72, jobs: '1,440', failed: 0 },
+  { name: 'resize-image', fill: 48, jobs: '960', failed: 2 },
+  { name: 'sync-orders', fill: 31, jobs: '620', failed: 0 },
+  { name: 'build-report', fill: 12, jobs: '240', failed: 1 },
+];
+// Two weeks of weekday runs: done, failed, or not due yet.
+const runs = [
+  'on',
+  'on',
+  'on',
+  'failed',
+  'on',
+  '',
+  '',
+  'on',
+  'on',
+  'on',
+  '',
+  '',
+  '',
+  '',
+];
+const lighter = [
+  { what: 'Servers that only run jobs', before: '6 to patch', after: 'None' },
+  {
+    what: 'Places to look when a job fails',
+    before: '4 dashboards',
+    after: '1',
+  },
+  { what: 'Retry code you maintain', before: '380 lines', after: 'None' },
+  { what: 'Time to add a queue', before: '2 days', after: '5 min' },
+];
+// Milliseconds since the job arrived. The rails are to scale.
+const TRIP = 200;
+const steps = [
+  {
+    name: 'Received',
+    what: 'Your app sends the job',
+    from: 0,
+    to: 12,
+    note: 'Saved to disk',
+  },
+  {
+    name: 'Waiting',
+    what: 'Two jobs are ahead',
+    from: 12,
+    to: 56,
+    note: 'Position 3',
+  },
+  {
+    name: 'Failed',
+    what: 'The email server timed out',
+    from: 56,
+    to: 116,
+    note: 'Attempt 1',
+    failed: true,
+  },
+  {
+    name: 'Sent',
+    what: 'The retry worked',
+    from: 132,
+    to: 200,
+    note: 'Attempt 2',
+  },
+];
+const plans = [
+  { name: 'Cart', what: '10,000 jobs a month for one project', price: 'Free' },
+  {
+    name: 'Caravan',
+    what: '1 million jobs a month for the whole team',
+    price: '$29 a month',
+  },
+  {
+    name: 'Procession',
+    what: '10 million jobs a month in your own region',
+    price: '$240 a month',
+  },
+];
+const guides = [
+  { title: 'Send your first job', time: '5 min' },
+  { title: 'Move from cron without missing a run', time: '12 min' },
+  { title: 'Stop a job from running twice', time: '8 min' },
+  { title: 'Choose how many jobs run at once', time: '6 min' },
+];
+const paintings = [
+  {
+    name: 'The cart',
+    by: 'Mazhar Ali Khan',
+    file: 'A_two-tiered_carriage_drawn_by_four_elephants.jpg',
+  },
+  {
+    name: 'The elephant',
+    by: 'Hashim',
+    file: 'The_Royal_Elephant_Madhukar_by_Hashim,_Mughal.jpg',
+  },
+  {
+    name: 'The river',
+    by: 'Seeta Ram',
+    file: 'The_ghats_at_Hardwar,_1814.jpg',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font
+      cssVariable="--font-geist"
+      preload={[{ subset: 'latin', style: 'normal' }]}
+    />
+    <Font
+      cssVariable="--font-anek"
+      preload={[{ subset: 'latin', style: 'normal' }]}
+    />
+  </head>
+  <body class="haldi">
+    <header class="top">
+      <a class="brand" href="#top">
+        Gajgaadi
+      </a>
+      <nav aria-label="Main">
+        <a href="#product">Product</a>
+        <a href="#trace">Traces</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#guides">Guides</a>
+      </nav>
+      <button class="btn quiet" type="button" data-theme>
+        Dark
+      </button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="cart" aria-hidden="true">
+          <i class="cloth"></i>
+          <i class="key"></i>
+        </div>
+        <div class="hero-copy">
+          <h1>Job queues that pull the load</h1>
+          <p>
+            Send Gajgaadi the slow work. It runs every job, retries the
+            failures, and shows you what happened.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#product">
+              See the product
+            </a>
+            <a class="btn quiet" href="#pricing">
+              See the prices
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="race" data-race>
+        <div class="wrap">
+          <div class="race-copy">
+            <h2>One batch, two queues</h2>
+            <p>
+              The first queue sends one email at a time. Gajgaadi sends all 20
+              at once and keeps them in order for each customer.
+            </p>
+            <button class="btn" type="button" data-run>
+              Send 20 emails
+            </button>
+          </div>
+          <div class="lanes">
+            <div data-total="9600" data-step="480">
+              <p class="figure">9.6 s</p>
+              <div class="track">
+                <i></i>
+              </div>
+              <p class="note">
+                One at a time. <span data-out>20 emails.</span>
+              </p>
+            </div>
+            <div data-total="500" data-step="500">
+              <p class="figure">0.5 s</p>
+              <div class="track">
+                <i></i>
+              </div>
+              <p class="note">
+                Gajgaadi. <span data-out>20 emails.</span>
+              </p>
+            </div>
+          </div>
+          <p class="hidden-text" role="status" data-status></p>
+        </div>
+      </section>
+
+      <section class="work wrap" id="product">
+        <h2>One place for slow work</h2>
+        <ul>
+          <li>
+            <div class="panel" aria-hidden="true">
+              <div class="row">
+                <b class="head">Queues</b>
+                <span>Last hour</span>
+              </div>
+              <div class="chart">
+                {throughput.map((h) => (
+                  <i
+                    class:list={{ hot: h === busiest }}
+                    style={`height:${h}%`}
+                  />
+                ))}
+              </div>
+              {queues.map((q) => (
+                <div class="queue">
+                  <span>{q.name}</span>
+                  <span class="bar">
+                    <i style={`width:${q.fill}%`} />
+                  </span>
+                  <span>{q.jobs} jobs</span>
+                  <span>{q.failed} failed</span>
+                </div>
+              ))}
+            </div>
+            <div>
+              <h3>Queues</h3>
+              <p>See what is waiting, running, and stuck</p>
+            </div>
+          </li>
+          <li>
+            <div>
+              <div class="panel" aria-hidden="true">
+                <b class="head">Retries</b>
+                <div class="mini">
+                  <div class="row">
+                    <span>Attempt 1</span>
+                    <span>Timed out</span>
+                  </div>
+                  <div class="row">
+                    <span>Attempt 2</span>
+                    <span>Timed out</span>
+                  </div>
+                  <div class="row">
+                    <span>Attempt 3</span>
+                    <span>Done</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h3>Retries</h3>
+                <p>Failed jobs run again with longer waits</p>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <div class="panel" aria-hidden="true">
+                <b class="head">Schedules</b>
+                <div class="week">
+                  {runs.map((r) => (
+                    <i class={r} />
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3>Schedules</h3>
+                <p>Weekday reports at 9:00, in any time zone</p>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div>
+              <div class="panel" aria-hidden="true">
+                <b class="head">Traces</b>
+                <div class="mini bars">
+                  <i style="width: 22%"></i>
+                  <i class="failed" style="width: 54%; margin-left: 22%"></i>
+                  <i style="width: 24%; margin-left: 76%"></i>
+                </div>
+              </div>
+              <div>
+                <h3>Traces</h3>
+                <p>Find the step that made a job slow</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="lighter wrap">
+        <div class="madhukar" aria-hidden="true"></div>
+        <div>
+          <h2>What you can put down</h2>
+          <ul>
+            {lighter.map((l) => (
+              <li>
+                <div>
+                  <span class="what">{l.what}</span>
+                  <span class="before">{l.before}</span>
+                  <span class="after">
+                    <span class="hidden-text">now </span>
+                    {l.after}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section class="hours" id="trace">
+        <div class="wrap">
+          <h2>Follow one job from start to finish</h2>
+          <ol>
+            {steps.map((s) => (
+              <li>
+                <div>
+                  <span class="role">
+                    <b>{s.name}</b>
+                    {s.what}
+                  </span>
+                  <span class="rail" aria-hidden="true">
+                    <i
+                      class:list={{ failed: s.failed }}
+                      style={`left:${(s.from / TRIP) * 100}%;width:${((s.to - s.from) / TRIP) * 100}%`}
+                    />
+                  </span>
+                  <span class="span">
+                    {s.to - s.from} ms<small>{s.note}</small>
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <div class="years" aria-hidden="true">
+            <div>
+              {[0, 50, 100, 150].map((ms) => (
+                <span style={`left:${(ms / TRIP) * 100}%`}>{ms} ms</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="fixes wrap" id="pricing">
+        <h2>Pay for the jobs you run</h2>
+        <ul>
+          {plans.map((p) => (
+            <li>
+              <div>
+                <b>{p.name}</b>
+                <span>{p.what}</span>
+                <span class="count">{p.price}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="writing wrap" id="guides">
+        <h2>Start with a guide</h2>
+        <ul>
+          {guides.map((g) => (
+            <li>
+              <div>
+                <h3>{g.title}</h3>
+                <span>{g.time}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </main>
+
+    <footer class="river">
+      <div class="wrap">
+        <div class="about">
+          <p class="name">Gajgaadi</p>
+          <p>Job queues for teams with more work than one server can pull.</p>
+        </div>
+        <nav aria-label="Footer">
+          <div>
+            <p class="title">Product</p>
+            <ul>
+              <li>
+                <a href="#product">Queues</a>
+              </li>
+              <li>
+                <a href="#trace">Traces</a>
+              </li>
+              <li>
+                <a href="#pricing">Pricing</a>
+              </li>
+              <li>
+                <a href="#guides">Guides</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p class="title">Paintings</p>
+            <ul>
+              {paintings.map((p) => (
+                <li>
+                  <a href={commons + p.file} {...ext}>
+                    {p.name}, {p.by}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p class="title">Design</p>
+            <ul>
+              <li>
+                <a href="/">Portfolio</a>
+              </li>
+              <li>
+                <a href={siteConfig.author.twitterUrl} {...ext}>
+                  X
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+        <div class="base">
+          <p>
+            Gajgaadi is a design concept, not a real company. The product, the
+            prices, and the figures are invented. The paintings are in the
+            public domain.
+          </p>
+        </div>
+      </div>
+      <div class="scene" aria-hidden="true"></div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  /* This page does not load the site's stylesheet, so it brings its own reset. */
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  ul,
+  ol {
+    list-style: none;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+  i {
+    font-style: normal;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 2rem;
+  }
+  body {
+    background: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-geist), sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>
+<style>
+  .top {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    max-width: 90rem;
+    height: 4.5rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .top nav {
+    display: flex;
+    gap: 2rem;
+    margin-left: auto;
+  }
+  .top nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .top :is(a, button):focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 4px;
+  }
+  .top .btn {
+    min-height: 2.5rem;
+    padding-inline: 1rem;
+  }
+  .brand {
+    font: 700 1.75rem/1 var(--display);
+  }
+  .haldi .hero {
+    height: max(calc(100svh - 4.5rem), calc(55.4vw - 1rem));
+  }
+  .hidden-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  /* Product panels print in the opposite ink. They are pictures of the product, so they are hidden from screen readers. */
+  .panel {
+    aspect-ratio: 16 / 9;
+    padding: 1.5rem 1.75rem;
+    background: hsl(var(--foreground));
+    color: hsl(var(--background));
+    font-variant-numeric: tabular-nums;
+  }
+  .work li:not(:first-child) .panel {
+    padding: 0.875rem 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .head {
+    font: 600 1.375rem/1.1 var(--display);
+  }
+  .row {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+  }
+  .chart {
+    display: flex;
+    gap: 5px;
+    align-items: end;
+    height: 42%;
+    margin-block: 1rem 0.875rem;
+    border-bottom: 2px solid;
+  }
+  .chart i {
+    flex: 1;
+    background: currentColor;
+  }
+  .queue {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr) 5rem 4.5rem;
+    gap: 1rem;
+    align-items: center;
+    padding-block: 0.3125rem;
+    font-size: 0.9375rem;
+  }
+  .queue span:nth-child(n + 3) {
+    text-align: right;
+  }
+  .bar {
+    height: 0.625rem;
+    border: 2px solid;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+  }
+  .mini {
+    display: grid;
+    gap: 0.4375rem;
+    margin-top: 0.625rem;
+  }
+  .bars i {
+    height: 0.75rem;
+    background: currentColor;
+  }
+  .week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    margin-top: 0.75rem;
+  }
+  .week i {
+    height: 1.375rem;
+    border: 2px solid;
+  }
+  .week .on {
+    background: currentColor;
+  }
+  .haldi :is(.bar i, .chart .hot, .failed) {
+    border-color: hsl(var(--cloth));
+    background: hsl(var(--cloth));
+  }
+
+  @media (max-width: 60rem) {
+    .haldi .hero {
+      height: calc(19rem + 72vw);
+    }
+  }
+  @media (max-width: 40rem) {
+    .top nav {
+      display: none;
+    }
+    .top .btn {
+      margin-left: auto;
+    }
+    .panel {
+      aspect-ratio: auto;
+      padding: 1rem;
+    }
+    .chart {
+      gap: 3px;
+      height: 6rem;
+    }
+    .queue {
+      grid-template-columns: minmax(0, 1fr) auto 4rem;
+      font-size: 0.8125rem;
+    }
+    .bar {
+      display: none;
+    }
+    .haldi .work li:not(:first-child) > :last-child {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.625rem;
+    }
+  }
+</style>
+
+<script>
+  const theme = document.querySelector<HTMLButtonElement>('[data-theme]')!;
+  theme.addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    theme.textContent = dark ? 'Light' : 'Dark';
+  });
+
+  const N = 20;
+  const race = document.querySelector<HTMLElement>('[data-race]')!;
+  const run = race.querySelector<HTMLButtonElement>('[data-run]')!;
+  const status = race.querySelector<HTMLElement>('[data-status]')!;
+  const lanes = [...race.querySelectorAll<HTMLElement>('[data-total]')].map(
+    (el) => ({
+      total: Number(el.dataset.total),
+      step: Number(el.dataset.step),
+      bar: el.querySelector<HTMLElement>('.track i')!,
+      out: el.querySelector<HTMLElement>('[data-out]')!,
+    }),
+  );
+  const longest = Math.max(...lanes.map((l) => l.total));
+
+  run.addEventListener('click', () => {
+    run.disabled = true;
+    status.textContent = '';
+    const start = performance.now();
+    const frame = (t: number) => {
+      const elapsed = Math.max(0, t - start);
+      for (const l of lanes) {
+        // Emails land once per step: one at a time in the first lane, all together in the second.
+        const landed = Math.min(
+          1,
+          (Math.floor(elapsed / l.step) * l.step) / l.total,
+        );
+        l.bar.style.transform = `scaleX(${landed})`;
+        l.out.textContent =
+          landed === 1
+            ? `All ${N} sent.`
+            : `${Math.round(landed * N)} of ${N} sent.`;
+      }
+      if (elapsed < longest) return requestAnimationFrame(frame);
+      run.disabled = false;
+      run.textContent = 'Send 20 again';
+      status.textContent = 'Both queues sent all 20 emails.';
+    };
+    requestAnimationFrame(frame);
+  });
+</script>

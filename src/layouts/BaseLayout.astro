@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import Navbar from '../components/Navbar.astro';
 import CommandBar from '../components/CommandBar.astro';
 import Footer from '../components/Footer.astro';
+import HaldiFooter from '../components/HaldiFooter.astro';
 import { siteConfig } from '../site.config';
 import '../styles/globals.css';
 import '../styles/prosemirror.css';
@@ -15,6 +16,8 @@ interface Props {
   wideLayout?: boolean;
   noindex?: boolean;
   schema?: Record<string, unknown>;
+  /** Opt-in look for one page: redefines the color tokens on <body> (haldi.css). */
+  skin?: 'haldi';
 }
 
 const {
@@ -24,6 +27,7 @@ const {
   wideLayout = false,
   noindex = false,
   schema,
+  skin,
 } = Astro.props;
 
 const imageUrl = `${siteConfig.url}/og/${ogImage ?? 'home'}.webp`;
@@ -152,6 +156,7 @@ const jsonLd = {
     <Font cssVariable="--font-caveat" />
     <Font cssVariable="--font-press-start" />
     <Font cssVariable="--font-noto-sans" />
+    {skin === 'haldi' && <Font cssVariable="--font-anek" preload />}
     <ClientRouter />
     <script is:inline>
       // The session recorder is 47 KB, so it waits until the page has loaded.
@@ -187,14 +192,25 @@ const jsonLd = {
     <meta name="twitter:description" content={description} />
     {imageUrl && <meta name="twitter:image" content={imageUrl} />}
   </head>
-  <body class="min-h-screen bg-background font-sans text-foreground antialiased">
-    <Navbar wide={wideLayout} />
+  <body
+    class:list={[
+      'min-h-screen bg-background font-sans text-foreground antialiased',
+      skin,
+    ]}
+  >
+    <Navbar wide={wideLayout} sentence={skin === 'haldi'} />
     <main>
       <slot />
     </main>
-    <Footer wide={wideLayout}>
-      <slot name="footer" />
-    </Footer>
+    {skin === 'haldi' ? (
+      <HaldiFooter>
+        <slot name="footer" />
+      </HaldiFooter>
+    ) : (
+      <Footer wide={wideLayout}>
+        <slot name="footer" />
+      </Footer>
+    )}
     <CommandBar />
   </body>
 </html>

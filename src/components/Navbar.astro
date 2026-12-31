@@ -1,14 +1,19 @@
 ---
+import { sentenceCase } from '../lib/sentence-case';
+
 interface Props {
   wide?: boolean;
+  /** Show the labels in sentence case. */
+  sentence?: boolean;
 }
-const { wide = false } = Astro.props;
+const { wide = false, sentence = false } = Astro.props;
+const label = (text: string) => (sentence ? sentenceCase(text) : text);
 
 const links = [
   { name: 'home', href: '/' },
   { name: 'projects', href: '/projects' },
   { name: 'writings', href: '/writing' },
-  { name: 'frames', href: '/frames' },
+  { name: 'sponsor', href: '/sponsor' },
   { name: 'about', href: '/about' },
 ];
 ---
@@ -43,7 +48,7 @@ const links = [
               class="font-mono text-xs text-muted-foreground hover:text-foreground transition-colors max-md:text-sm"
               onclick={`window.umami?.track('nav-click',{link:'${link.name}'})`}
             >
-              {link.name}
+              {label(link.name)}
             </a>
           </li>
         ))}
@@ -57,7 +62,7 @@ const links = [
         class="flex h-7 items-center gap-2 rounded-lg border border-border px-2 font-mono text-xs leading-none text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         aria-label="Search"
       >
-        search{' '}
+        {label('search')}{' '}
         <kbd class="hidden sm:inline-flex ml-0 w-auto px-1 leading-none">
           ⌘K
         </kbd>

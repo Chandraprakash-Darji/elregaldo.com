@@ -1,0 +1,60 @@
+---
+const rows = __BUILD__.contributions.map((row) => {
+  const [owner, name] = row.repo.split('/');
+  const q = `is:pr is:merged author:Chandraprakash-Darji`;
+  return {
+    ...row,
+    name,
+    avatar: `https://github.com/${owner}.png?size=80`,
+    all: `https://github.com/${row.repo}/pulls?q=${encodeURIComponent(q)}`,
+  };
+});
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+---
+
+{rows.length > 0 && (
+  <section>
+    <header class="mb-3 flex items-end gap-3">
+      <h2 class="text-base font-medium md:text-base">open source</h2>
+      <span class="hand-note">fixes in other people's code</span>
+    </header>
+    <ul class="flex flex-col">
+      {rows.map((r) => (
+        <li class="flex items-center gap-4 py-3">
+          <img
+            src={r.avatar}
+            alt=""
+            width="40"
+            height="40"
+            loading="lazy"
+            class="h-10 w-10 shrink-0 rounded-xl border border-border bg-white object-cover"
+          />
+          <div class="min-w-0 flex-1">
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="truncate font-medium">{r.name}</span>
+              <a
+                href={r.all}
+                {...ext}
+                aria-label={`${r.merged} merged pull requests in ${r.name}`}
+                class="shrink-0 font-mono text-xs text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4"
+                data-umami-event="contribution-click"
+                data-umami-event-name={r.repo}
+              >
+                {r.merged} merged
+              </a>
+            </div>
+            <a
+              href={r.url}
+              {...ext}
+              class="mt-0.5 line-clamp-2 text-sm text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4 sm:line-clamp-1"
+              data-umami-event="contribution-click"
+              data-umami-event-name={r.url}
+            >
+              {r.title}
+            </a>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

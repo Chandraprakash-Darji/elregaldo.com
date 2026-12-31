@@ -12,6 +12,7 @@ export async function GET() {
     { type: 'page', title: 'frames', href: '/frames' },
     { type: 'page', title: 'about', href: '/about' },
     { type: 'page', title: 'contact', href: '/contact' },
+    { type: 'page', title: 'now', href: '/now' },
     { type: 'page', title: 'uses', href: '/uses' },
     { type: 'page', title: 'agent setup kit', href: '/agents' },
     { type: 'page', title: 'components', href: '/components' },

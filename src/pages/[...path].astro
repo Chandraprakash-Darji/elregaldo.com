@@ -1,0 +1,5 @@
+---
+// A page, not an endpoint: Astro only swaps in 404.astro for an empty 404 from a page.
+export const prerender = false;
+return new Response(null, { status: 404 });
+---

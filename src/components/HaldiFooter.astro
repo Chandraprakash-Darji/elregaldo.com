@@ -1,0 +1,84 @@
+---
+// Footer of the haldi skin: links in the sky, a river scene printed along the bottom.
+import { social } from '../constant/social';
+import { links } from '../constant/footer-links';
+import LastShipped from './fun/LastShipped.astro';
+
+const explore = [
+  { name: 'Projects', href: '/projects' },
+  { name: 'Writings', href: '/writing' },
+  { name: 'Frames', href: '/frames' },
+  { name: 'About', href: '/about' },
+  { name: 'Sponsor', href: '/sponsor' },
+];
+const site = [
+  { name: 'Agent kit', href: '/agents' },
+  { name: 'JS Recap', href: '/learn/javascript' },
+  ...links.map((l) => ({
+    name: l.name[0].toUpperCase() + l.name.slice(1),
+    href: l.href,
+  })),
+  { name: 'RSS', href: '/rss.xml' },
+  {
+    name: 'Source code',
+    href: 'https://github.com/Chandraprakash-Darji/elregaldo.com',
+  },
+];
+const newTab = (href: string) =>
+  href.startsWith('http')
+    ? { target: '_blank', rel: 'noopener noreferrer' }
+    : {};
+const tracked = (items: { name: string; href: string }[]) =>
+  items.map((l) => ({ ...l, track: l.name.toLowerCase() }));
+const columns = [
+  { title: 'Explore', event: 'footer-link', items: tracked(explore) },
+  { title: 'More', event: 'footer-link', items: tracked(site) },
+  {
+    title: 'Contact',
+    event: 'social-click',
+    items: social.map((s) => ({
+      name: s.label,
+      href: s.url,
+      track: s.name.toLowerCase(),
+    })),
+  },
+];
+---
+
+<footer id="sec-contact" class="river">
+  <div class="wrap">
+    <div class="about">
+      <p class="name">Chandraprakash Darji</p>
+      <p>
+        I build backends and write about the decisions behind them. My DMs are
+        open.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      {columns.map((c) => (
+        <div>
+          <p class="title">{c.title}</p>
+          <ul>
+            {c.items.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  {...newTab(l.href)}
+                  data-umami-event={c.event}
+                  data-umami-event-name={l.track}
+                >
+                  {l.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+    <div class="base">
+      <LastShipped />
+      <slot />
+    </div>
+  </div>
+  <div class="scene" aria-hidden="true"></div>
+</footer>

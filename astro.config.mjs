@@ -10,7 +10,8 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import githubDarkTheme from 'shiki/themes/github-dark.mjs';
 
-import { lastShipped } from './src/components/fun/github';
+import { lastShipped, loadContributions } from './src/components/fun/github';
+import { contributions } from './src/constant/contributions';
 import { canonicalRedirectsIntegration } from './src/lib/canonical-redirects';
 import { applyLastmod, contentLastmod } from './src/lib/sitemap-lastmod';
 import { siteConfig } from './src/site.config';
@@ -21,8 +22,12 @@ const githubDark = JSON.parse(
 );
 
 const lastmodByPath = contentLastmod();
-// Footer proof lines are baked in here so on-demand pages (the homepage) show the build, not the request.
-const build = { shipped: await lastShipped() };
+// The footer's last push and the home page's merged PRs are baked in here so on-demand pages (the homepage) show the build, not the request.
+const [shipped, merged] = await Promise.all([
+  lastShipped(),
+  loadContributions(contributions),
+]);
+const build = { shipped, contributions: merged };
 
 export default defineConfig({
   site: siteConfig.url,
@@ -91,6 +96,16 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['sans-serif'],
     },
+    // Display face of the haldi skin (/next).
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Anek Latin',
+      cssVariable: '--font-anek',
+      weights: ['100 800'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
   ],
 
   integrations: [
@@ -101,7 +116,7 @@ export default defineConfig({
       },
     }),
     sitemap({
-      filter: (page) => !page.endsWith('.md'),
+      filter: (page) => !page.endsWith('.md') && !page.endsWith('/next'),
       serialize(item) {
         return applyLastmod(item, lastmodByPath);
       },

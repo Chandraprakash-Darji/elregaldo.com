@@ -4,8 +4,12 @@ import { getCollection } from 'astro:content';
 import { lessons } from '../../data/javascript-lessons';
 import { siteConfig } from '../../site.config';
 
-const blogPosts = await getCollection('blog');
-const projectPosts = await getCollection('projects');
+const blogPosts = (await getCollection('blog')).filter(
+  (p) => import.meta.env.DEV || p.data.published !== false,
+);
+const projectPosts = (await getCollection('projects')).filter(
+  (p) => import.meta.env.DEV || p.data.published !== false,
+);
 
 const signature = `— ${siteConfig.author.name}`;
 
@@ -27,6 +31,10 @@ const pages: Record<string, { title: string; description?: string }> = {
     title: 'About',
     description:
       'Software systems designer. Architecture, DevOps & distributed systems.',
+  },
+  now: {
+    title: 'Now',
+    description: "what i'm working on right now.",
   },
   uses: {
     title: 'Uses',

@@ -1,0 +1,46 @@
+import { expect, test } from 'vitest';
+import {
+  contributionRows,
+  type SearchedPr,
+} from '../src/components/fun/github';
+
+const pr = (repo: string, number: number, title: string): SearchedPr => ({
+  number,
+  title,
+  html_url: `https://github.com/${repo}/pull/${number}`,
+  repository_url: `https://api.github.com/repos/${repo}`,
+  closed_at: `2026-12-0${number}T00:00:00Z`,
+});
+
+test('lists repos with merged PRs, most merged first, without the commit prefix', () => {
+  const rows = contributionRows(
+    [{ repo: 'a/one' }, { repo: 'b/none' }, { repo: 'C/two', highlight: 1 }],
+    [
+      pr('a/one', 3, 'fix(db): keep rows'),
+      pr('c/two', 1, 'Command bar: paste'),
+      pr('c/two', 2, 'newer'),
+    ],
+  );
+  expect(rows).toEqual([
+    {
+      repo: 'C/two',
+      merged: 2,
+      title: 'Command bar: paste',
+      url: 'https://github.com/c/two/pull/1',
+    },
+    {
+      repo: 'a/one',
+      merged: 1,
+      title: 'keep rows',
+      url: 'https://github.com/a/one/pull/3',
+    },
+  ]);
+});
+
+test('shows the newest PR when the highlighted one is not merged', () => {
+  const rows = contributionRows(
+    [{ repo: 'a/one', highlight: 9 }],
+    [pr('a/one', 1, 'old'), pr('a/one', 2, 'new')],
+  );
+  expect(rows[0].title).toBe('new');
+});
