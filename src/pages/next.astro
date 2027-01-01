@@ -284,7 +284,7 @@ const merged = __BUILD__.contributions;
               <span>{sentenceCase(r.title)}</span>
               <span class="count">
                 {r.merged === 0
-                  ? r.label
+                  ? `${r.reports} ${r.label}`
                   : `${r.merged} merged ${r.merged === 1 ? 'pull request' : 'pull requests'}`}
               </span>
             </a>
