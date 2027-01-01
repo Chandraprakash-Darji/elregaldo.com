@@ -24,3 +24,22 @@ export const contributions: Contribution[] = [
     },
   },
 ];
+
+// Picked by hand for the sponsor page. The numbers are from each pull request.
+export const brickPrs = [
+  {
+    number: 384,
+    title: 'events deliver 200x faster',
+    text: 'a backlog of 3,000 events went from 60 to about 12,000 a second',
+  },
+  {
+    number: 382,
+    title: 'deep pages load 100x faster',
+    text: 'page 5,800 of a list sorted by time went from 22 ms to 0.2 ms',
+  },
+  {
+    number: 355,
+    title: 'better auth on one connection pool',
+    text: "brick's database with promises, so auth can join your transactions",
+  },
+];

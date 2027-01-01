@@ -4,6 +4,7 @@ import Contributions from '../components/Contributions.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ProjectRows from '../components/ProjectRows.astro';
 import SponsorCards from '../components/SponsorCards.astro';
+import { brickPrs } from '../constant/contributions';
 import { SPONSOR_URL, tiers } from '../constant/sponsors';
 ---
 
@@ -29,6 +30,49 @@ import { SPONSOR_URL, tiers } from '../constant/sponsors';
         sponsor on github
       </a>
     </PageHeader>
+
+    <Contributions />
+
+    <section>
+      <header class="mb-3 flex items-end gap-3">
+        <h2 class="text-base font-medium md:text-base">brick</h2>
+        <span class="hand-note">my own framework</span>
+      </header>
+      <ul class="-mx-3">
+        {brickPrs.map((pr) => (
+          <li>
+            <a
+              href={`https://github.com/get-brickkit/brick/pull/${pr.number}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-muted/50"
+              data-umami-event="contribution-click"
+              data-umami-event-name={`get-brickkit/brick#${pr.number}`}
+            >
+              <img
+                src="/experience/brick.webp"
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                class="h-10 w-10 shrink-0 rounded-xl border border-border bg-white object-cover"
+              />
+              <span class="min-w-0 flex-1">
+                <span class="flex items-baseline justify-between gap-3">
+                  <span class="truncate font-medium">{pr.title}</span>
+                  <span class="shrink-0 font-mono text-xs text-muted-foreground">
+                    #{pr.number}
+                  </span>
+                </span>
+                <span class="mt-0.5 line-clamp-2 text-sm text-muted-foreground sm:line-clamp-1">
+                  {pr.text}
+                </span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
 
     <section>
       <h2 class="mb-3 text-base font-medium md:text-base">sponsors</h2>
@@ -56,7 +100,5 @@ import { SPONSOR_URL, tiers } from '../constant/sponsors';
       <h2 class="mb-3 text-base font-medium md:text-base">what it pays for</h2>
       <ProjectRows />
     </section>
-
-    <Contributions />
   </div>
 </BaseLayout>
