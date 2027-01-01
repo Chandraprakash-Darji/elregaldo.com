@@ -163,6 +163,7 @@ const jsonLd = {
       addEventListener(
         'load',
         () => {
+          if (!location.hostname.endsWith('elregaldo.com')) return;
           const recorder = document.createElement('script');
           recorder.src = 'https://unami.rega.run/recorder.js';
           recorder.dataset.websiteId = '20fc61c2-6c23-40a3-9a46-5c215e1ca9f0';

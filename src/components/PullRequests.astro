@@ -29,6 +29,8 @@ const filters = {
             autocomplete="off"
             data-group={group}
             data-value={value}
+            data-umami-event="pr-filter"
+            data-umami-event-name={value || `all ${group}s`}
             aria-pressed={value === '' ? 'true' : 'false'}
             class="h-8 rounded-full border border-border px-3 text-xs text-muted-foreground transition-colors enabled:hover:text-foreground disabled:opacity-40 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background enabled:aria-pressed:hover:text-background"
           >
