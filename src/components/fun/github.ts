@@ -22,7 +22,8 @@ export type ContributionRow = {
   repo: string;
   /** 0 for a repo listed only for a PR that fixes what I reported. */
   merged: number;
-  /** Set when `merged` is 0. */
+  /** Set when `merged` is 0: how many PRs fix what I reported, and "reported" when one of them does not name me. */
+  reports?: number;
   label?: ReportLabel;
   title: string;
   /** My pull requests and issues in the repo, or the PR that fixes what I reported. */
@@ -104,15 +105,16 @@ export function contributionRows(
         .toSorted((a, b) => b.closed_at.localeCompare(a.closed_at));
       const shown = merged.find((pr) => pr.number === highlight) ?? merged[0];
       if (!shown)
-        return (credited ?? [])
-          .slice(0, 1)
-          .map(({ title, url, label = 'credited' }) => ({
-            repo,
-            merged: 0,
-            label,
-            title,
-            url,
-          }));
+        return (credited ?? []).slice(0, 1).map(({ title, url }) => ({
+          repo,
+          merged: 0,
+          reports: credited!.length,
+          label: credited!.some((pr) => pr.label)
+            ? ('reported' as const)
+            : ('credited' as const),
+          title,
+          url,
+        }));
       const title = plainTitle(shown.title);
       // GitHub's issues page lists pull requests too when the search has no `is:`.
       const url = `https://github.com/${repo}/issues?q=author%3AChandraprakash-Darji`;

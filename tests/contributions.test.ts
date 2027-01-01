@@ -49,14 +49,18 @@ test('lists a repo that only credits me last, until I have a merged PR there', (
   expect(contributionRows(list, [one])[1]).toEqual({
     repo: 'd/hex',
     merged: 0,
+    reports: 1,
     label: 'credited',
     title: credited.title,
     url: credited.url,
   });
   const reported = { ...credited, label: 'reported' as const };
   expect(
-    contributionRows([{ repo: 'd/hex', credited: [reported] }], [])[0].label,
-  ).toBe('reported');
+    contributionRows(
+      [{ repo: 'd/hex', credited: [credited, reported] }],
+      [],
+    )[0],
+  ).toMatchObject({ reports: 2, label: 'reported' });
   const rows = contributionRows(list, [one, pr('d/hex', 2, 'mine too')]);
   expect(rows.find((r) => r.repo === 'd/hex')).toMatchObject({
     merged: 1,
