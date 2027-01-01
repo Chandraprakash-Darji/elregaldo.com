@@ -73,6 +73,13 @@ export const contributions: Contribution[] = [
         mergedAt: '2027-01-01',
         label: 'reported',
       },
+      {
+        title: 'reported slow file checks when unpacking, now up to 43% faster',
+        url: 'https://github.com/anomalyco/rune/pull/14003',
+        type: 'performance',
+        mergedAt: '2027-01-01',
+        label: 'reported',
+      },
     ],
   },
 ];
