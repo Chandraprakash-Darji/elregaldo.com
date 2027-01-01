@@ -39,6 +39,13 @@ export const contributions: Contribution[] = [
         type: 'performance',
         mergedAt: '2027-01-01',
       },
+      {
+        title:
+          'reported each dictation copying the whole history, now it does not',
+        url: 'https://github.com/anomalyco/hex/pull/5116',
+        type: 'performance',
+        mergedAt: '2027-01-01',
+      },
     ],
   },
 ];
