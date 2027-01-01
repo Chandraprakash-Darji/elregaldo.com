@@ -7,7 +7,6 @@ import {
 const pr = (repo: string, number: number, title: string): SearchedPr => ({
   number,
   title,
-  html_url: `https://github.com/${repo}/pull/${number}`,
   repository_url: `https://api.github.com/repos/${repo}`,
   closed_at: `2026-12-0${number}T00:00:00Z`,
 });
@@ -26,13 +25,13 @@ test('lists repos with merged PRs, most merged first, without the commit prefix'
       repo: 'C/two',
       merged: 2,
       title: 'Command bar: paste',
-      url: 'https://github.com/c/two/pull/1',
+      url: 'https://github.com/C/two/issues?q=author%3AChandraprakash-Darji',
     },
     {
       repo: 'a/one',
       merged: 1,
       title: 'keep rows',
-      url: 'https://github.com/a/one/pull/3',
+      url: 'https://github.com/a/one/issues?q=author%3AChandraprakash-Darji',
     },
   ]);
 });

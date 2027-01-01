@@ -10,6 +10,7 @@ export const contributions: Contribution[] = [
   { repo: 'crabrowser/cra', highlight: 2194 },
   { repo: 'oblien/openship' },
   { repo: 'Dokploy/dokploy' },
+  { repo: 'lucid-softworks/lumen' },
   { repo: 'Effect-TS/effect' },
   { repo: 'aidenybai/tla-ts' },
   { repo: 'Infisical/infisical' },
