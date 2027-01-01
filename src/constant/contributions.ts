@@ -7,11 +7,18 @@ export type Contribution = {
   highlight?: number;
   /** PRs that make something faster, in a repo whose titles do not say their type. */
   performance?: number[];
-  /** Merged PRs by someone else that credit my report. The home page shows the first, while I have no merged PR there. */
-  credited?: { title: string; url: string; type: PrType; mergedAt: string }[];
+  /** Merged PRs by someone else that fix what I reported. The home page shows the first, while I have no merged PR there. */
+  credited?: {
+    title: string;
+    url: string;
+    type: PrType;
+    mergedAt: string;
+    /** Set when the PR closes my issue but does not name me. */
+    label?: 'reported';
+  }[];
 };
 
-// Projects of other people. A repo shows up on the home page once it has a merged PR, or one that credits me.
+// Projects of other people. A repo shows up on the home page once it has a merged PR, or one that fixes what I reported.
 export const contributions: Contribution[] = [
   {
     repo: 'crabrowser/cra',
@@ -52,6 +59,19 @@ export const contributions: Contribution[] = [
         url: 'https://github.com/anomalyco/hex/pull/5118',
         type: 'performance',
         mergedAt: '2027-01-01',
+      },
+    ],
+  },
+  {
+    repo: 'anomalyco/rune',
+    credited: [
+      {
+        title:
+          'reported one emoji slowing down a whole paragraph, now shaped 70% faster',
+        url: 'https://github.com/anomalyco/rune/pull/13997',
+        type: 'performance',
+        mergedAt: '2027-01-01',
+        label: 'reported',
       },
     ],
   },

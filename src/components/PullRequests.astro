@@ -63,7 +63,7 @@ const filters = {
             <span class="line-clamp-2 text-sm sm:line-clamp-1">{pr.title}</span>
             <span class="block font-mono text-xs text-muted-foreground">
               {pr.name} #{pr.number} · {pr.type}
-              {pr.credited && ' · credited'}
+              {pr.label && ` · ${pr.label}`}
             </span>
           </span>
           <time
