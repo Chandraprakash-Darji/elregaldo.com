@@ -16,12 +16,16 @@ export type SearchedPr = {
   repository_url: string;
   closed_at: string;
 };
+/** Whether someone else's PR names me, or only closes my issue. */
+type ReportLabel = 'credited' | 'reported';
 export type ContributionRow = {
   repo: string;
-  /** 0 for a repo listed only for a PR that credits me. */
+  /** 0 for a repo listed only for a PR that fixes what I reported. */
   merged: number;
+  /** Set when `merged` is 0. */
+  label?: ReportLabel;
   title: string;
-  /** My pull requests and issues in the repo, or the PR that credits me. */
+  /** My pull requests and issues in the repo, or the PR that fixes what I reported. */
   url: string;
 };
 
@@ -37,8 +41,8 @@ export type PullRequestRow = {
   url: string;
   /** YYYY-MM-DD */
   mergedAt: string;
-  /** Written by someone else, who credits my report. */
-  credited?: boolean;
+  /** Set when someone else wrote it from my report. */
+  label?: ReportLabel;
 };
 
 /** From the commit prefix. A title without one is a fix, unless the repo's entry says it makes something faster. */
@@ -49,7 +53,7 @@ function prType(pr: SearchedPr, repo?: Contribution): PrType {
   return /^(?!fix)[a-z]+(\([^)]*\))?!?: /.test(pr.title) ? 'other' : 'fix';
 }
 
-/** Every merged PR in the listed repos, the ones that credit me and the picked ones of my own, newest first. */
+/** Every merged PR in the listed repos, the ones from my reports and the picked ones of my own, newest first. */
 export function pullRequestRows(
   list: Contribution[],
   prs: SearchedPr[],
@@ -74,17 +78,17 @@ export function pullRequestRows(
     }),
     ...list.flatMap(({ repo, credited = [] }) =>
       credited.map((pr) => ({
+        label: 'credited' as const,
         ...pr,
         repo,
         number: Number(pr.url.split('/').pop()),
-        credited: true,
       })),
     ),
     ...own.map((pr) => ({ ...pr, url: url(pr.repo, pr.number) })),
   ].toSorted((a, b) => b.mergedAt.localeCompare(a.mergedAt));
 }
 
-/** One row per listed repo that has a merged PR, most merged first, then those that only credit me. */
+/** One row per listed repo that has a merged PR, most merged first, then those with only my reports. */
 export function contributionRows(
   list: Contribution[],
   prs: SearchedPr[],
@@ -102,7 +106,13 @@ export function contributionRows(
       if (!shown)
         return (credited ?? [])
           .slice(0, 1)
-          .map(({ title, url }) => ({ repo, merged: 0, title, url }));
+          .map(({ title, url, label = 'credited' }) => ({
+            repo,
+            merged: 0,
+            label,
+            title,
+            url,
+          }));
       const title = plainTitle(shown.title);
       // GitHub's issues page lists pull requests too when the search has no `is:`.
       const url = `https://github.com/${repo}/issues?q=author%3AChandraprakash-Darji`;
