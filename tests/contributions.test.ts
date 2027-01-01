@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import {
   contributionRows,
+  pullRequestRows,
   type SearchedPr,
 } from '../src/components/fun/github';
 
@@ -40,13 +41,16 @@ test('lists a repo that only credits me last, until I have a merged PR there', (
   const credited = {
     title: 'reported it',
     url: 'https://github.com/d/hex/pull/5',
+    type: 'performance' as const,
+    mergedAt: '2026-12-04',
   };
-  const list = [{ repo: 'd/hex', credited }, { repo: 'a/one' }];
+  const list = [{ repo: 'd/hex', credited: [credited] }, { repo: 'a/one' }];
   const one = pr('a/one', 1, 'mine');
   expect(contributionRows(list, [one])[1]).toEqual({
     repo: 'd/hex',
     merged: 0,
-    ...credited,
+    title: credited.title,
+    url: credited.url,
   });
   const rows = contributionRows(list, [one, pr('d/hex', 2, 'mine too')]);
   expect(rows.find((r) => r.repo === 'd/hex')).toMatchObject({
@@ -61,4 +65,51 @@ test('shows the newest PR when the highlighted one is not merged', () => {
     [pr('a/one', 1, 'old'), pr('a/one', 2, 'new')],
   );
   expect(rows[0].title).toBe('new');
+});
+
+test('lists single pull requests newest first, with their type, credited and own ones', () => {
+  const rows = pullRequestRows(
+    [
+      { repo: 'a/one', performance: [3] },
+      {
+        repo: 'd/hex',
+        credited: [
+          {
+            title: 'reported it',
+            url: 'https://github.com/d/hex/pull/50',
+            type: 'performance',
+            mergedAt: '2026-12-04',
+          },
+        ],
+      },
+    ],
+    [
+      pr('a/one', 1, 'feat: add it'),
+      pr('a/one', 2, 'fix(db): keep rows (#12)'),
+      pr('a/one', 3, 'Paste without a freeze'),
+      pr('b/two', 5, 'perf(x): skip it'),
+    ],
+    [
+      {
+        repo: 'me/own',
+        number: 7,
+        title: 'faster',
+        type: 'performance',
+        mergedAt: '2026-12-09',
+      },
+    ],
+  );
+  expect(rows.map((r) => [r.url, r.title, r.type, r.credited])).toEqual([
+    ['https://github.com/me/own/pull/7', 'faster', 'performance', undefined],
+    ['https://github.com/b/two/pull/5', 'skip it', 'performance', undefined],
+    ['https://github.com/d/hex/pull/50', 'reported it', 'performance', true],
+    [
+      'https://github.com/a/one/pull/3',
+      'Paste without a freeze',
+      'performance',
+      undefined,
+    ],
+    ['https://github.com/a/one/pull/2', 'keep rows', 'fix', undefined],
+    ['https://github.com/a/one/pull/1', 'add it', 'feature', undefined],
+  ]);
 });

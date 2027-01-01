@@ -1,0 +1,21 @@
+---
+import { SPONSOR_URL, slots } from '../constant/sponsors';
+---
+
+<ul class="grid grid-cols-[7fr_5fr_4fr] gap-2">
+  {slots.map((s) => (
+    <li>
+      <a
+        href={SPONSOR_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex h-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border px-1 text-center text-xs text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground sm:h-28 sm:text-sm"
+        data-umami-event="sponsor-click"
+        data-umami-event-name={s.name}
+      >
+        <span>{s.name}</span>
+        <span>{s.price}</span>
+      </a>
+    </li>
+  ))}
+</ul>

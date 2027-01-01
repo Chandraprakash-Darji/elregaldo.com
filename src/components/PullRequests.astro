@@ -1,0 +1,103 @@
+---
+import { formatPostDate } from '../lib/utils';
+
+const rows = __BUILD__.pullRequests.map((pr) => {
+  const [owner, name] = pr.repo.split('/');
+  return { ...pr, name, avatar: `https://github.com/${owner}.png?size=80` };
+});
+const filters = {
+  project: [...new Set(rows.map((pr) => pr.name))],
+  type: [...new Set(rows.map((pr) => pr.type))],
+};
+---
+
+<section id="pull-requests">
+  <header class="mb-3 flex items-end gap-3">
+    <h2 class="text-base font-medium md:text-base">merged pull requests</h2>
+    <span class="hand-note">what i shipped lately</span>
+  </header>
+  <div class="mb-3 space-y-2">
+    {Object.entries(filters).map(([group, values]) => (
+      <div
+        role="group"
+        aria-label={`Filter by ${group}`}
+        class="flex flex-wrap gap-1.5"
+      >
+        {['', ...values].map((value) => (
+          <button
+            type="button"
+            data-group={group}
+            data-value={value}
+            aria-pressed={value === '' ? 'true' : 'false'}
+            class="h-8 rounded-full border border-border px-3 text-xs text-muted-foreground transition-colors enabled:hover:text-foreground disabled:opacity-40 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background enabled:aria-pressed:hover:text-background"
+          >
+            {value || `all ${group}s`}
+          </button>
+        ))}
+      </div>
+    ))}
+  </div>
+  <ul class="-mx-3">
+    {rows.map((pr) => (
+      <li data-project={pr.name} data-type={pr.type}>
+        <a
+          href={pr.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-muted/50"
+          data-umami-event="contribution-click"
+          data-umami-event-name={`${pr.repo}#${pr.number}`}
+        >
+          <img
+            src={pr.avatar}
+            alt=""
+            width="32"
+            height="32"
+            loading="lazy"
+            class="h-8 w-8 shrink-0 rounded-lg border border-border bg-white object-cover"
+          />
+          <span class="min-w-0 flex-1">
+            <span class="line-clamp-2 text-sm sm:line-clamp-1">{pr.title}</span>
+            <span class="block font-mono text-xs text-muted-foreground">
+              {pr.name} #{pr.number} · {pr.type}
+              {pr.credited && ' · credited'}
+            </span>
+          </span>
+          <time
+            datetime={pr.mergedAt}
+            class="hidden shrink-0 font-mono text-xs text-muted-foreground sm:block"
+          >
+            {formatPostDate(pr.mergedAt).toLowerCase()}
+          </time>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  function bindFilters() {
+    const section = document.querySelector<HTMLElement>('#pull-requests');
+    if (!section || section.dataset.bound) return;
+    section.dataset.bound = 'true';
+    const rows = [...section.querySelectorAll<HTMLElement>('[data-project]')];
+    const buttons = [...section.querySelectorAll('button')];
+    const picked: Record<string, string> = { project: '', type: '' };
+    const matches = (row: HTMLElement, by: Record<string, string>) =>
+      Object.entries(by).every(([k, v]) => !v || row.dataset[k] === v);
+    section.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      picked[button.dataset.group!] = button.dataset.value!;
+      rows.forEach((row) => (row.hidden = !matches(row, picked)));
+      buttons.forEach((b) => {
+        const { group, value } = b.dataset as { group: string; value: string };
+        b.setAttribute('aria-pressed', String(picked[group] === value));
+        // Off when it would leave the list empty.
+        const next = { ...picked, [group]: value };
+        b.disabled = !rows.some((row) => matches(row, next));
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', bindFilters);
+</script>

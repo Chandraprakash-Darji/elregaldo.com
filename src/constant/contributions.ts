@@ -1,15 +1,23 @@
+export type PrType = 'performance' | 'fix' | 'feature';
+
 export type Contribution = {
   /** owner/name on GitHub */
   repo: string;
   /** PR number to show. Without it, the row shows the newest merged PR. */
   highlight?: number;
-  /** A merged PR by someone else that credits my report. Shown only while I have no merged PR there. */
-  credited?: { title: string; url: string };
+  /** PRs that make something faster, in a repo whose titles do not say their type. */
+  performance?: number[];
+  /** Merged PRs by someone else that credit my report. The home page shows the first, while I have no merged PR there. */
+  credited?: { title: string; url: string; type: PrType; mergedAt: string }[];
 };
 
 // Projects of other people. A repo shows up on the home page once it has a merged PR, or one that credits me.
 export const contributions: Contribution[] = [
-  { repo: 'crabrowser/cra', highlight: 2194 },
+  {
+    repo: 'crabrowser/cra',
+    highlight: 2194,
+    performance: [2194, 2229, 2232],
+  },
   { repo: 'oblien/openship' },
   { repo: 'Dokploy/dokploy' },
   { repo: 'lucid-softworks/lumen' },
@@ -18,28 +26,58 @@ export const contributions: Contribution[] = [
   { repo: 'Infisical/infisical' },
   {
     repo: 'anomalyco/hex',
-    credited: {
-      title: 'reported a wait of up to 182 ms before each paste, now 0.5 ms',
-      url: 'https://github.com/anomalyco/hex/pull/5111',
-    },
+    credited: [
+      {
+        title: 'reported a wait of up to 182 ms before each paste, now 0.5 ms',
+        url: 'https://github.com/anomalyco/hex/pull/5111',
+        type: 'performance',
+        mergedAt: '2027-01-01',
+      },
+      {
+        title: 'reported a live event sent in 33 pieces, now sent in one',
+        url: 'https://github.com/anomalyco/hex/pull/5114',
+        type: 'performance',
+        mergedAt: '2027-01-01',
+      },
+    ],
   },
 ];
 
-// Picked by hand for the sponsor page. The numbers are from each pull request.
-export const brickPrs = [
+/** Pull requests in my own projects, picked by hand for the sponsor page. The numbers are from each one. */
+export const ownPrs: {
+  repo: string;
+  number: number;
+  title: string;
+  type: PrType;
+  mergedAt: string;
+}[] = [
   {
+    repo: 'get-brickkit/brick',
     number: 384,
-    title: 'events deliver 200x faster',
-    text: 'a backlog of 3,000 events went from 60 to about 12,000 a second',
+    title:
+      'deliver waiting events 200x faster, from 60 to about 12,000 a second',
+    type: 'performance',
+    mergedAt: '2026-12-25',
   },
   {
+    repo: 'get-brickkit/brick',
     number: 382,
-    title: 'deep pages load 100x faster',
-    text: 'page 5,800 of a list sorted by time went from 22 ms to 0.2 ms',
+    title: 'load deep pages of a list 100x faster, from 22 ms to 0.2 ms',
+    type: 'performance',
+    mergedAt: '2026-12-25',
   },
   {
+    repo: 'get-brickkit/brick',
     number: 355,
-    title: 'better auth on one connection pool',
-    text: "brick's database with promises, so auth can join your transactions",
+    title: 'run better auth on the same connection pool and transactions',
+    type: 'feature',
+    mergedAt: '2026-12-25',
+  },
+  {
+    repo: 'get-brickkit/wakebird',
+    number: 53,
+    title: 'use about 80% less cpu for the dashboard, in a 21% smaller binary',
+    type: 'performance',
+    mergedAt: '2026-12-25',
   },
 ];

@@ -1,49 +1,14 @@
-import type { Contribution } from '../../constant/contributions';
+import type {
+  Contribution,
+  ownPrs,
+  PrType,
+} from '../../constant/contributions';
 
-// Latest public push on GitHub, read once per build. Push events carry only the head sha, so one more call reads its message.
-type PushEvent = {
-  type: string;
-  repo: { name: string };
-  created_at: string;
-  payload: { head?: string };
-};
 const gh = (path: string) =>
   fetch(`https://api.github.com${path}`, {
     headers: { accept: 'application/vnd.github+json' },
     signal: AbortSignal.timeout(5000),
   });
-
-export type Shipped = {
-  repo: string;
-  message: string;
-  url: string;
-  at: string;
-};
-
-async function load(): Promise<Shipped | null> {
-  try {
-    const res = await gh(
-      '/users/Chandraprakash-Darji/events/public?per_page=30',
-    );
-    const events: PushEvent[] = res.ok ? await res.json() : [];
-    const push = events.find((e) => e.type === 'PushEvent' && e.payload.head);
-    const commit =
-      push &&
-      (await gh(`/repos/${push.repo.name}/commits/${push.payload.head}`));
-    if (push && commit?.ok) {
-      const { commit: c, html_url } = await commit.json();
-      return {
-        repo: push.repo.name.split('/')[1],
-        message: c.message.split('\n')[0].slice(0, 60),
-        url: html_url,
-        at: push.created_at,
-      };
-    }
-  } catch {}
-  return null;
-}
-
-export const lastShipped = load;
 
 export type SearchedPr = {
   number: number;
@@ -60,6 +25,64 @@ export type ContributionRow = {
   url: string;
 };
 
+/** "fix(restore): keep rows (#12)" reads as "keep rows". */
+const plainTitle = (title: string) =>
+  title.replace(/^[a-z]+(\([^)]*\))?!?: /, '').replace(/ \(#\d+\)$/, '');
+
+export type PullRequestRow = {
+  repo: string;
+  number: number;
+  title: string;
+  type: PrType;
+  url: string;
+  /** YYYY-MM-DD */
+  mergedAt: string;
+  /** Written by someone else, who credits my report. */
+  credited?: boolean;
+};
+
+/** From the commit prefix. A title without one is a fix, unless the repo's entry says it makes something faster. */
+function prType(pr: SearchedPr, repo?: Contribution): PrType {
+  if (pr.title.startsWith('perf') || repo?.performance?.includes(pr.number))
+    return 'performance';
+  return pr.title.startsWith('feat') ? 'feature' : 'fix';
+}
+
+/** Every merged PR in the listed repos, the ones that credit me and the picked ones of my own, newest first. */
+export function pullRequestRows(
+  list: Contribution[],
+  prs: SearchedPr[],
+  own: typeof ownPrs,
+): PullRequestRow[] {
+  const url = (repo: string, number: number) =>
+    `https://github.com/${repo}/pull/${number}`;
+  return [
+    ...prs.map((pr) => {
+      const repo = pr.repository_url.split('/repos/')[1];
+      return {
+        repo,
+        number: pr.number,
+        title: plainTitle(pr.title),
+        type: prType(
+          pr,
+          list.find((c) => c.repo === repo),
+        ),
+        url: url(repo, pr.number),
+        mergedAt: pr.closed_at.slice(0, 10),
+      };
+    }),
+    ...list.flatMap(({ repo, credited = [] }) =>
+      credited.map((pr) => ({
+        ...pr,
+        repo,
+        number: Number(pr.url.split('/').pop()),
+        credited: true,
+      })),
+    ),
+    ...own.map((pr) => ({ ...pr, url: url(pr.repo, pr.number) })),
+  ].toSorted((a, b) => b.mergedAt.localeCompare(a.mergedAt));
+}
+
 /** One row per listed repo that has a merged PR, most merged first, then those that only credit me. */
 export function contributionRows(
   list: Contribution[],
@@ -75,9 +98,11 @@ export function contributionRows(
         )
         .toSorted((a, b) => b.closed_at.localeCompare(a.closed_at));
       const shown = merged.find((pr) => pr.number === highlight) ?? merged[0];
-      if (!shown) return credited ? [{ repo, merged: 0, ...credited }] : [];
-      // "fix(restore): keep rows" reads as "keep rows".
-      const title = shown.title.replace(/^[a-z]+(\([^)]*\))?!?: /, '');
+      if (!shown)
+        return (credited ?? [])
+          .slice(0, 1)
+          .map(({ title, url }) => ({ repo, merged: 0, title, url }));
+      const title = plainTitle(shown.title);
       // GitHub's issues page lists pull requests too when the search has no `is:`.
       const url = `https://github.com/${repo}/issues?q=author%3AChandraprakash-Darji`;
       return [{ repo, merged: merged.length, title, url }];
@@ -86,9 +111,9 @@ export function contributionRows(
 }
 
 /** Merged PRs in the listed repos, read once per build. Empty when GitHub does not answer. */
-export async function loadContributions(
+export async function loadMergedPrs(
   list: Contribution[],
-): Promise<ContributionRow[]> {
+): Promise<SearchedPr[]> {
   const q = [
     'is:pr is:merged author:Chandraprakash-Darji',
     ...list.map((c) => `repo:${c.repo}`),
@@ -97,7 +122,7 @@ export async function loadContributions(
     const res = await gh(
       `/search/issues?per_page=100&q=${encodeURIComponent(q)}`,
     );
-    if (res.ok) return contributionRows(list, (await res.json()).items);
+    if (res.ok) return (await res.json()).items;
     console.warn(`open source section left out: GitHub said ${res.status}`);
   } catch (error) {
     console.warn('open source section left out:', error);

@@ -1,16 +1,5 @@
 export const SPONSOR_URL = 'https://github.com/sponsors/Chandraprakash-Darji';
 
-type Sponsor = { name: string; href: string; logo: string; text: string };
-
-export const sponsors: Sponsor[] = [
-  {
-    name: 'Pixelwand',
-    href: 'https://www.pixelwand.io',
-    logo: '/experience/pixelwand.webp',
-    text: 'the crm i help build. i work there full-time.',
-  },
-];
-
 // Copied from the GitHub Sponsors listing. Change them there first: GitHub is what people pay against.
 export const tiers: { price: string; perk: string }[] = [
   { price: '$5', perk: 'a sponsor badge on your github profile' },
@@ -23,4 +12,11 @@ export const tiers: { price: string; perk: string }[] = [
     price: '$500',
     perk: 'a large logo in both, priority on your issues and a monthly call with me',
   },
+];
+
+/** The empty logo places on the sponsor and project pages. A higher tier gets a wider one. */
+export const slots = [
+  { name: 'large logo', price: '$500 a month' },
+  { name: 'logo', price: '$100 a month' },
+  { name: 'small logo', price: '$25 a month' },
 ];
