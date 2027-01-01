@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Contributions from '../components/Contributions.astro';
 import PageHeader from '../components/PageHeader.astro';
 import ProjectRows from '../components/ProjectRows.astro';
-import SponsorCards from '../components/SponsorCards.astro';
+import PullRequests from '../components/PullRequests.astro';
+import SponsorSlots from '../components/SponsorSlots.astro';
 import { SPONSOR_URL, tiers } from '../constant/sponsors';
 ---
 
@@ -32,8 +32,10 @@ import { SPONSOR_URL, tiers } from '../constant/sponsors';
 
     <section>
       <h2 class="mb-3 text-base font-medium md:text-base">sponsors</h2>
-      <SponsorCards />
+      <SponsorSlots />
     </section>
+
+    <PullRequests />
 
     <section>
       <h2 class="mb-3 text-base font-medium md:text-base">monthly tiers</h2>
@@ -56,7 +58,5 @@ import { SPONSOR_URL, tiers } from '../constant/sponsors';
       <h2 class="mb-3 text-base font-medium md:text-base">what it pays for</h2>
       <ProjectRows />
     </section>
-
-    <Contributions />
   </div>
 </BaseLayout>

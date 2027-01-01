@@ -8,7 +8,7 @@ import { social } from '../../constant/social';
 import { formatPostDate } from '../../lib/utils';
 import { npmDownloads, repoStars } from '../../components/fun/github';
 import DuotoneIcon from '../../components/fun/DuotoneIcon.astro';
-import SponsorCards from '../../components/SponsorCards.astro';
+import SponsorSlots from '../../components/SponsorSlots.astro';
 import LogoChip from '../../components/LogoChip.astro';
 import { logoFor } from '../../constant/logos';
 
@@ -264,7 +264,7 @@ const ogRoute = `projects/${slug}`;
           become a sponsor
         </a>
       </div>
-      <SponsorCards />
+      <SponsorSlots />
     </section>
   </div>
 </BaseLayout>

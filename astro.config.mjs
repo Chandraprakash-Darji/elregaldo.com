@@ -10,8 +10,12 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import githubDarkTheme from 'shiki/themes/github-dark.mjs';
 
-import { lastShipped, loadContributions } from './src/components/fun/github';
-import { contributions } from './src/constant/contributions';
+import {
+  contributionRows,
+  loadMergedPrs,
+  pullRequestRows,
+} from './src/components/fun/github';
+import { contributions, ownPrs } from './src/constant/contributions';
 import { canonicalRedirectsIntegration } from './src/lib/canonical-redirects';
 import { applyLastmod, contentLastmod } from './src/lib/sitemap-lastmod';
 import { siteConfig } from './src/site.config';
@@ -22,12 +26,13 @@ const githubDark = JSON.parse(
 );
 
 const lastmodByPath = contentLastmod();
-// The footer's last push and the home page's merged PRs are baked in here so on-demand pages (the homepage) show the build, not the request.
-const [shipped, merged] = await Promise.all([
-  lastShipped(),
-  loadContributions(contributions),
-]);
-const build = { shipped, contributions: merged };
+// The merged PRs are baked in here so on-demand pages (the homepage) show the build, not the request.
+const merged = await loadMergedPrs(contributions);
+const build = {
+  // Without an answer from GitHub, the home page leaves the whole section out.
+  contributions: merged.length ? contributionRows(contributions, merged) : [],
+  pullRequests: pullRequestRows(contributions, merged, ownPrs),
+};
 
 export default defineConfig({
   site: siteConfig.url,
