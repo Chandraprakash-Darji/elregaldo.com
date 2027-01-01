@@ -133,7 +133,6 @@ export default defineConfig({
       id: '20fc61c2-6c23-40a3-9a46-5c215e1ca9f0',
       endpointUrl: 'https://unami.rega.run',
       hostUrl: 'https://unami.rega.run',
-      // Previews of pull requests are not visits.
       domains: ['www.elregaldo.com', 'elregaldo.com'],
     }),
     canonicalRedirectsIntegration(),
