@@ -36,6 +36,25 @@ test('lists repos with merged PRs, most merged first, without the commit prefix'
   ]);
 });
 
+test('lists a repo that only credits me last, until I have a merged PR there', () => {
+  const credited = {
+    title: 'reported it',
+    url: 'https://github.com/d/hex/pull/5',
+  };
+  const list = [{ repo: 'd/hex', credited }, { repo: 'a/one' }];
+  const one = pr('a/one', 1, 'mine');
+  expect(contributionRows(list, [one])[1]).toEqual({
+    repo: 'd/hex',
+    merged: 0,
+    ...credited,
+  });
+  const rows = contributionRows(list, [one, pr('d/hex', 2, 'mine too')]);
+  expect(rows.find((r) => r.repo === 'd/hex')).toMatchObject({
+    merged: 1,
+    title: 'mine too',
+  });
+});
+
 test('shows the newest PR when the highlighted one is not merged', () => {
   const rows = contributionRows(
     [{ repo: 'a/one', highlight: 9 }],

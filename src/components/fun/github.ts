@@ -53,19 +53,20 @@ export type SearchedPr = {
 };
 export type ContributionRow = {
   repo: string;
+  /** 0 for a repo listed only for a PR that credits me. */
   merged: number;
   title: string;
-  /** My pull requests and issues in the repo. */
+  /** My pull requests and issues in the repo, or the PR that credits me. */
   url: string;
 };
 
-/** One row per listed repo that has a merged PR, most merged first. */
+/** One row per listed repo that has a merged PR, most merged first, then those that only credit me. */
 export function contributionRows(
   list: Contribution[],
   prs: SearchedPr[],
 ): ContributionRow[] {
   return list
-    .flatMap(({ repo, highlight }) => {
+    .flatMap(({ repo, highlight, credited }) => {
       const merged = prs
         .filter((pr) =>
           pr.repository_url
@@ -74,7 +75,7 @@ export function contributionRows(
         )
         .toSorted((a, b) => b.closed_at.localeCompare(a.closed_at));
       const shown = merged.find((pr) => pr.number === highlight) ?? merged[0];
-      if (!shown) return [];
+      if (!shown) return credited ? [{ repo, merged: 0, ...credited }] : [];
       // "fix(restore): keep rows" reads as "keep rows".
       const title = shown.title.replace(/^[a-z]+(\([^)]*\))?!?: /, '');
       // GitHub's issues page lists pull requests too when the search has no `is:`.

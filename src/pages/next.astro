@@ -283,8 +283,9 @@ const merged = __BUILD__.contributions;
               <b>{sentenceCase(r.repo.split('/')[1])}</b>
               <span>{sentenceCase(r.title)}</span>
               <span class="count">
-                {r.merged} merged{' '}
-                {r.merged === 1 ? 'pull request' : 'pull requests'}
+                {r.merged === 0
+                  ? 'credited'
+                  : `${r.merged} merged ${r.merged === 1 ? 'pull request' : 'pull requests'}`}
               </span>
             </a>
           </li>
