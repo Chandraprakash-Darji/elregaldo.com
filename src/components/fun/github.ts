@@ -48,7 +48,6 @@ export const lastShipped = load;
 export type SearchedPr = {
   number: number;
   title: string;
-  html_url: string;
   repository_url: string;
   closed_at: string;
 };
@@ -56,6 +55,7 @@ export type ContributionRow = {
   repo: string;
   merged: number;
   title: string;
+  /** My pull requests and issues in the repo. */
   url: string;
 };
 
@@ -77,7 +77,9 @@ export function contributionRows(
       if (!shown) return [];
       // "fix(restore): keep rows" reads as "keep rows".
       const title = shown.title.replace(/^[a-z]+(\([^)]*\))?!?: /, '');
-      return [{ repo, merged: merged.length, title, url: shown.html_url }];
+      // GitHub's issues page lists pull requests too when the search has no `is:`.
+      const url = `https://github.com/${repo}/issues?q=author%3AChandraprakash-Darji`;
+      return [{ repo, merged: merged.length, title, url }];
     })
     .toSorted((a, b) => b.merged - a.merged);
 }
