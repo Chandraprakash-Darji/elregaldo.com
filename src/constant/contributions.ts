@@ -1,4 +1,4 @@
-export type PrType = 'performance' | 'fix' | 'feature';
+export type PrType = 'performance' | 'fix' | 'feature' | 'other';
 
 export type Contribution = {
   /** owner/name on GitHub */

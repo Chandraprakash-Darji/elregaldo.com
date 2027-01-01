@@ -45,7 +45,8 @@ export type PullRequestRow = {
 function prType(pr: SearchedPr, repo?: Contribution): PrType {
   if (pr.title.startsWith('perf') || repo?.performance?.includes(pr.number))
     return 'performance';
-  return pr.title.startsWith('feat') ? 'feature' : 'fix';
+  if (pr.title.startsWith('feat')) return 'feature';
+  return /^(?!fix)[a-z]+(\([^)]*\))?!?: /.test(pr.title) ? 'other' : 'fix';
 }
 
 /** Every merged PR in the listed repos, the ones that credit me and the picked ones of my own, newest first. */

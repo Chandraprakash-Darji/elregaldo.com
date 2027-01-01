@@ -88,6 +88,7 @@ test('lists single pull requests newest first, with their type, credited and own
       pr('a/one', 2, 'fix(db): keep rows (#12)'),
       pr('a/one', 3, 'Paste without a freeze'),
       pr('b/two', 5, 'perf(x): skip it'),
+      pr('b/two', 6, 'docs(x): say it'),
     ],
     [
       {
@@ -101,6 +102,7 @@ test('lists single pull requests newest first, with their type, credited and own
   );
   expect(rows.map((r) => [r.url, r.title, r.type, r.credited])).toEqual([
     ['https://github.com/me/own/pull/7', 'faster', 'performance', undefined],
+    ['https://github.com/b/two/pull/6', 'say it', 'other', undefined],
     ['https://github.com/b/two/pull/5', 'skip it', 'performance', undefined],
     ['https://github.com/d/hex/pull/50', 'reported it', 'performance', true],
     [

@@ -26,6 +26,7 @@ const filters = {
         {['', ...values].map((value) => (
           <button
             type="button"
+            autocomplete="off"
             data-group={group}
             data-value={value}
             aria-pressed={value === '' ? 'true' : 'false'}
