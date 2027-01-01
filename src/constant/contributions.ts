@@ -46,6 +46,13 @@ export const contributions: Contribution[] = [
         type: 'performance',
         mergedAt: '2027-01-01',
       },
+      {
+        title:
+          'reported slow text matching in history search, now about 6x faster',
+        url: 'https://github.com/anomalyco/hex/pull/5118',
+        type: 'performance',
+        mergedAt: '2027-01-01',
+      },
     ],
   },
 ];
