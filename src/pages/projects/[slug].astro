@@ -9,6 +9,7 @@ import { formatPostDate } from '../../lib/utils';
 import { npmDownloads, repoStars } from '../../components/fun/github';
 import DuotoneIcon from '../../components/fun/DuotoneIcon.astro';
 import SponsorSlots from '../../components/SponsorSlots.astro';
+import { showSlots } from '../../constant/sponsors';
 import LogoChip from '../../components/LogoChip.astro';
 import { logoFor } from '../../constant/logos';
 
@@ -252,19 +253,21 @@ const ogRoute = `projects/${slug}`;
       </section>
     )}
 
-    <section class="mt-10">
-      <div class="mb-3 flex items-baseline justify-between gap-3">
-        <h2 class="text-base font-medium md:text-base">sponsors</h2>
-        <a
-          href="/sponsor"
-          class="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
-          data-umami-event="sponsor-open"
-          data-umami-event-name={slug}
-        >
-          become a sponsor
-        </a>
-      </div>
-      <SponsorSlots />
-    </section>
+    {showSlots && (
+      <section class="mt-10">
+        <div class="mb-3 flex items-baseline justify-between gap-3">
+          <h2 class="text-base font-medium md:text-base">sponsors</h2>
+          <a
+            href="/sponsor"
+            class="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+            data-umami-event="sponsor-open"
+            data-umami-event-name={slug}
+          >
+            become a sponsor
+          </a>
+        </div>
+        <SponsorSlots />
+      </section>
+    )}
   </div>
 </BaseLayout>

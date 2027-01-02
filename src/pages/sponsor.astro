@@ -4,7 +4,7 @@ import PageHeader from '../components/PageHeader.astro';
 import ProjectRows from '../components/ProjectRows.astro';
 import PullRequests from '../components/PullRequests.astro';
 import SponsorSlots from '../components/SponsorSlots.astro';
-import { SPONSOR_URL, tiers } from '../constant/sponsors';
+import { SPONSOR_URL, showSlots, tiers } from '../constant/sponsors';
 ---
 
 <BaseLayout
@@ -30,10 +30,12 @@ import { SPONSOR_URL, tiers } from '../constant/sponsors';
       </a>
     </PageHeader>
 
-    <section>
-      <h2 class="mb-3 text-base font-medium md:text-base">sponsors</h2>
-      <SponsorSlots />
-    </section>
+    {showSlots && (
+      <section>
+        <h2 class="mb-3 text-base font-medium md:text-base">sponsors</h2>
+        <SponsorSlots />
+      </section>
+    )}
 
     <PullRequests />
 
