@@ -107,6 +107,28 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
+  /* iOS Safari paints the area behind the clock with the background color of the pinned element at
+     the top edge. The grain covers that edge and has no color, so the page showed through. This
+     strip supplies one that matches the grain over the header. Clipping it to its missing text
+     keeps it invisible on the page. Safari ignores strips of 10px or less. */
+  .status-bar-tint {
+    display: none;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 101;
+    height: 12px;
+    pointer-events: none;
+    background-color: color-mix(in srgb, hsl(var(--background)) 94%, #bcbcbc);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  @media (pointer: coarse) {
+    .status-bar-tint {
+      display: block;
+    }
+  }
+
   @media print {
     body::after {
       display: none;

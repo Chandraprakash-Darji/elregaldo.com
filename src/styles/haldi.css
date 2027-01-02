@@ -56,6 +56,11 @@ html:has(.haldi),
   max-width: 90rem;
   padding-inline: var(--gutter);
 }
+/* No grain on this skin, so the status bar takes the plain background. */
+.haldi .status-bar-tint {
+  background-color: hsl(var(--background));
+}
+
 .haldi .nav-bar {
   background: hsl(var(--background));
   backdrop-filter: none;
