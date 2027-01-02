@@ -123,9 +123,19 @@
     background-clip: text;
   }
 
+  /* Safari does not draw pinned layers behind its bars, so a fixed grain ended in a hard line above
+     the toolbar. On touch screens the grain belongs to the page and scrolls with it. */
   @media (pointer: coarse) {
     .status-bar-tint {
       display: block;
+    }
+
+    body {
+      position: relative;
+    }
+
+    body::after {
+      position: absolute;
     }
   }
 
