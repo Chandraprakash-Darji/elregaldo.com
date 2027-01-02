@@ -31,6 +31,7 @@ The `writing/[slug].astro` page renders blog posts; `/snippet` and `/snippet/:sl
 
 - `/writing` — writings listing (nav label "writings"); `/writing/:slug` — individual post
 - `/snippet` and `/snippet/:slug` — permanent redirects (301/308) to `/writing` and `/writing/:slug`, set in `astro.config.mjs` and `src/lib/canonical-redirects.ts`
+- `/opensource` — permanent redirect to `/sponsor`, set in the same two files
 - `writing/[slug].md.ts` — serves raw `.md` content via `Content-Type: text/markdown` (used by the PostHeader "Copy Page" button)
 - `og/[...route].ts` — dynamic OG image generation via `astro-og-canvas`
 

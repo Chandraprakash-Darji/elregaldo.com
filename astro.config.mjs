@@ -42,6 +42,7 @@ export default defineConfig({
   redirects: {
     '/snippet': '/writing',
     '/snippet/[slug]': '/writing/[slug]',
+    '/opensource': '/sponsor',
   },
 
   // Astro 7's default processor (satteri) skips remark/rehype plugins, so the blog keeps unified.
