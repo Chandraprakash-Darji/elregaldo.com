@@ -28,6 +28,7 @@ export const contributions: Contribution[] = [
   { repo: 'oblien/openship' },
   { repo: 'Dokploy/dokploy' },
   { repo: 'lucid-softworks/lumen' },
+  { repo: 'lucid-softworks/browser', highlight: 1955 },
   { repo: 'Effect-TS/effect' },
   { repo: 'aidenybai/tla-ts' },
   { repo: 'Infisical/infisical' },
