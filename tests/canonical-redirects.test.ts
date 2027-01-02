@@ -27,6 +27,8 @@ describe('cloudflare canonical redirects', () => {
     ['/snippet/', '/writing'],
     ['/snippet/x', '/writing/x'],
     ['/snippet/x/', '/writing/x'],
+    ['/opensource', '/sponsor'],
+    ['/opensource/', '/sponsor'],
     ['/writing/vim-motions/', '/writing/vim-motions'],
     ['/about/', '/about'],
   ])('%s -> %s in one hop', (from, to) => {
