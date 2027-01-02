@@ -14,6 +14,9 @@ export const tiers: { price: string; perk: string }[] = [
   },
 ];
 
+/** Off for now. Turn it on to show the empty logo places again. */
+export const showSlots: boolean = false;
+
 /** The empty logo places on the sponsor and project pages. A higher tier gets a wider one. */
 export const slots = [
   { name: 'large logo', price: '$500 a month' },
